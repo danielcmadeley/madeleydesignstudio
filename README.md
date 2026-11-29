@@ -1,36 +1,47 @@
-# Astro + React + TypeScript + shadcn/ui
+# Madeley Design Studio
 
-This is a template for a new Astro project with React, TypeScript, and shadcn/ui.
+The website for **[Madeley Design Studio](https://madeleydesignstudio.com)**, a practice building software, sites and custom tools for the architecture, engineering and construction industry.
 
-## Adding components
+Pages are prerendered by **Astro** with **React** islands and served from **Cloudflare Workers**. Copy and images come from **Sanity**, whose Studio is mounted at `/admin`. Enquiries from `/get-your-software` are validated on a single server route, rendered with **React Email** and sent through **Resend**.
 
-To add components to your app, run the following command:
+## Stack
 
-```bash
-npx shadcn@latest add button
+| | |
+| --- | --- |
+| Framework | Astro 6, React 19 islands, Tailwind CSS 4, shadcn/ui |
+| Content | Sanity (GROQ queries, typed view models, Studio at `/admin`) |
+| Email | React Email + Resend |
+| Hosting | Cloudflare Workers (static assets, one server route) |
+| Motion | GSAP |
+
+## Develop
+
+Bun is the package manager.
+
+```sh
+bun install
+bun run dev          # http://localhost:4321
+bun run typecheck    # astro check
+bun run lint
+bun run build && bun run preview
+bun run seed:sanity  # seed content (needs SANITY_API_WRITE_TOKEN)
+bunx wrangler deploy
 ```
 
-This will place the ui components in the `src/components` directory.
+`RESEND_API_KEY` is a server secret declared in `astro.config.mjs`.
 
-## Using components
+## Structure
 
-To use the components in your app, import them in an `.astro` file:
-
-```astro
----
-import { Button } from "@/components/ui/button"
----
-
-<html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width" />
-    <title>Astro App</title>
-  </head>
-  <body>
-    <div class="grid h-screen place-items-center content-center">
-      <Button>Button</Button>
-    </div>
-  </body>
-</html>
 ```
+src/pages/            Home, studio, company, forge, get-your-software, and the enquiry API route
+src/lib/sanity/       Queries, fetch wrappers and view-model transforms
+src/components/       Landing-page sections, shared UI and site-wide pieces
+src/emails/           The enquiry email
+sanity/               Schemas and Studio structure
+```
+
+To add a content field: schema → query → type → transform → component.
+
+---
+
+Built by [Daniel Madeley](https://github.com/danielcmadeley) · [danielcmadeley.com](https://danielcmadeley.com)
