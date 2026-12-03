@@ -1,5 +1,5 @@
 ---
-import PixelIcon from "@/components/universal/pixel-icon.astro"
+import ForgeAnvil from "@/components/universal/forge-anvil.astro"
 import type { LabelledText, SectionIntro } from "@/lib/sanity/types"
 
 interface Props {
@@ -37,21 +37,7 @@ const { intro, steps } = Astro.props
         }
       </div>
 
-      {
-        /* One pixel-art moment: the anvil stands in a brand-red block and
-          the hammer breaks out over its top edge. */
-      }
-      <div
-        class="relative mx-auto w-full max-w-[22rem] md:mx-0 md:max-w-none"
-        aria-hidden="true"
-      >
-        <div class="absolute inset-x-0 bottom-0 h-[64%] bg-brand-red"></div>
-        <PixelIcon
-          name="anvil"
-          width={360}
-          class="relative mx-auto block w-[72%] [image-rendering:pixelated]"
-        />
-      </div>
+      <ForgeAnvil class="mx-auto w-full max-w-[22rem] md:mx-0 md:max-w-none" />
     </div>
 
     <ol

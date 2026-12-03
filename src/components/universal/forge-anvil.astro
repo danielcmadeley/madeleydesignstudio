@@ -1,0 +1,299 @@
+---
+// Pixel-art anvil for the Forge: a hot bar on the face, a hammer that swings
+// down onto it and a burst of sparks. Drawn from shape masks so it stays crisp
+// at any size; highlights, shadows and the outline are derived from each mask.
+interface Props {
+  class?: string
+}
+
+const { class: className } = Astro.props
+
+type Cell = [x: number, y: number]
+type Run = { x: number; y: number; w: number; fill: string }
+
+const W = 48
+const H = 36
+
+function mask(rows: [y: number, from: number, to: number][]) {
+  const cells = new Set<string>()
+  rows.forEach(([y, from, to]) => {
+    for (let x = from; x <= to; x++) cells.add(`${x},${y}`)
+  })
+  return cells
+}
+
+const STEEL = {
+  top: "#ece6dc",
+  base: "#b6afa6",
+  side: "#8c857e",
+  under: "#615b56",
+}
+const WOOD = {
+  top: "#b97a4c",
+  base: "#8a5534",
+  side: "#6d4128",
+  under: "#55311e",
+}
+const OUTLINE = "#1c1a19"
+
+// Shade each filled cell by which neighbours are empty, then collect the
+// empty cells that touch the shape as its outline.
+function shade(cells: Set<string>, palette: typeof STEEL) {
+  const has = (x: number, y: number) => cells.has(`${x},${y}`)
+  const colours = new Map<string, string>()
+  cells.forEach((key) => {
+    const [x, y] = key.split(",").map(Number)
+    colours.set(
+      key,
+      !has(x, y - 1)
+        ? palette.top
+        : !has(x, y + 1)
+          ? palette.under
+          : !has(x + 1, y)
+            ? palette.side
+            : palette.base
+    )
+  })
+  const outline: Cell[] = []
+  for (let y = -1; y <= H; y++)
+    for (let x = -1; x <= W; x++) {
+      if (has(x, y)) continue
+      if (has(x + 1, y) || has(x - 1, y) || has(x, y + 1) || has(x, y - 1))
+        outline.push([x, y])
+    }
+  outline.forEach(([x, y]) => colours.set(`${x},${y}`, OUTLINE))
+  return colours
+}
+
+// Merge horizontal runs of one colour so the SVG stays small.
+function runs(colours: Map<string, string>) {
+  const rows = new Map<number, [number, string][]>()
+  colours.forEach((fill, key) => {
+    const [x, y] = key.split(",").map(Number)
+    rows.set(y, [...(rows.get(y) ?? []), [x, fill]])
+  })
+  const out: Run[] = []
+  rows.forEach((cells, y) => {
+    cells.sort((a, b) => a[0] - b[0])
+    cells.forEach(([x, fill]) => {
+      const last = out.at(-1)
+      if (last && last.y === y && last.fill === fill && last.x + last.w === x)
+        last.w++
+      else out.push({ x, y, w: 1, fill })
+    })
+  })
+  return out
+}
+
+const anvilCells = mask([
+  [20, 6, 41],
+  [21, 3, 41],
+  [22, 6, 41],
+  [23, 10, 40],
+  [24, 14, 38],
+  [25, 17, 33],
+  [26, 18, 31],
+  [27, 18, 31],
+  [28, 18, 31],
+  [29, 17, 32],
+  [30, 15, 34],
+  [31, 13, 36],
+  [32, 12, 37],
+  [33, 12, 37],
+])
+const anvil = shade(anvilCells, STEEL)
+// Hardy hole on the heel.
+anvil.set("36,20", STEEL.under)
+anvil.set("37,20", STEEL.under)
+
+const headCells = mask(
+  Array.from(
+    { length: 9 },
+    (_, i) => [9 + i, 17, 24] as [number, number, number]
+  )
+)
+const handleCells = mask([
+  [12, 25, 40],
+  [13, 25, 41],
+  [14, 25, 40],
+])
+const hammer = new Map([
+  ...shade(handleCells, WOOD),
+  ...shade(headCells, STEEL),
+])
+// Bands where the head is wedged onto the handle.
+for (let y = 11; y <= 15; y++) hammer.set(`25,${y}`, STEEL.under)
+
+// The bar glows white-hot in the middle and cools to red at the ends.
+const bar: Run[] = []
+for (let x = 13; x <= 28; x++) {
+  const heat = 1 - Math.abs(x - 20.5) / 8
+  bar.push({
+    x,
+    y: 18,
+    w: 1,
+    fill: heat > 0.6 ? "#fff3d6" : heat > 0.3 ? "#ecaf91" : "#e45151",
+  })
+  bar.push({
+    x,
+    y: 19,
+    w: 1,
+    fill: heat > 0.6 ? "#ecaf91" : heat > 0.3 ? "#e45151" : "#ba0000",
+  })
+}
+
+const anvilRuns = runs(anvil)
+const hammerRuns = runs(hammer)
+const sparks = [
+  { x: 15, y: 15, dx: -9, dy: -8, fill: "#fff3d6" },
+  { x: 17, y: 16, dx: -13, dy: -3, fill: "#ecaf91" },
+  { x: 25, y: 15, dx: 8, dy: -9, fill: "#fff3d6" },
+  { x: 27, y: 16, dx: 13, dy: -4, fill: "#e45151" },
+  { x: 21, y: 14, dx: -2, dy: -12, fill: "#ecaf91" },
+  { x: 23, y: 15, dx: 4, dy: -11, fill: "#e45151" },
+]
+---
+
+<svg
+  viewBox={`-1 -1 ${W + 2} ${H + 2}`}
+  class:list={["forge-anvil", className]}
+  shape-rendering="crispEdges"
+  aria-hidden="true"
+  focusable="false"
+>
+  <defs>
+    <radialGradient id="forge-glow">
+      <stop offset="0" stop-color="#e45151" stop-opacity="0.55"></stop>
+      <stop offset="1" stop-color="#e45151" stop-opacity="0"></stop>
+    </radialGradient>
+  </defs>
+  <ellipse
+    class="glow"
+    cx="21"
+    cy="19"
+    rx="16"
+    ry="8"
+    fill="url(#forge-glow)"
+    shape-rendering="auto"></ellipse>
+  <rect x="5" y="34" width="38" height="1" fill="#2a2523"></rect>
+  <g>
+    {
+      anvilRuns.map((r) => (
+        <rect x={r.x} y={r.y} width={r.w} height="1" fill={r.fill} />
+      ))
+    }
+  </g>
+  <g class="bar">
+    {
+      bar.map((r) => (
+        <rect x={r.x} y={r.y} width="1" height="1" fill={r.fill} />
+      ))
+    }
+  </g>
+  <g class="sparks">
+    {
+      sparks.map((s) => (
+        <rect
+          x={s.x}
+          y={s.y}
+          width="1"
+          height="1"
+          fill={s.fill}
+          style={`--dx: ${s.dx}px; --dy: ${s.dy}px`}
+        />
+      ))
+    }
+  </g>
+  <g class="hammer">
+    {
+      hammerRuns.map((r) => (
+        <rect x={r.x} y={r.y} width={r.w} height="1" fill={r.fill} />
+      ))
+    }
+  </g>
+</svg>
+
+<style>
+  .forge-anvil {
+    display: block;
+    overflow: visible;
+  }
+
+  .hammer {
+    /* Pivot at the end of the handle. */
+    transform-origin: 41px 13px;
+    transform-box: view-box;
+    transform: rotate(26deg);
+  }
+
+  .sparks rect {
+    opacity: 0;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .hammer {
+      animation: strike 2.4s infinite;
+    }
+    .sparks rect {
+      animation: spark 2.4s infinite;
+    }
+    .glow {
+      transform-origin: 21px 19px;
+      transform-box: view-box;
+      animation: flare 2.4s infinite;
+    }
+  }
+
+  /* Wind up slowly, drop fast, rebound, then rest raised. */
+  @keyframes strike {
+    0%,
+    100% {
+      transform: rotate(26deg);
+    }
+    45% {
+      transform: rotate(32deg);
+      animation-timing-function: cubic-bezier(0.55, 0, 1, 0.45);
+    }
+    55% {
+      transform: rotate(0deg);
+      animation-timing-function: cubic-bezier(0.23, 1, 0.32, 1);
+    }
+    62% {
+      transform: rotate(5deg);
+    }
+    80% {
+      transform: rotate(26deg);
+    }
+  }
+
+  @keyframes spark {
+    0%,
+    54% {
+      opacity: 0;
+      transform: translate(0, 0);
+    }
+    56% {
+      opacity: 1;
+      transform: translate(0, 0);
+      animation-timing-function: cubic-bezier(0.23, 1, 0.32, 1);
+    }
+    85%,
+    100% {
+      opacity: 0;
+      transform: translate(var(--dx), var(--dy));
+    }
+  }
+
+  @keyframes flare {
+    0%,
+    54%,
+    100% {
+      opacity: 0.75;
+      transform: scale(1);
+    }
+    58% {
+      opacity: 1;
+      transform: scale(1.15);
+    }
+  }
+</style>

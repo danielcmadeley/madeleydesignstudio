@@ -13,7 +13,6 @@ import { ScrollTrigger } from "gsap/ScrollTrigger"
 //   data-report-row        table rows tick in one after another
 //   data-count="42"        number counts up from zero
 //   data-bob / data-float  idle loops for pixel props
-//   data-anvil             hammer sparks on the Forge hero
 //   data-swing             crane hook swinging from its line
 //   data-blocks-section    home pyramid blocks drop into place
 //
@@ -293,26 +292,6 @@ function idleLoops(signal: AbortSignal) {
         }
       )
     )
-  })
-  document.querySelectorAll<HTMLElement>("[data-anvil]").forEach((anvil) => {
-    const sparks = anvil.querySelectorAll("[data-spark]")
-    const tl = gsap.timeline({ repeat: -1, repeatDelay: 1.4 })
-    tl.to(anvil, { y: 3, duration: 0.06, ease: "none" })
-      .to(anvil, { y: 0, duration: 0.25, ease: "elastic.out(1, 0.4)" })
-      .fromTo(
-        sparks,
-        { opacity: 1, x: 0, y: 0 },
-        {
-          opacity: 0,
-          x: (i) => [-40, -60, -20][i] ?? -30,
-          y: (i) => [-50, -20, -70][i] ?? -40,
-          duration: 0.7,
-          ease: "power2.out",
-          stagger: 0.04,
-        },
-        0.02
-      )
-    observe(anvil, tl)
   })
 }
 

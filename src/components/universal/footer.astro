@@ -8,14 +8,17 @@ import type { SiteSettingsContent } from "@/lib/sanity/types"
 interface Props {
   footer: SiteSettingsContent["footer"]
   siteName: string
+  tone?: "light" | "dark"
 }
 
-const { footer, siteName } = Astro.props
+const { footer, siteName, tone = "light" } = Astro.props
 const name = siteName.replace(/\.$/, "")
 const stripes = ["#ECAF91", "#E45151", "#BA0000", "#8A0000"]
 ---
 
-<footer class="relative bg-cream pt-8">
+<footer
+  class:list={["relative pt-8", tone === "dark" ? "bg-charcoal" : "bg-cream"]}
+>
   <div class="relative mx-auto max-w-[1716px] px-3 md:px-[50px]">
     <div
       class="relative overflow-hidden rounded-xl bg-brand-red px-6 pt-10 pb-8 text-cream md:px-12 md:pt-12"

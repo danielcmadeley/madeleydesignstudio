@@ -48,7 +48,13 @@ const { intro, id, tone = "light", size = "md", class: className } = Astro.props
             {intro.body}
           </p>
         )}
-        {intro.cta && <Chip label={intro.cta.label} href={intro.cta.url} />}
+        {intro.cta && (
+          <Chip
+            label={intro.cta.label}
+            href={intro.cta.url}
+            variant={tone === "dark" ? "outline-light" : "light"}
+          />
+        )}
       </div>
     )
   }

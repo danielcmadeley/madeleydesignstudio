@@ -4,9 +4,11 @@ import type { SiteSettingsContent } from "@/lib/sanity/types"
 
 interface Props {
   siteSettings: SiteSettingsContent
+  /** "dark" on the Forge, the studio's R&D lab. */
+  tone?: "light" | "dark"
 }
 
-const { siteSettings } = Astro.props
+const { siteSettings, tone = "light" } = Astro.props
 const { headerCta } = siteSettings
 
 const siteNameMatch = siteSettings.siteName.match(/^(.*?)(studio\.?)$/i)
@@ -21,11 +23,43 @@ const navLinks = [
 ]
 const ctaTarget = headerCta.openInNewTab ? "_blank" : undefined
 const ctaRel = headerCta.openInNewTab ? "noreferrer noopener" : undefined
+
+const dark = tone === "dark"
+const t = dark
+  ? {
+      bar: "border-white/10 bg-charcoal",
+      name: "text-cream",
+      suffix: "text-ember",
+      rule: "border-white/10",
+      link: "text-cream/80 hover:bg-white/5 hover:text-peach aria-[current=page]:bg-white/5 aria-[current=page]:text-peach",
+      toggle:
+        "text-cream group-data-menu-open/header:bg-white/5 group-data-menu-open/header:text-peach",
+      panel: "border-white/10 bg-charcoal",
+      row: "border-white/10",
+      rowLink: "text-cream active:bg-white/5 aria-[current=page]:text-peach",
+      arrow: "text-peach",
+    }
+  : {
+      bar: "border-brand-red bg-cream",
+      name: "text-charcoal",
+      suffix: "text-brand-red",
+      rule: "border-brand-red",
+      link: "text-charcoal hover:bg-sand hover:text-brand-red aria-[current=page]:bg-sand aria-[current=page]:text-brand-red",
+      toggle:
+        "text-charcoal group-data-menu-open/header:bg-sand group-data-menu-open/header:text-brand-red",
+      panel: "border-brand-red bg-cream",
+      row: "border-peach",
+      rowLink: "text-ink active:bg-sand aria-[current=page]:text-brand-red",
+      arrow: "text-brand-red",
+    }
 ---
 
 <header
   data-site-header
-  class="group/header fixed top-0 right-0 left-0 z-50 flex h-header w-full items-stretch justify-between border-b border-brand-red bg-cream"
+  class:list={[
+    "group/header fixed top-0 right-0 left-0 z-50 flex h-header w-full items-stretch justify-between border-b",
+    t.bar,
+  ]}
 >
   <a
     href="/"
@@ -35,8 +69,8 @@ const ctaRel = headerCta.openInNewTab ? "noreferrer noopener" : undefined
       class="mr-2 size-6 shrink-0 motion-safe:transition-transform motion-safe:duration-200 motion-safe:ease-motion-out motion-safe:group-hover:-translate-y-0.5 sm:size-7"
     />
     <span class="truncate">
-      <span class="text-charcoal">{siteNamePrefix}</span>{
-        siteNameSuffix && <span class="text-brand-red">{siteNameSuffix}</span>
+      <span class={t.name}>{siteNamePrefix}</span>{
+        siteNameSuffix && <span class={t.suffix}>{siteNameSuffix}</span>
       }
     </span>
   </a>
@@ -47,7 +81,11 @@ const ctaRel = headerCta.openInNewTab ? "noreferrer noopener" : undefined
           <a
             href={link.href}
             aria-current={path.startsWith(link.href) ? "page" : undefined}
-            class="relative flex h-full items-center border-l border-brand-red px-4 text-sm text-charcoal lowercase no-underline transition-colors hover:bg-sand hover:text-brand-red aria-[current=page]:bg-sand aria-[current=page]:text-brand-red md:px-6"
+            class:list={[
+              "relative flex h-full items-center border-l px-4 text-sm lowercase no-underline transition-colors md:px-6",
+              t.rule,
+              t.link,
+            ]}
           >
             {link.label}
           </a>
@@ -83,7 +121,11 @@ const ctaRel = headerCta.openInNewTab ? "noreferrer noopener" : undefined
       aria-expanded="false"
       aria-controls="mobile-menu"
       aria-label="Open menu"
-      class="grid w-header shrink-0 place-items-center border-l border-brand-red text-charcoal transition-colors group-data-menu-open/header:bg-sand group-data-menu-open/header:text-brand-red focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-brand-red sm:hidden"
+      class:list={[
+        "grid w-header shrink-0 place-items-center border-l transition-colors focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-brand-red sm:hidden",
+        t.rule,
+        t.toggle,
+      ]}
     >
       <span aria-hidden="true" class="relative block h-3 w-5">
         <span
@@ -106,17 +148,23 @@ const ctaRel = headerCta.openInNewTab ? "noreferrer noopener" : undefined
     id="mobile-menu"
     data-menu-panel
     inert
-    class="invisible absolute inset-x-0 top-full -translate-y-2 border-b border-brand-red bg-cream opacity-0 group-data-menu-open/header:visible group-data-menu-open/header:translate-y-0 group-data-menu-open/header:opacity-100 motion-safe:transition-[opacity,translate,visibility] motion-safe:duration-200 motion-safe:ease-motion-out sm:hidden"
+    class:list={[
+      "invisible absolute inset-x-0 top-full -translate-y-2 border-b opacity-0 group-data-menu-open/header:visible group-data-menu-open/header:translate-y-0 group-data-menu-open/header:opacity-100 motion-safe:transition-[opacity,translate,visibility] motion-safe:duration-200 motion-safe:ease-motion-out sm:hidden",
+      t.panel,
+    ]}
   >
     <nav aria-label="Mobile">
       <ul>
         {
           navLinks.map((link) => (
-            <li class="border-b border-peach">
+            <li class:list={["border-b", t.row]}>
               <a
                 href={link.href}
                 aria-current={path.startsWith(link.href) ? "page" : undefined}
-                class="flex items-center justify-between px-4 py-4 font-heading text-2xl font-bold text-ink lowercase no-underline active:bg-sand aria-[current=page]:text-brand-red"
+                class:list={[
+                  "flex items-center justify-between px-4 py-4 font-heading text-2xl font-bold lowercase no-underline",
+                  t.rowLink,
+                ]}
               >
                 {link.label}
                 <svg
@@ -125,7 +173,7 @@ const ctaRel = headerCta.openInNewTab ? "noreferrer noopener" : undefined
                   viewBox="0 0 20 10"
                   fill="none"
                   aria-hidden="true"
-                  class="text-brand-red"
+                  class={t.arrow}
                 >
                   <path
                     d="M0 5H19M19 5L14.5 0.5M19 5L14.5 9.5"

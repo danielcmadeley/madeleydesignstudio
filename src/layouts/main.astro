@@ -17,6 +17,8 @@ interface Props {
   noindex?: boolean
   /** Show the red call-to-action band above Go deeper (inner pages). */
   ctaBand?: boolean
+  /** "forge" turns the whole page dark — the Forge is the studio's R&D lab. */
+  theme?: "studio" | "forge"
 }
 
 const {
@@ -26,7 +28,9 @@ const {
   ogImage,
   noindex = false,
   ctaBand = false,
+  theme = "studio",
 } = Astro.props
+const forge = theme === "forge"
 
 const resolvedTitle = pageTitle(title)
 const fullDescription = description ?? siteSettings.defaultDescription ?? ""
@@ -67,10 +71,11 @@ const structuredData = {
 }
 ---
 
-<html lang="en">
+<html lang="en" data-theme={forge ? "forge" : undefined}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width" />
+    <meta name="theme-color" content={forge ? "#353535" : "#f8eacd"} />
     <link
       rel="preload"
       href={gabaritoLatin}
@@ -123,14 +128,14 @@ const structuredData = {
       set:html={JSON.stringify(structuredData).replaceAll("<", "\\u003c")}
     />
   </head>
-  <body>
+  <body class:list={[forge && "bg-charcoal text-cream"]}>
     <a
       href="#main-content"
       class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[60] focus:bg-brand-red focus:px-4 focus:py-2 focus:text-cream"
     >
       Skip to content
     </a>
-    <Header siteSettings={siteSettings} />
+    <Header siteSettings={siteSettings} tone={forge ? "dark" : "light"} />
     <main id="main-content" tabindex="-1">
       <slot />
       {
@@ -143,7 +148,11 @@ const structuredData = {
       }
     </main>
     <GoDeeper goDeeper={siteSettings.goDeeper} />
-    <Footer footer={siteSettings.footer} siteName={siteSettings.siteName} />
+    <Footer
+      footer={siteSettings.footer}
+      siteName={siteSettings.siteName}
+      tone={forge ? "dark" : "light"}
+    />
     <script>
       import "@/scripts/motion"
     </script>

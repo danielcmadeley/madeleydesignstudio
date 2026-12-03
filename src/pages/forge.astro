@@ -3,7 +3,7 @@ import Icon from "@/components/universal/icon.astro"
 import Layout from "@/layouts/main.astro"
 import PageHero from "@/components/universal/page-hero.astro"
 import PixelEdge from "@/components/universal/pixel-edge.astro"
-import PixelIcon from "@/components/universal/pixel-icon.astro"
+import ForgeAnvil from "@/components/universal/forge-anvil.astro"
 import SectionIntro from "@/components/universal/section-intro.astro"
 import {
   getForgePage,
@@ -43,33 +43,19 @@ const pathExamples: Record<string, { id: string; label: string }> = {
   title="The Forge"
   description={page.hero.body ?? page.hero.heading}
   ctaBand
+  theme="forge"
 >
   <PageHero hero={page.hero} variant="dark">
-    <div
+    <ForgeAnvil
       slot="art"
-      data-anvil
-      aria-hidden="true"
-      class="pointer-events-none absolute right-0 bottom-0 hidden w-[min(38vw,540px)] lg:block"
-    >
-      <PixelIcon name="anvil" width={640} eager class="h-auto w-full" />
-      <span
-        data-spark
-        class="absolute top-[30%] left-[22%] size-2 bg-peach opacity-0"></span>
-      <span
-        data-spark
-        class="absolute top-[36%] left-[16%] size-1.5 bg-brand-red opacity-0"
-      ></span>
-      <span
-        data-spark
-        class="absolute top-[26%] left-[30%] size-1.5 bg-cream opacity-0"
-      ></span>
-    </div>
+      class="pointer-events-none mx-auto mt-12 w-full max-w-[26rem] lg:absolute lg:right-[60px] lg:bottom-16 lg:mt-0 lg:w-[min(34vw,480px)] lg:max-w-none"
+    />
   </PageHero>
   <PixelEdge background="var(--color-charcoal)" />
 
-  <section class="bg-cream py-20 md:py-28" aria-labelledby="anvil-heading">
+  <section class="bg-code py-20 md:py-28" aria-labelledby="anvil-heading">
     <div class="mx-auto max-w-[1716px] px-6 md:px-[60px]">
-      <SectionIntro intro={page.productsIntro} id="anvil-heading" />
+      <SectionIntro intro={page.productsIntro} id="anvil-heading" tone="dark" />
       <div class="mt-14 grid gap-6 lg:grid-cols-2 lg:gap-8">
         {
           products.map((product) => (
@@ -77,9 +63,9 @@ const pathExamples: Record<string, { id: string; label: string }> = {
               id={product._id}
               tabindex="-1"
               data-reveal
-              class="group grid scroll-mt-[calc(var(--spacing-header)+20px)] border border-hairline bg-sand transition-colors hover:border-brand-red sm:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]"
+              class="group grid scroll-mt-[calc(var(--spacing-header)+20px)] border border-white/10 bg-white/[0.03] transition-colors hover:border-ember sm:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]"
             >
-              <div class="flex items-center justify-center border-b border-hairline p-6 sm:border-r sm:border-b-0">
+              <div class="flex items-center justify-center border-b border-white/10 p-6 sm:border-r sm:border-b-0">
                 <img
                   src={imageUrl(product.image, 480)}
                   srcset={imageSrcSet(product.image, [240, 360, 480, 720])}
@@ -91,7 +77,7 @@ const pathExamples: Record<string, { id: string; label: string }> = {
                 />
               </div>
               <div class="flex flex-col p-6 md:p-8">
-                <span class="self-start border border-brand-red px-2 py-0.5 text-[11px] text-brand-red">
+                <span class="self-start border border-peach/60 px-2 py-0.5 text-[11px] text-peach">
                   {product.status.charAt(0).toUpperCase() +
                     product.status.slice(1)}
                 </span>
@@ -99,22 +85,22 @@ const pathExamples: Record<string, { id: string; label: string }> = {
                   {detailLinks.has(product) ? (
                     <a
                       href={detailLinks.get(product)}
-                      class="text-ink underline decoration-hairline underline-offset-4 hover:decoration-brand-red"
+                      class="text-cream underline decoration-white/25 underline-offset-4 hover:decoration-peach"
                     >
                       {product.name}{" "}
                       <Icon
                         name="chevron-right"
-                        class="inline h-3 w-auto align-baseline text-brand-red"
+                        class="inline h-3 w-auto align-baseline text-peach"
                       />
                     </a>
                   ) : (
                     product.name
                   )}
                 </h3>
-                <p class="mt-4 leading-relaxed">
+                <p class="mt-4 leading-relaxed text-cream/80">
                   {product.description ?? product.summary}
                 </p>
-                <dl class="mt-auto space-y-3 border-t border-hairline pt-5 text-sm [&_dt]:text-[11px] [&_dt]:font-semibold [&_dt]:tracking-[0.1em] [&_dt]:text-brand-red [&_dt]:uppercase">
+                <dl class="mt-auto space-y-3 border-t border-white/10 pt-5 text-sm text-cream/80 [&_dt]:text-[11px] [&_dt]:font-semibold [&_dt]:tracking-[0.1em] [&_dt]:text-peach [&_dt]:uppercase">
                   {product.stack && (
                     <div>
                       <dt>Stack</dt>
@@ -129,7 +115,7 @@ const pathExamples: Record<string, { id: string; label: string }> = {
                 {product.url && product.url !== "/forge" && (
                   <a
                     href={product.url}
-                    class="mt-4 inline-flex items-center gap-2 self-start text-sm text-brand-red no-underline hover:underline"
+                    class="mt-4 inline-flex items-center gap-2 self-start text-sm text-peach no-underline hover:underline"
                   >
                     {product.url === "/work/struxure"
                       ? "Read the Struxure case study"
@@ -145,9 +131,9 @@ const pathExamples: Record<string, { id: string; label: string }> = {
     </div>
   </section>
 
-  <section class="bg-sand py-20 md:py-28" aria-labelledby="path-heading">
+  <section class="bg-charcoal py-20 md:py-28" aria-labelledby="path-heading">
     <div class="mx-auto max-w-[1716px] px-6 md:px-[60px]">
-      <SectionIntro intro={page.pathIntro} id="path-heading" />
+      <SectionIntro intro={page.pathIntro} id="path-heading" tone="dark" />
       <ol
         data-process
         class="mt-16 grid gap-10 sm:grid-cols-2 lg:grid-cols-4 lg:gap-8"
@@ -165,23 +151,25 @@ const pathExamples: Record<string, { id: string; label: string }> = {
                   {!last && (
                     <span
                       data-process-line
-                      class="absolute top-1/2 right-4 left-6 h-px origin-left bg-brand-red/70"
+                      class="absolute top-1/2 right-4 left-6 h-px origin-left bg-peach/50"
                     />
                   )}
                   <span
                     data-process-dot
                     class:list={[
-                      "absolute top-0 left-0 size-3 border border-brand-red",
-                      last && "bg-brand-red",
+                      "absolute top-0 left-0 size-3 border",
+                      last ? "border-ember bg-ember" : "border-peach",
                     ]}
                   />
                 </div>
                 <h3 class="mb-3 text-2xl font-bold">{step.label}</h3>
-                <p class="max-w-[320px] leading-relaxed">{step.text}</p>
+                <p class="max-w-[320px] leading-relaxed text-cream/75">
+                  {step.text}
+                </p>
                 {href && example && (
                   <a
                     href={`${href}#process`}
-                    class="mt-4 inline-block text-sm text-brand-red underline underline-offset-4"
+                    class="mt-4 inline-block text-sm text-peach underline underline-offset-4"
                   >
                     {example.label}
                   </a>
@@ -196,28 +184,35 @@ const pathExamples: Record<string, { id: string; label: string }> = {
 
   {
     notes.length > 0 && (
-      <section class="bg-cream py-20 md:py-28" aria-labelledby="notes-heading">
+      <section class="bg-code py-20 md:py-28" aria-labelledby="notes-heading">
         <div class="mx-auto max-w-[1716px] px-6 md:px-[60px]">
-          <SectionIntro intro={page.labNotesIntro} id="notes-heading" />
-          <ul class="mt-14 border-t border-hairline">
+          <SectionIntro
+            intro={page.labNotesIntro}
+            id="notes-heading"
+            tone="dark"
+          />
+          <ul class="mt-14 border-t border-white/10">
             {notes.map((post) => (
               <li data-reveal>
                 <a
                   href={`/journal/${post.slug}`}
-                  class="group grid items-center gap-2 border-b border-hairline py-5 text-ink no-underline transition-colors hover:bg-sand/60 md:grid-cols-[minmax(0,1fr)_140px_140px_40px]"
+                  class="group grid items-center gap-2 border-b border-white/10 py-5 text-cream no-underline transition-colors hover:bg-white/5 md:grid-cols-[minmax(0,1fr)_140px_140px_40px]"
                 >
                   <span class="text-xl transition-transform duration-160 ease-motion-out fine-motion:group-hover:translate-x-1">
                     {post.title}
                   </span>
-                  <span class="justify-self-start border border-brand-red px-2 py-0.5 text-[11px] text-brand-red">
+                  <span class="justify-self-start border border-peach/60 px-2 py-0.5 text-[11px] text-peach">
                     {post.category}
                   </span>
-                  <time datetime={post.publishedAt} class="text-sm">
+                  <time
+                    datetime={post.publishedAt}
+                    class="text-sm text-cream/70"
+                  >
                     {month(post.publishedAt)}
                   </time>
                   <Icon
                     name="arrow-right"
-                    class="hidden w-5 justify-self-end text-brand-red transition-transform duration-160 ease-motion-out md:block fine-motion:group-hover:translate-x-1"
+                    class="hidden w-5 justify-self-end text-peach transition-transform duration-160 ease-motion-out md:block fine-motion:group-hover:translate-x-1"
                   />
                 </a>
               </li>

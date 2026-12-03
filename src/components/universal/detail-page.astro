@@ -39,6 +39,29 @@ const parent = product
 const illustration = copy.image
 const dimensions = imageDimensions(illustration)
 const productDimensions = imageDimensions(product?.image)
+
+// Forge pages use the dark "lab" theme; Studio pages stay light.
+const dark = Boolean(product)
+const tone = dark ? "dark" : "light"
+const c = dark
+  ? {
+      base: "bg-code text-cream",
+      alt: "border-white/10 bg-charcoal text-cream",
+      rule: "border-white/10",
+      panel: "border-white/10 bg-white/[0.03]",
+      body: "text-cream/80",
+      mute: "text-cream/60",
+      accent: "text-peach",
+    }
+  : {
+      base: "bg-cream",
+      alt: "border-hairline bg-sand",
+      rule: "border-hairline",
+      panel: "border-hairline bg-cream",
+      body: "",
+      mute: "text-mute",
+      accent: "text-brand-red",
+    }
 ---
 
 <Layout
@@ -46,6 +69,7 @@ const productDimensions = imageDimensions(product?.image)
   title={title}
   description={summary}
   ogImage={imageUrl(illustration ?? product?.image, 1200) || undefined}
+  theme={dark ? "forge" : "studio"}
 >
   <PageHero
     hero={{ eyebrow: "", heading: title, body: summary }}
@@ -66,7 +90,10 @@ const productDimensions = imageDimensions(product?.image)
   </PageHero>
   <PixelEdge background={product ? "var(--color-charcoal)" : undefined} />
 
-  <section class="bg-cream py-16 md:py-24" aria-labelledby="detail-audience">
+  <section
+    class:list={["py-16 md:py-24", c.base]}
+    aria-labelledby="detail-audience"
+  >
     <div
       class="mx-auto grid max-w-[1716px] gap-10 px-6 md:px-[60px] lg:grid-cols-[minmax(0,1fr)_minmax(0,.8fr)] lg:gap-20"
     >
@@ -74,25 +101,28 @@ const productDimensions = imageDimensions(product?.image)
         <SectionIntro
           intro={{ heading: "Who it’s for" }}
           id="detail-audience"
+          tone={tone}
         />
-        <p class="mt-5 max-w-[62ch] text-lg leading-relaxed">{copy.audience}</p>
+        <p class:list={["mt-5 max-w-[62ch] text-lg leading-relaxed", c.body]}>
+          {copy.audience}
+        </p>
       </div>
       {
         product ? (
-          <div class="grid items-center gap-5 border-y border-hairline py-5 sm:grid-cols-[minmax(0,1fr)_120px]">
+          <div class="grid items-center gap-5 border-y border-white/10 py-5 sm:grid-cols-[minmax(0,1fr)_120px]">
             <div>
               <Chip
                 label={product.status}
-                variant="outline-red"
+                variant="outline-light"
                 size="sm"
                 arrow={false}
               />
               <h2 class="mt-4 text-2xl font-bold">On the bench now</h2>
-              <p class="mt-2 leading-relaxed">
+              <p class="mt-2 leading-relaxed text-cream/80">
                 {product.nowDetail ?? product.now}
               </p>
               {product.stack && (
-                <p class="mt-3 text-sm text-mute">{product.stack}</p>
+                <p class="mt-3 text-sm text-cream/60">{product.stack}</p>
               )}
             </div>
             {product.image && (
@@ -124,7 +154,7 @@ const productDimensions = imageDimensions(product?.image)
   </section>
 
   <section
-    class="border-y border-hairline bg-sand py-16 md:py-24"
+    class:list={["border-y py-16 md:py-24", c.alt]}
     aria-labelledby="detail-example"
   >
     <div class="mx-auto max-w-[1716px] px-6 md:px-[60px]">
@@ -134,6 +164,7 @@ const productDimensions = imageDimensions(product?.image)
           body: "An illustrative walkthrough.",
         }}
         id="detail-example"
+        tone={tone}
       />
       {
         illustration && (
@@ -145,12 +176,12 @@ const productDimensions = imageDimensions(product?.image)
               width={dimensions?.width}
               height={dimensions?.height}
               alt={copy.imageAlt ?? ""}
-              class="block h-auto w-full border border-hairline"
+              class:list={["block h-auto w-full border", c.rule]}
               loading="lazy"
               decoding="async"
             />
             {copy.caption && (
-              <figcaption class="mt-3 text-sm text-mute">
+              <figcaption class:list={["mt-3 text-sm", c.mute]}>
                 {copy.caption}
               </figcaption>
             )}
@@ -168,33 +199,41 @@ const productDimensions = imageDimensions(product?.image)
                 height={localExample.image.height}
                 loading="lazy"
                 decoding="async"
-                class="block h-auto w-full border border-hairline"
+                class:list={["block h-auto w-full border", c.rule]}
               />
             ) : (
               <Image
                 src={localExample.image}
                 alt={localExample.alt}
                 width={Math.min(1280, localExample.image.width)}
-                class="block h-auto w-full border border-hairline"
+                class:list={["block h-auto w-full border", c.rule]}
               />
             )}
-            <figcaption class="mt-3 text-sm text-mute">
+            <figcaption class:list={["mt-3 text-sm", c.mute]}>
               {localExample.caption}
             </figcaption>
           </figure>
         )
       }
       <ol
-        class="mt-8 grid border border-hairline bg-cream md:auto-cols-fr md:grid-flow-col"
+        class:list={[
+          "mt-8 grid border md:auto-cols-fr md:grid-flow-col",
+          c.panel,
+        ]}
       >
         {
           copy.example.map((entry, index) => (
-            <li class="min-w-0 border-hairline p-6 not-first:border-t md:p-8 md:not-first:border-t-0 md:not-first:border-l">
-              <span class="font-mono text-sm text-brand-red">
+            <li
+              class:list={[
+                "min-w-0 p-6 not-first:border-t md:p-8 md:not-first:border-t-0 md:not-first:border-l",
+                c.rule,
+              ]}
+            >
+              <span class:list={["font-mono text-sm", c.accent]}>
                 {String(index + 1).padStart(2, "0")}
               </span>
               <h3 class="mt-4 text-2xl font-bold">{entry.label}</h3>
-              <p class="mt-3 leading-relaxed">{entry.text}</p>
+              <p class:list={["mt-3 leading-relaxed", c.body]}>{entry.text}</p>
             </li>
           ))
         }
@@ -204,29 +243,44 @@ const productDimensions = imageDimensions(product?.image)
 
   <section
     id="process"
-    class="scroll-mt-header bg-cream py-16 md:py-24"
+    class:list={["scroll-mt-header py-16 md:py-24", c.base]}
     aria-labelledby="detail-process"
   >
     <div class="mx-auto max-w-[1716px] px-6 md:px-[60px]">
       <SectionIntro
         intro={{ heading: product ? "How it works" : "How your project runs" }}
         id="detail-process"
+        tone={tone}
       />
-      <dl class="mt-8 border-t border-hairline">
+      <dl class:list={["mt-8 border-t", c.rule]}>
         {
           copy.steps.map((step) => (
-            <div class="grid gap-2 border-b border-hairline py-5 md:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] md:gap-10">
+            <div
+              class:list={[
+                "grid gap-2 border-b py-5 md:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] md:gap-10",
+                c.rule,
+              ]}
+            >
               <dt class="text-xl font-bold">{step.label}</dt>
-              <dd class="max-w-[66ch] leading-relaxed">{step.text}</dd>
+              <dd class:list={["max-w-[66ch] leading-relaxed", c.body]}>
+                {step.text}
+              </dd>
             </div>
           ))
         }
       </dl>
       {
         copy.limitations && (
-          <aside class="mt-8 max-w-[66ch] border border-hairline bg-sand p-6">
+          <aside
+            class:list={[
+              "mt-8 max-w-[66ch] border p-6",
+              dark ? c.panel : "border-hairline bg-sand",
+            ]}
+          >
             <h2 class="text-xl font-bold">Scope and limits</h2>
-            <p class="mt-2 leading-relaxed">{copy.limitations}</p>
+            <p class:list={["mt-2 leading-relaxed", c.body]}>
+              {copy.limitations}
+            </p>
           </aside>
         )
       }
@@ -246,6 +300,7 @@ const productDimensions = imageDimensions(product?.image)
               label={copy.related.label}
               href={copy.related.url}
               target={copy.related.openInNewTab ? "_blank" : undefined}
+              variant={dark ? "outline-light" : "light"}
             />
           )
         }
@@ -254,7 +309,7 @@ const productDimensions = imageDimensions(product?.image)
             <Chip
               label="More from the Forge"
               href="/forge"
-              variant={copy.related ? "light" : "dark"}
+              variant={copy.related ? "outline-light" : "red"}
             />
           )
         }
