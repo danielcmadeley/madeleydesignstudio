@@ -19,29 +19,35 @@ const navLinks = [
   { label: "forge", href: "/forge" },
   { label: "company", href: "/company" },
 ]
+const ctaTarget = headerCta.openInNewTab ? "_blank" : undefined
+const ctaRel = headerCta.openInNewTab ? "noreferrer noopener" : undefined
 ---
 
 <header
-  class="fixed top-0 right-0 left-0 z-50 flex h-header w-full items-stretch justify-between border-b border-brand-red bg-cream"
+  data-site-header
+  class="group/header fixed top-0 right-0 left-0 z-50 flex h-header w-full items-stretch justify-between border-b border-brand-red bg-cream"
 >
   <a
     href="/"
-    class="group flex items-center px-2 font-heading text-xs font-bold lowercase no-underline sm:pr-0 sm:pl-6 sm:text-sm"
+    class="group flex min-w-0 items-center pr-3 pl-4 font-heading text-sm font-bold lowercase no-underline sm:pr-0 sm:pl-6"
   >
     <LogoMark
-      class="mr-1.5 hidden size-6 shrink-0 motion-safe:transition-transform motion-safe:duration-200 motion-safe:ease-motion-out motion-safe:group-hover:-translate-y-0.5 min-[420px]:block sm:mr-2 sm:size-7"
+      class="mr-2 size-6 shrink-0 motion-safe:transition-transform motion-safe:duration-200 motion-safe:ease-motion-out motion-safe:group-hover:-translate-y-0.5 sm:size-7"
     />
-    <span class="text-charcoal">{siteNamePrefix}</span>
-    {siteNameSuffix && <span class="text-brand-red">{siteNameSuffix}</span>}
+    <span class="truncate">
+      <span class="text-charcoal">{siteNamePrefix}</span>{
+        siteNameSuffix && <span class="text-brand-red">{siteNameSuffix}</span>
+      }
+    </span>
   </a>
-  <div class="flex h-full items-stretch">
-    <nav class="flex h-full items-stretch" aria-label="Primary">
+  <div class="flex h-full shrink-0 items-stretch">
+    <nav class="hidden h-full items-stretch sm:flex" aria-label="Primary">
       {
         navLinks.map((link) => (
           <a
             href={link.href}
             aria-current={path.startsWith(link.href) ? "page" : undefined}
-            class="relative flex h-full items-center border-l border-brand-red px-1.5 text-xs text-charcoal lowercase no-underline transition-colors hover:bg-sand hover:text-brand-red aria-[current=page]:bg-sand aria-[current=page]:text-brand-red min-[390px]:px-2 sm:px-6 sm:text-sm"
+            class="relative flex h-full items-center border-l border-brand-red px-4 text-sm text-charcoal lowercase no-underline transition-colors hover:bg-sand hover:text-brand-red aria-[current=page]:bg-sand aria-[current=page]:text-brand-red md:px-6"
           >
             {link.label}
           </a>
@@ -50,10 +56,10 @@ const navLinks = [
     </nav>
     <a
       href={headerCta.url}
-      target={headerCta.openInNewTab ? "_blank" : undefined}
-      rel={headerCta.openInNewTab ? "noreferrer noopener" : undefined}
+      target={ctaTarget}
+      rel={ctaRel}
       data-magnetic
-      class="group flex h-full items-center gap-3 border-l border-brand-red bg-brand-red px-1.5 text-xs leading-tight text-white lowercase no-underline transition-colors hover:bg-brand-red-deep min-[390px]:px-2 sm:px-6 sm:text-sm sm:whitespace-nowrap"
+      class="group hidden h-full items-center gap-3 border-l border-brand-red bg-brand-red px-4 text-sm leading-tight whitespace-nowrap text-white lowercase no-underline transition-colors hover:bg-brand-red-deep min-[420px]:flex md:px-6"
     >
       {headerCta.label}
       <svg
@@ -71,5 +77,127 @@ const navLinks = [
           stroke-width="1.2"></path>
       </svg>
     </a>
+    <button
+      type="button"
+      data-menu-toggle
+      aria-expanded="false"
+      aria-controls="mobile-menu"
+      aria-label="Open menu"
+      class="grid w-header shrink-0 place-items-center border-l border-brand-red text-charcoal transition-colors group-data-menu-open/header:bg-sand group-data-menu-open/header:text-brand-red focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-brand-red sm:hidden"
+    >
+      <span aria-hidden="true" class="relative block h-3 w-5">
+        <span
+          class="absolute inset-x-0 top-0 h-[1.5px] rounded-full bg-current group-data-menu-open/header:translate-y-[5.25px] group-data-menu-open/header:rotate-45 motion-safe:transition-transform motion-safe:duration-200 motion-safe:ease-motion-out"
+        ></span>
+        <span
+          class="absolute inset-x-0 bottom-0 h-[1.5px] rounded-full bg-current group-data-menu-open/header:-translate-y-[5.25px] group-data-menu-open/header:-rotate-45 motion-safe:transition-transform motion-safe:duration-200 motion-safe:ease-motion-out"
+        ></span>
+      </span>
+    </button>
+  </div>
+
+  <div
+    data-menu-backdrop
+    aria-hidden="true"
+    class="invisible fixed inset-x-0 top-header bottom-0 bg-ink/30 opacity-0 group-data-menu-open/header:visible group-data-menu-open/header:opacity-100 motion-safe:transition-[opacity,visibility] motion-safe:duration-200 sm:hidden"
+  >
+  </div>
+  <div
+    id="mobile-menu"
+    data-menu-panel
+    inert
+    class="invisible absolute inset-x-0 top-full -translate-y-2 border-b border-brand-red bg-cream opacity-0 group-data-menu-open/header:visible group-data-menu-open/header:translate-y-0 group-data-menu-open/header:opacity-100 motion-safe:transition-[opacity,translate,visibility] motion-safe:duration-200 motion-safe:ease-motion-out sm:hidden"
+  >
+    <nav aria-label="Mobile">
+      <ul>
+        {
+          navLinks.map((link) => (
+            <li class="border-b border-peach">
+              <a
+                href={link.href}
+                aria-current={path.startsWith(link.href) ? "page" : undefined}
+                class="flex items-center justify-between px-4 py-4 font-heading text-2xl font-bold text-ink lowercase no-underline active:bg-sand aria-[current=page]:text-brand-red"
+              >
+                {link.label}
+                <svg
+                  width="20"
+                  height="10"
+                  viewBox="0 0 20 10"
+                  fill="none"
+                  aria-hidden="true"
+                  class="text-brand-red"
+                >
+                  <path
+                    d="M0 5H19M19 5L14.5 0.5M19 5L14.5 9.5"
+                    stroke="currentColor"
+                    stroke-width="1.2"
+                  />
+                </svg>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+    <div class="p-4">
+      <a
+        href={headerCta.url}
+        target={ctaTarget}
+        rel={ctaRel}
+        class="flex w-full items-center justify-between rounded-[4px] bg-brand-red px-4 py-3.5 text-base font-medium text-cream lowercase no-underline active:bg-brand-red-deep"
+      >
+        {headerCta.label}
+        <svg
+          width="20"
+          height="10"
+          viewBox="0 0 20 10"
+          fill="none"
+          aria-hidden="true"
+        >
+          <path
+            d="M0 5H19M19 5L14.5 0.5M19 5L14.5 9.5"
+            stroke="currentColor"
+            stroke-width="1.2"></path>
+        </svg>
+      </a>
+    </div>
   </div>
 </header>
+
+<script>
+  function initMenu() {
+    const header = document.querySelector<HTMLElement>("[data-site-header]")
+    if (!header || header.dataset.menuReady) return
+    header.dataset.menuReady = "true"
+
+    const toggle = header.querySelector<HTMLButtonElement>("[data-menu-toggle]")
+    const panel = header.querySelector<HTMLElement>("[data-menu-panel]")
+    const backdrop = header.querySelector<HTMLElement>("[data-menu-backdrop]")
+    if (!toggle || !panel) return
+    const desktop = window.matchMedia("(min-width: 640px)")
+
+    const setOpen = (open: boolean, returnFocus = false) => {
+      header.toggleAttribute("data-menu-open", open)
+      toggle.setAttribute("aria-expanded", String(open))
+      toggle.setAttribute("aria-label", open ? "Close menu" : "Open menu")
+      panel.inert = !open
+      if (!open && returnFocus) toggle.focus()
+    }
+
+    toggle.addEventListener("click", () =>
+      setOpen(!header.hasAttribute("data-menu-open"))
+    )
+    backdrop?.addEventListener("click", () => setOpen(false))
+    panel
+      .querySelectorAll("a")
+      .forEach((link) => link.addEventListener("click", () => setOpen(false)))
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && header.hasAttribute("data-menu-open"))
+        setOpen(false, true)
+    })
+    desktop.addEventListener("change", () => setOpen(false))
+  }
+
+  document.addEventListener("astro:page-load", initMenu)
+  initMenu()
+</script>

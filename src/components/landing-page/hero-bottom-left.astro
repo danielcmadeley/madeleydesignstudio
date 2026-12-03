@@ -11,14 +11,18 @@ const { products } = Astro.props
 
 <section
   data-hero-bottom-left
-  class="relative row-start-4 flex min-h-0 min-w-0 flex-col justify-end gap-2 border-t border-brand-red px-6 py-4 md:row-start-2 md:gap-3 md:px-4 md:pb-10 lg:px-6 xl:px-8"
+  class="relative row-start-4 flex min-h-0 min-w-0 flex-col justify-end gap-2.5 border-t border-brand-red px-5 pt-5 pb-6 sm:px-6 sm:py-4 md:row-start-2 md:gap-3 md:px-4 md:pb-10 lg:px-6 xl:px-8"
 >
   <p class="text-sm font-medium">Featured Designs</p>
 
   <div
     class="flex min-w-0 items-stretch rounded-[4px] border border-peach bg-sand"
   >
-    <div class="grid min-w-0 flex-1" aria-live="polite">
+    <div
+      data-featured-track
+      class="grid min-w-0 flex-1 touch-pan-y"
+      aria-live="polite"
+    >
       {
         products.map((product, index) => (
           <a
@@ -27,7 +31,7 @@ const { products } = Astro.props
             aria-hidden={index === 0 ? undefined : "true"}
             tabindex={index === 0 ? undefined : -1}
             class:list={[
-              "col-start-1 row-start-1 flex min-w-0 items-center gap-3 p-2 no-underline transition-opacity duration-200 ease-motion-out lg:gap-4 lg:p-3",
+              "col-start-1 row-start-1 flex min-w-0 items-center gap-3 p-3 no-underline transition-opacity duration-200 ease-motion-out lg:gap-4 lg:p-3",
               index === 0 ? "opacity-100" : "pointer-events-none opacity-0",
             ]}
           >
@@ -38,7 +42,7 @@ const { products } = Astro.props
               height="64"
               loading={index === 0 ? "eager" : "lazy"}
               decoding="async"
-              class="size-10 shrink-0 object-contain lg:size-12 xl:size-14"
+              class="size-12 shrink-0 object-contain md:size-10 lg:size-12 xl:size-14"
             />
             <span class="min-w-0">
               <span class="block font-mono text-[11px] text-brand-red">
@@ -48,7 +52,7 @@ const { products } = Astro.props
               <span class="block truncate text-lg leading-tight font-bold">
                 {product.name}
               </span>
-              <span class="block truncate text-xs">
+              <span class="block text-[13px] leading-snug md:truncate md:text-xs">
                 {product.category} ·{" "}
                 {product.status.charAt(0).toUpperCase() +
                   product.status.slice(1)}
@@ -63,7 +67,7 @@ const { products } = Astro.props
         type="button"
         data-featured-step="-1"
         aria-label="Previous design"
-        class="flex flex-1 items-center justify-center px-3 text-ink transition-colors hover:bg-cream"
+        class="flex min-h-11 flex-1 items-center justify-center px-4 text-ink transition-colors hover:bg-cream active:bg-cream md:min-h-0 md:px-3"
       >
         <Icon name="arrow-left" class="w-4" />
       </button>
@@ -71,7 +75,7 @@ const { products } = Astro.props
         type="button"
         data-featured-step="1"
         aria-label="Next design"
-        class="flex flex-1 items-center justify-center border-t border-peach px-3 text-brand-red transition-colors hover:bg-cream"
+        class="flex min-h-11 flex-1 items-center justify-center border-t border-peach px-4 text-brand-red transition-colors hover:bg-cream active:bg-cream md:min-h-0 md:px-3"
       >
         <Icon name="arrow-right" class="w-4" />
       </button>
@@ -116,6 +120,29 @@ const { products } = Astro.props
           show(active + Number(button.dataset.featuredStep))
         )
       })
+
+    // Horizontal swipe steps through designs on touch screens.
+    const track = section.querySelector<HTMLElement>("[data-featured-track]")
+    let startX = 0
+    let startY = 0
+    track?.addEventListener(
+      "touchstart",
+      (event) => {
+        startX = event.touches[0].clientX
+        startY = event.touches[0].clientY
+      },
+      { passive: true }
+    )
+    track?.addEventListener(
+      "touchend",
+      (event) => {
+        const dx = event.changedTouches[0].clientX - startX
+        const dy = event.changedTouches[0].clientY - startY
+        if (Math.abs(dx) < 40 || Math.abs(dx) < Math.abs(dy) * 1.5) return
+        show(active + (dx < 0 ? 1 : -1))
+      },
+      { passive: true }
+    )
   }
 
   document.addEventListener("astro:page-load", initFeatured)
