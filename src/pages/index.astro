@@ -1,27 +1,54 @@
 ---
 import Layout from "@/layouts/main.astro"
+import BlocksSection from "@/components/landing-page/blocks-section.astro"
+import ForgeBand from "@/components/landing-page/forge-band.astro"
+import ForgeProjects from "@/components/landing-page/forge-projects.astro"
 import HeroGrid from "@/components/landing-page/hero-grid.astro"
+import KineticStatement from "@/components/landing-page/kinetic-statement.astro"
+import Pillars from "@/components/landing-page/pillars.astro"
+import Proof from "@/components/landing-page/proof.astro"
+import ServicesBento from "@/components/landing-page/services-bento.astro"
+import ToolStrip from "@/components/universal/tool-strip.astro"
 import {
   getHomePage,
+  getProducts,
   getSiteSettings,
   toHeroSlides,
-  toVerticalSections,
+  toProductViews,
 } from "@/lib/sanity/content"
 
-const [homePage, siteSettings] = await Promise.all([
+const [homePage, siteSettings, productContent] = await Promise.all([
   getHomePage(),
   getSiteSettings(),
+  getProducts(),
 ])
 
 const heroSlides = toHeroSlides(homePage)
-const verticalSections = toVerticalSections(homePage)
+const products = toProductViews(productContent)
 ---
 
 <Layout siteSettings={siteSettings}>
-  <HeroGrid
-    heroSlides={heroSlides}
-    homePage={homePage}
-    verticalSections={verticalSections}
-    siteSettings={siteSettings}
+  <HeroGrid heroSlides={heroSlides} homePage={homePage} products={products} />
+  <ToolStrip tools={homePage.toolStrip} />
+  <KineticStatement
+    lead={homePage.kineticLead}
+    endings={heroSlides.map((slide) => slide.kineticEnding)}
   />
+  <Pillars intro={homePage.pillarsIntro} slides={heroSlides} />
+  <BlocksSection
+    intro={homePage.pyramidIntro}
+    siteName={siteSettings.siteName}
+  />
+  <ServicesBento
+    intro={homePage.servicesIntro}
+    services={homePage.services}
+    principles={homePage.principles}
+  />
+  <ForgeBand
+    intro={homePage.forgeIntro}
+    steps={homePage.forgeSteps}
+    products={products}
+  />
+  <ForgeProjects products={products} />
+  <Proof proof={homePage.proof} />
 </Layout>

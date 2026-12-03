@@ -1,0 +1,64 @@
+---
+import UiWindow from "@/components/universal/ui-window.astro"
+
+// Illustrative design-system sheet.
+const swatches = [
+  "#BA0000",
+  "#353535",
+  "#FDE9C1",
+  "#ECAF91",
+  "#EE88A8",
+  "#CFB4EC",
+]
+const label =
+  "mb-1.5 text-[8px] font-semibold tracking-[0.08em] text-brand-red uppercase"
+---
+
+<UiWindow title="Design system · Components" class="w-[440px] max-w-full">
+  <div class="grid grid-cols-[1fr_110px] gap-4 p-4">
+    <div>
+      <p class={label}>Buttons</p>
+      <div class="mb-3 flex gap-2 text-[10px] font-medium">
+        <span class="bg-brand-red px-3 py-1.5 text-cream"
+          >get your software ⟶</span
+        >
+        <span class="border border-ink px-3 py-1.5">Secondary</span>
+      </div>
+      <p class={label}>Input</p>
+      <div
+        class="mb-3 rounded border border-peach bg-sand px-2.5 py-2 text-[10px] text-mute"
+      >
+        jane@practice.co.uk
+      </div>
+      <p class={label}>Tags</p>
+      <div class="mb-3 flex gap-1.5 text-[9px] font-medium text-brand-red">
+        <span class="rounded border border-brand-red px-1.5">AEC</span>
+        <span class="rounded border border-brand-red px-1.5">Sites</span>
+        <span class="rounded border border-brand-red px-1.5">Software</span>
+      </div>
+      <p class={label}>Colour</p>
+      <div class="flex gap-1.5">
+        {
+          swatches.map((colour) => (
+            <span
+              class="size-6 rounded border border-[#D9C6A8]"
+              style={`background-color: ${colour}`}
+            />
+          ))
+        }
+      </div>
+    </div>
+    <div>
+      <p class="text-[56px] leading-none font-bold">Aa</p>
+      <p class="mt-1 text-[11px] font-medium">Gabarito</p>
+      <p class="text-[9px] text-mute">Display 96 / Body 18</p>
+      <span
+        class="relative mt-4 block h-[20px] w-[38px] rounded-full bg-brand-red"
+      >
+        <span
+          class="absolute top-[2px] right-[2px] size-4 rounded-full bg-cream"
+        ></span>
+      </span>
+    </div>
+  </div>
+</UiWindow>

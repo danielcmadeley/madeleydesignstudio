@@ -1,0 +1,261 @@
+---
+import Layout from "@/layouts/main.astro"
+import PixelEdge from "@/components/universal/pixel-edge.astro"
+import {
+  getCaseStudy,
+  getCaseStudySlugs,
+  getSiteSettings,
+} from "@/lib/sanity/content"
+import { imageDimensions, imageSrcSet, imageUrl } from "@/lib/sanity/image"
+
+export async function getStaticPaths() {
+  const slugs = await getCaseStudySlugs()
+  return slugs.map((slug) => ({ params: { slug } }))
+}
+
+const { slug } = Astro.params
+const [siteSettings, study] = await Promise.all([
+  getSiteSettings(),
+  getCaseStudy(slug!),
+])
+if (!study) throw new Error(`Case study "${slug}" not found in Sanity.`)
+
+const heroDims = imageDimensions(study.heroImage)
+const stateBadge = {
+  ok: "bg-brand-red text-cream border-brand-red",
+  pending: "border-brand-red text-brand-red",
+} as const
+---
+
+<Layout
+  siteSettings={siteSettings}
+  title={study.title.replace(/[.:].*$/, "")}
+  description={study.summary}
+  ogImage={imageUrl(study.heroImage, 1200)}
+  ctaBand
+>
+  <section class="relative mt-header overflow-hidden bg-cream" data-page-hero>
+    <div data-hero-image class="relative max-h-[78svh] overflow-hidden">
+      <img
+        src={imageUrl(study.heroImage, 1600)}
+        srcset={imageSrcSet(study.heroImage, [800, 1200, 1600, 2000])}
+        sizes="100vw"
+        width={heroDims?.width}
+        height={heroDims?.height}
+        alt={study.heroImageAlt ?? ""}
+        fetchpriority="high"
+        data-parallax="-8"
+        class="block h-auto w-full scale-[1.08]"
+      />
+    </div>
+  </section>
+  <PixelEdge />
+
+  <article class="bg-cream">
+    <header class="mx-auto max-w-[1716px] px-6 pt-14 md:px-[60px] md:pt-20">
+      {
+        study.tags && (
+          <ul data-hero-line class="flex flex-wrap gap-2">
+            {study.tags.map((tag) => (
+              <li class="border border-brand-red px-2 py-0.5 text-[11px] text-brand-red">
+                {tag}
+              </li>
+            ))}
+          </ul>
+        )
+      }
+      <h1
+        data-hero-title
+        class="mt-6 max-w-[1150px] text-[clamp(2.25rem,5vw,4.5rem)] leading-[1.02] font-bold tracking-tight"
+      >
+        {study.title}
+      </h1>
+      {
+        study.facts && (
+          <dl
+            data-reveal
+            class="mt-10 grid grid-cols-2 gap-6 border-y border-hairline py-6 md:grid-cols-4"
+          >
+            {study.facts.map((fact) => (
+              <div>
+                <dt class="text-[11px] font-semibold tracking-[0.1em] text-brand-red uppercase">
+                  {fact.label}
+                </dt>
+                <dd class="mt-1 text-lg">{fact.text}</dd>
+              </div>
+            ))}
+          </dl>
+        )
+      }
+    </header>
+
+    {
+      study.sections && (
+        <div class="mx-auto max-w-[1716px] px-6 py-16 md:px-[60px] md:py-24">
+          {study.sections.map((section) => (
+            <section
+              data-reveal
+              class="grid gap-6 border-b border-hairline py-10 md:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]"
+            >
+              <h2 class="text-3xl font-bold tracking-tight">
+                {section.heading}
+              </h2>
+              <div class="space-y-5 text-lg leading-relaxed">
+                {section.paragraphs.map((paragraph) => (
+                  <p>{paragraph}</p>
+                ))}
+              </div>
+            </section>
+          ))}
+        </div>
+      )
+    }
+  </article>
+
+  {
+    (study.galleryImage || study.report) && (
+      <section class="bg-sand py-16 md:py-24" aria-label="Gallery">
+        <div class="mx-auto max-w-[1716px] px-6 md:px-[60px]">
+          <div class="grid gap-6 md:grid-cols-2 md:gap-8">
+            {study.galleryImage && (
+              <figure
+                data-reveal
+                class="flex items-center justify-center border border-hairline bg-cream p-8"
+              >
+                <img
+                  src={imageUrl(study.galleryImage, 800)}
+                  srcset={imageSrcSet(study.galleryImage, [400, 800, 1200])}
+                  sizes="(min-width: 768px) 45vw, 90vw"
+                  alt={study.galleryImageAlt ?? ""}
+                  loading="lazy"
+                  class="h-auto max-h-[460px] w-full object-contain"
+                />
+              </figure>
+            )}
+            {study.report && (
+              <div
+                data-reveal
+                data-report
+                class="border border-hairline bg-[#FFFAF0] p-6 md:p-8"
+              >
+                <p class="text-[11px] font-semibold tracking-[0.1em] text-brand-red uppercase">
+                  {study.report.eyebrow}
+                </p>
+                <h2 class="mt-2 text-2xl font-bold">{study.report.title}</h2>
+                <p class="mt-1 text-xs">{study.report.basis}</p>
+                <table class="mt-6 w-full border-t border-hairline text-sm">
+                  <tbody>
+                    {study.report.rows?.map((row) => (
+                      <tr data-report-row class="border-b border-hairline">
+                        <th scope="row" class="py-4 text-left font-medium">
+                          {row.label}
+                        </th>
+                        <td class="py-4">{row.value}</td>
+                        <td class="py-4 text-right">
+                          {row.state === "ok" && (
+                            <span
+                              class:list={[
+                                "inline-block border px-2 py-0.5 text-[11px]",
+                                stateBadge.ok,
+                              ]}
+                            >
+                              ✓ OK
+                            </span>
+                          )}
+                          {row.state === "pending" && (
+                            <span
+                              class:list={[
+                                "inline-block border px-2 py-0.5 text-[11px]",
+                                stateBadge.pending,
+                              ]}
+                            >
+                              Pending
+                            </span>
+                          )}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+                {study.report.note && (
+                  <p class="mt-4 text-xs">{study.report.note}</p>
+                )}
+              </div>
+            )}
+          </div>
+          {study.galleryCaption && (
+            <p class="mt-4 text-sm text-mute">{study.galleryCaption}</p>
+          )}
+        </div>
+      </section>
+    )
+  }
+
+  {
+    study.quote && (
+      <section class="bg-cream py-20 md:py-28">
+        <figure
+          data-reveal-group
+          class="mx-auto grid max-w-[1716px] items-center gap-10 px-6 md:grid-cols-[220px_minmax(0,1fr)] md:px-[60px]"
+        >
+          {study.quoteImage && (
+            <img
+              data-reveal-item
+              src={imageUrl(study.quoteImage, 440)}
+              alt=""
+              loading="lazy"
+              class="h-auto w-[180px] md:w-full"
+            />
+          )}
+          <div>
+            <blockquote
+              data-reveal-item
+              class="max-w-[900px] text-[clamp(2rem,3.6vw,3.25rem)] leading-[1.1] font-bold text-brand-red"
+            >
+              “{study.quote}”
+            </blockquote>
+            {study.quoteAttribution && (
+              <figcaption data-reveal-item class="mt-6">
+                — {study.quoteAttribution}
+              </figcaption>
+            )}
+          </div>
+        </figure>
+      </section>
+    )
+  }
+
+  {
+    study.next && (
+      <a
+        href={study.next.url}
+        class="group block bg-charcoal text-cream no-underline"
+      >
+        <div class="mx-auto flex max-w-[1716px] items-center justify-between gap-8 px-6 py-14 md:px-[60px]">
+          <div>
+            <p class="text-[12px] font-semibold tracking-[0.1em] text-peach uppercase">
+              Next project
+            </p>
+            <p class="mt-3 flex items-center gap-6 text-[clamp(3rem,7vw,6rem)] leading-none font-bold tracking-tight">
+              {study.next.title}
+              <span
+                aria-hidden="true"
+                class="font-normal transition-transform duration-500 group-hover:translate-x-4"
+              >
+                ⟶
+              </span>
+            </p>
+          </div>
+          {study.next.image && (
+            <img
+              src={imageUrl(study.next.image, 400)}
+              alt=""
+              loading="lazy"
+              class="hidden h-auto w-[180px] transition-transform duration-700 group-hover:scale-105 group-hover:-rotate-3 md:block"
+            />
+          )}
+        </div>
+      </a>
+    )
+  }
+</Layout>

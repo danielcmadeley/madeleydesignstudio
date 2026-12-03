@@ -1,0 +1,63 @@
+---
+import PixelIcon from "@/components/universal/pixel-icon.astro"
+import type { SiteSettingsContent } from "@/lib/sanity/types"
+
+interface Props {
+  band: SiteSettingsContent["ctaBand"]
+  email: string
+}
+
+const { band, email } = Astro.props
+---
+
+<section
+  class="relative overflow-hidden bg-brand-red text-cream"
+  aria-labelledby="cta-band-heading"
+>
+  <div
+    class="relative mx-auto grid max-w-[1716px] items-center gap-10 px-6 py-20 md:px-[60px] md:py-24 lg:grid-cols-[minmax(0,1fr)_260px]"
+  >
+    <div data-reveal-group>
+      <h2
+        id="cta-band-heading"
+        data-reveal-item
+        class="max-w-[1000px] text-[clamp(2.25rem,5.5vw,5rem)] leading-[1.02] font-bold tracking-tight"
+      >
+        {band.heading}
+      </h2>
+      {
+        band.body && (
+          <p
+            data-reveal-item
+            class="mt-6 max-w-[620px] text-lg leading-relaxed text-cream/90"
+          >
+            {band.body}
+          </p>
+        )
+      }
+      <div data-reveal-item class="mt-8 flex flex-wrap items-center gap-6">
+        <a
+          href={band.cta.url}
+          class="group inline-flex items-center gap-3 bg-cream px-5 py-3 text-sm font-medium text-brand-red no-underline transition-colors hover:bg-white"
+        >
+          {band.cta.label}
+          <span
+            aria-hidden="true"
+            class="transition-transform group-hover:translate-x-1">⟶</span
+          >
+        </a>
+        <a
+          href={`mailto:${email}`}
+          class="text-sm text-cream no-underline hover:underline"
+        >
+          {email}
+        </a>
+      </div>
+    </div>
+    <div class="hidden justify-center lg:flex">
+      <span data-float class="block w-[150px]">
+        <PixelIcon name="brick" width={180} class="h-auto w-full" />
+      </span>
+    </div>
+  </div>
+</section>

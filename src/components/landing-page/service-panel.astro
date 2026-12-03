@@ -1,0 +1,42 @@
+---
+import UiScene from "@/components/universal/ui-scene.astro"
+import CalcReport from "@/components/landing-page/visuals/calc-report.astro"
+import CitedChat from "@/components/landing-page/visuals/cited-chat.astro"
+import ComponentSheet from "@/components/landing-page/visuals/component-sheet.astro"
+import SitePreview from "@/components/landing-page/visuals/site-preview.astro"
+import TaskBoard from "@/components/landing-page/visuals/task-board.astro"
+import { panelContent } from "@/components/landing-page/visuals/panel-content"
+import type { ServiceVisual } from "@/lib/sanity/types"
+
+interface Props {
+  visual: ServiceVisual
+  base: string
+  seed: number
+  wide?: boolean
+}
+
+const { visual, base, seed, wide = false } = Astro.props
+const content = panelContent[visual]
+const Visual = {
+  site: SitePreview,
+  board: TaskBoard,
+  components: ComponentSheet,
+  calc: CalcReport,
+  chat: CitedChat,
+}[visual]
+// Pastel panels read better with a red board edge.
+const pastel = ["components", "calc", "chat"].includes(visual)
+---
+
+<UiScene
+  base={base}
+  seed={seed}
+  border={pastel ? "#BA0000" : "#ECAF91"}
+  code={content.code}
+  status={content.status}
+  stickers={content.stickers}
+  class={wide ? "h-[460px] md:h-[600px]" : "h-[400px] md:h-[460px]"}
+  windowClass={wide ? "md:w-[48%] md:top-[26%]" : "md:w-[60%]"}
+>
+  <Visual />
+</UiScene>

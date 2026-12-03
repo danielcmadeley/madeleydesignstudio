@@ -1,19 +1,140 @@
 ---
 import Layout from "@/layouts/main.astro"
 import PageHero from "@/components/universal/page-hero.astro"
-import { getSiteSettings } from "@/lib/sanity/content"
+import PixelEdge from "@/components/universal/pixel-edge.astro"
+import PixelIcon from "@/components/universal/pixel-icon.astro"
+import SectionIntro from "@/components/universal/section-intro.astro"
+import ToolStrip from "@/components/universal/tool-strip.astro"
+import {
+  getCompanyPage,
+  getHomePage,
+  getSiteSettings,
+} from "@/lib/sanity/content"
 
-const siteSettings = await getSiteSettings()
+const [siteSettings, page, home] = await Promise.all([
+  getSiteSettings(),
+  getCompanyPage(),
+  getHomePage(),
+])
+const pad = (n: number) => String(n + 1).padStart(2, "0")
+const { careers } = page
 ---
 
 <Layout
   siteSettings={siteSettings}
   title="Company"
-  description="Who we are at Madeley Design Studio — a design and software studio building for the AEC industry and beyond."
+  description={`${page.hero.heading} ${page.hero.body ?? ""}`.trim()}
 >
-  <PageHero
-    eyebrow="company"
-    heading="Who we are."
-    body="More on our company is coming soon."
-  />
+  <PageHero hero={page.hero} />
+  <PixelEdge />
+
+  <section class="bg-cream py-20 md:py-28" aria-labelledby="story-heading">
+    <div
+      class="mx-auto grid max-w-[1716px] gap-12 px-6 md:px-[60px] lg:grid-cols-2 lg:gap-20"
+    >
+      <div data-reveal-group>
+        <p
+          data-reveal-item
+          class="mb-3 text-[12px] font-semibold tracking-[0.1em] text-brand-red uppercase"
+        >
+          {page.storyIntro.eyebrow}
+        </p>
+        <h2
+          id="story-heading"
+          data-reveal-item
+          class="max-w-[620px] text-[clamp(1.9rem,3vw,2.75rem)] leading-[1.1] font-bold tracking-tight"
+        >
+          {page.storyIntro.heading}
+        </h2>
+        <div data-reveal-item data-float class="mt-10 w-[180px] md:w-[220px]">
+          <PixelIcon name="studio-room" width={220} class="h-auto w-full" />
+        </div>
+      </div>
+      <div class="space-y-6 text-lg leading-relaxed lg:pt-8">
+        {page.story.map((paragraph) => <p data-reveal>{paragraph}</p>)}
+      </div>
+    </div>
+  </section>
+
+  <section class="bg-sand py-20 md:py-28" aria-labelledby="principles-heading">
+    <div class="mx-auto max-w-[1716px] px-6 md:px-[60px]">
+      <SectionIntro intro={page.principlesIntro} id="principles-heading" />
+      <ol class="mt-14 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        {
+          page.principles.map((principle, index) => (
+            <li
+              data-reveal
+              class="group flex min-h-[260px] flex-col border border-hairline bg-cream p-6 transition-[translate,border-color] duration-300 hover:-translate-y-1 hover:border-brand-red md:p-7"
+            >
+              <span class="text-sm font-semibold text-brand-red">
+                {pad(index)}
+              </span>
+              <h3 class="mt-3 text-2xl leading-tight font-bold">
+                {principle.label}
+              </h3>
+              <p class="mt-auto pt-8 leading-relaxed">{principle.text}</p>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </section>
+
+  <section class="bg-cream pt-20 md:pt-28" aria-labelledby="toolkit-heading">
+    <div class="mx-auto max-w-[1716px] px-6 pb-10 md:px-[60px]">
+      <SectionIntro intro={page.toolkitIntro} id="toolkit-heading" />
+    </div>
+    <div class="border-t border-brand-red">
+      <ToolStrip tools={home.toolStrip} label={page.toolkitIntro.heading} />
+    </div>
+  </section>
+
+  <section class="bg-cream py-20 md:py-28" aria-labelledby="careers-heading">
+    <div class="mx-auto max-w-[1716px] px-6 md:px-[60px]">
+      <div
+        data-reveal
+        class="grid items-center gap-10 rounded-[10px] border-2 border-brand-red p-8 md:grid-cols-[minmax(0,1fr)_200px] md:p-12"
+      >
+        <div>
+          <p
+            class="mb-3 text-[12px] font-semibold tracking-[0.1em] text-brand-red uppercase"
+          >
+            {careers.eyebrow}
+          </p>
+          <h2
+            id="careers-heading"
+            class="scroll-mt-[90px] text-[clamp(2.25rem,4.5vw,4rem)] leading-none font-bold tracking-tight text-brand-red"
+          >
+            {careers.heading}
+          </h2>
+          {
+            careers.body && (
+              <p class="mt-6 max-w-[620px] text-lg leading-relaxed">
+                {careers.body}
+              </p>
+            )
+          }
+          {
+            careers.cta && (
+              <a
+                href={careers.cta.url}
+                class="group mt-8 inline-flex items-center gap-3 bg-brand-red px-5 py-3 text-sm text-cream no-underline transition-colors hover:bg-[#9E0000]"
+              >
+                {careers.cta.label}
+                <span
+                  aria-hidden="true"
+                  class="transition-transform group-hover:translate-x-1"
+                >
+                  ⟶
+                </span>
+              </a>
+            )
+          }
+        </div>
+        <div data-bob class="mx-auto w-[120px] md:w-[150px]">
+          <PixelIcon name="robot" width={150} class="h-auto w-full" />
+        </div>
+      </div>
+    </div>
+  </section>
 </Layout>

@@ -1,0 +1,198 @@
+---
+import Layout from "@/layouts/main.astro"
+import Chip from "@/components/universal/chip.astro"
+import PixelIcon from "@/components/universal/pixel-icon.astro"
+import PostCardItem from "@/components/universal/post-card.astro"
+import { formatDate } from "@/lib/dates"
+import { getJournalPage, getPosts, getSiteSettings } from "@/lib/sanity/content"
+import { imageSrcSet, imageUrl } from "@/lib/sanity/image"
+import { POST_CATEGORIES } from "../../../sanity/schemaTypes/postCategories"
+
+const [siteSettings, page, posts] = await Promise.all([
+  getSiteSettings(),
+  getJournalPage(),
+  getPosts(),
+])
+const featured = posts.find((post) => post.featured) ?? posts[0]
+const rest = posts.filter((post) => post !== featured)
+const categories = POST_CATEGORIES.filter((c) =>
+  posts.some((p) => p.category === c)
+)
+const { hero, emptyState } = page
+---
+
+<Layout
+  siteSettings={siteSettings}
+  title="Journal"
+  description={hero.body ?? hero.heading}
+>
+  <section class="mt-header bg-cream pt-16 pb-20 md:pt-24 md:pb-28">
+    <div class="mx-auto max-w-[1716px] px-6 md:px-[60px]">
+      <div
+        class="grid items-end gap-8 md:grid-cols-[minmax(0,1fr)_minmax(0,420px)]"
+      >
+        <div>
+          <p
+            data-hero-line
+            class="mb-4 text-[12px] font-semibold tracking-[0.1em] text-brand-red uppercase"
+          >
+            {hero.eyebrow}
+          </p>
+          <h1
+            data-hero-title
+            class="text-[clamp(4rem,10vw,8.5rem)] leading-[0.9] font-bold tracking-tight"
+          >
+            {hero.heading}
+          </h1>
+        </div>
+        {
+          hero.body && (
+            <p data-hero-line class="pb-3 text-lg leading-relaxed">
+              {hero.body}
+            </p>
+          )
+        }
+      </div>
+
+      {
+        categories.length > 1 && (
+          <div
+            class="mt-10 flex flex-wrap gap-2"
+            role="group"
+            aria-label="Filter by topic"
+            data-journal-filter
+          >
+            {["All", ...categories].map((category, index) => (
+              <button
+                type="button"
+                data-filter={category}
+                aria-pressed={index === 0 ? "true" : "false"}
+                class="rounded-full border border-ink/60 px-4 py-1.5 text-sm transition-colors hover:border-brand-red aria-pressed:border-ink aria-pressed:bg-ink aria-pressed:text-cream"
+              >
+                {category}
+              </button>
+            ))}
+          </div>
+        )
+      }
+
+      {
+        featured ? (
+          <>
+            <a
+              href={`/journal/${featured.slug}`}
+              data-reveal
+              data-category={featured.category}
+              class="group mt-16 grid items-center gap-10 text-ink no-underline lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]"
+            >
+              <div class="aspect-[16/10] overflow-hidden border border-hairline">
+                <img
+                  src={imageUrl(featured.image, 1200)}
+                  srcset={imageSrcSet(featured.image, [600, 900, 1200, 1600])}
+                  sizes="(min-width: 1024px) 60vw, 100vw"
+                  alt={featured.imageAlt ?? ""}
+                  class="size-full object-cover transition-transform duration-700 group-hover:scale-[1.03]"
+                />
+              </div>
+              <div>
+                <p class="text-[12px] font-semibold tracking-[0.1em] text-brand-red uppercase">
+                  Featured
+                </p>
+                <span class="mt-3 inline-block border border-brand-red px-2 py-0.5 text-[11px] text-brand-red">
+                  {featured.category}
+                </span>
+                <h2 class="mt-4 text-[clamp(2rem,3.2vw,3rem)] leading-[1.05] font-bold tracking-tight">
+                  {featured.title}
+                </h2>
+                <p class="mt-5 text-lg leading-relaxed">{featured.excerpt}</p>
+                <p class="mt-4 text-sm">
+                  {featured.author && <>{featured.author} · </>}
+                  {formatDate(featured.publishedAt)} · {featured.readMinutes}{" "}
+                  min read
+                </p>
+                <span class="mt-6 inline-flex items-center gap-3 bg-brand-red px-5 py-3 text-sm text-cream">
+                  Read the article{" "}
+                  <span
+                    aria-hidden="true"
+                    class="transition-transform group-hover:translate-x-1"
+                  >
+                    ⟶
+                  </span>
+                </span>
+              </div>
+            </a>
+            {rest.length > 0 && (
+              <div class="mt-20">
+                <p class="mb-6 text-[12px] font-semibold tracking-[0.1em] text-brand-red uppercase">
+                  Latest
+                </p>
+                <div class="grid gap-x-6 gap-y-14 sm:grid-cols-2 lg:grid-cols-3">
+                  {rest.map((post) => (
+                    <PostCardItem post={post} />
+                  ))}
+                </div>
+              </div>
+            )}
+          </>
+        ) : (
+          <div
+            data-reveal
+            class="mt-16 grid items-center gap-10 border border-hairline bg-sand p-8 md:grid-cols-[minmax(0,1fr)_220px] md:p-12"
+          >
+            <div>
+              {emptyState.eyebrow && (
+                <p class="text-[12px] font-semibold tracking-[0.1em] text-brand-red uppercase">
+                  {emptyState.eyebrow}
+                </p>
+              )}
+              <h2 class="mt-3 text-[clamp(2rem,3.4vw,3rem)] leading-tight font-bold tracking-tight">
+                {emptyState.heading}
+              </h2>
+              {emptyState.body && (
+                <p class="mt-4 max-w-[620px] text-lg leading-relaxed">
+                  {emptyState.body}
+                </p>
+              )}
+              {emptyState.cta && (
+                <Chip
+                  label={emptyState.cta.label}
+                  href={emptyState.cta.url}
+                  class="mt-6"
+                />
+              )}
+            </div>
+            <div data-float class="mx-auto w-[160px] md:w-[200px]">
+              <PixelIcon name="blueprint" width={200} class="h-auto w-full" />
+            </div>
+          </div>
+        )
+      }
+    </div>
+  </section>
+</Layout>
+
+<script>
+  function initFilter() {
+    const group = document.querySelector<HTMLElement>("[data-journal-filter]")
+    if (!group || group.dataset.ready) return
+    group.dataset.ready = "true"
+    const buttons = [
+      ...group.querySelectorAll<HTMLButtonElement>("[data-filter]"),
+    ]
+    buttons.forEach((button) =>
+      button.addEventListener("click", () => {
+        const filter = button.dataset.filter
+        buttons.forEach((b) =>
+          b.setAttribute("aria-pressed", String(b === button))
+        )
+        document
+          .querySelectorAll<HTMLElement>("[data-category]")
+          .forEach((item) => {
+            item.hidden = filter !== "All" && item.dataset.category !== filter
+          })
+      })
+    )
+  }
+  initFilter()
+  document.addEventListener("astro:page-load", initFilter)
+</script>

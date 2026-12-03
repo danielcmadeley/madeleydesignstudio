@@ -1,20 +1,186 @@
 ---
 import Layout from "@/layouts/main.astro"
 import PageHero from "@/components/universal/page-hero.astro"
-import { getSiteSettings } from "@/lib/sanity/content"
+import PixelEdge from "@/components/universal/pixel-edge.astro"
+import PixelIcon from "@/components/universal/pixel-icon.astro"
+import SectionIntro from "@/components/universal/section-intro.astro"
+import {
+  getForgePage,
+  getForgeProducts,
+  getPosts,
+  getSiteSettings,
+} from "@/lib/sanity/content"
+import { formatMonth as month } from "@/lib/dates"
+import { imageSrcSet, imageUrl } from "@/lib/sanity/image"
 
-const siteSettings = await getSiteSettings()
+const [siteSettings, page, products, posts] = await Promise.all([
+  getSiteSettings(),
+  getForgePage(),
+  getForgeProducts(),
+  getPosts(),
+])
+const notes = posts.slice(0, 4)
 ---
 
 <Layout
   siteSettings={siteSettings}
-  title="Forge"
-  description="Forge is Madeley Design Studio's software practice — tailored systems and AI tools, built to last."
+  title="The Forge"
+  description={page.hero.body ?? page.hero.heading}
+  ctaBand
 >
-  <PageHero
-    variant="dark"
-    eyebrow="forge"
-    heading="Software, built to last."
-    body="More on our software work is coming soon."
-  />
+  <PageHero hero={page.hero} variant="dark">
+    <div
+      slot="art"
+      data-anvil
+      aria-hidden="true"
+      class="pointer-events-none absolute right-0 bottom-0 hidden w-[min(38vw,540px)] lg:block"
+    >
+      <PixelIcon name="anvil" width={640} eager class="h-auto w-full" />
+      <span
+        data-spark
+        class="absolute top-[30%] left-[22%] size-2 bg-peach opacity-0"></span>
+      <span
+        data-spark
+        class="absolute top-[36%] left-[16%] size-1.5 bg-brand-red opacity-0"
+      ></span>
+      <span
+        data-spark
+        class="absolute top-[26%] left-[30%] size-1.5 bg-cream opacity-0"
+      ></span>
+    </div>
+  </PageHero>
+  <PixelEdge background="var(--color-charcoal)" />
+
+  <section class="bg-cream py-20 md:py-28" aria-labelledby="anvil-heading">
+    <div class="mx-auto max-w-[1716px] px-6 md:px-[60px]">
+      <SectionIntro intro={page.productsIntro} id="anvil-heading" />
+      <div class="mt-14 grid gap-6 lg:grid-cols-2 lg:gap-8">
+        {
+          products.map((product) => (
+            <article
+              data-reveal
+              class="group grid border border-hairline bg-sand transition-colors hover:border-brand-red sm:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]"
+            >
+              <div class="flex items-center justify-center border-b border-hairline p-6 sm:border-r sm:border-b-0">
+                <img
+                  src={imageUrl(product.image, 480)}
+                  srcset={imageSrcSet(product.image, [240, 360, 480, 720])}
+                  sizes="(min-width: 1024px) 18vw, (min-width: 640px) 36vw, 80vw"
+                  alt={product.imageAlt ?? ""}
+                  loading="lazy"
+                  decoding="async"
+                  class="h-auto max-h-[240px] w-full object-contain transition-transform duration-700 ease-out group-hover:-translate-y-1 group-hover:scale-[1.04]"
+                />
+              </div>
+              <div class="flex flex-col p-6 md:p-8">
+                <span class="self-start border border-brand-red px-2 py-0.5 text-[11px] text-brand-red">
+                  {product.status.charAt(0).toUpperCase() +
+                    product.status.slice(1)}
+                </span>
+                <h3 class="mt-3 text-4xl font-bold tracking-tight">
+                  {product.name}
+                </h3>
+                <p class="mt-4 leading-relaxed">
+                  {product.description ?? product.summary}
+                </p>
+                <dl class="mt-auto space-y-3 border-t border-hairline pt-5 text-sm [&_dt]:text-[11px] [&_dt]:font-semibold [&_dt]:tracking-[0.1em] [&_dt]:text-brand-red [&_dt]:uppercase">
+                  {product.stack && (
+                    <div>
+                      <dt>Stack</dt>
+                      <dd class="mt-1">{product.stack}</dd>
+                    </div>
+                  )}
+                  <div>
+                    <dt>Now</dt>
+                    <dd class="mt-1">{product.nowDetail ?? product.now}</dd>
+                  </div>
+                </dl>
+                {product.url && product.url !== "/forge" && (
+                  <a
+                    href={product.url}
+                    class="mt-4 inline-flex items-center gap-2 self-start text-sm text-brand-red no-underline hover:underline"
+                  >
+                    Follow along <span aria-hidden="true">⟶</span>
+                  </a>
+                )}
+              </div>
+            </article>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="bg-sand py-20 md:py-28" aria-labelledby="path-heading">
+    <div class="mx-auto max-w-[1716px] px-6 md:px-[60px]">
+      <SectionIntro intro={page.pathIntro} id="path-heading" />
+      <ol
+        data-process
+        class="mt-16 grid gap-10 sm:grid-cols-2 lg:grid-cols-4 lg:gap-8"
+      >
+        {
+          page.pathSteps.map((step, index) => {
+            const last = index === page.pathSteps.length - 1
+            return (
+              <li data-reveal>
+                <div class="relative mb-6 h-3">
+                  {!last && (
+                    <span
+                      data-process-line
+                      class="absolute top-1/2 right-4 left-6 h-px origin-left bg-brand-red/70"
+                    />
+                  )}
+                  <span
+                    data-process-dot
+                    class:list={[
+                      "absolute top-0 left-0 size-3 border border-brand-red",
+                      last && "bg-brand-red",
+                    ]}
+                  />
+                </div>
+                <h3 class="mb-3 text-2xl font-bold">{step.label}</h3>
+                <p class="max-w-[320px] leading-relaxed">{step.text}</p>
+              </li>
+            )
+          })
+        }
+      </ol>
+    </div>
+  </section>
+
+  {
+    notes.length > 0 && (
+      <section class="bg-cream py-20 md:py-28" aria-labelledby="notes-heading">
+        <div class="mx-auto max-w-[1716px] px-6 md:px-[60px]">
+          <SectionIntro intro={page.labNotesIntro} id="notes-heading" />
+          <ul class="mt-14 border-t border-hairline">
+            {notes.map((post) => (
+              <li data-reveal>
+                <a
+                  href={`/journal/${post.slug}`}
+                  class="group grid items-center gap-2 border-b border-hairline py-5 text-ink no-underline transition-colors hover:bg-sand/60 md:grid-cols-[minmax(0,1fr)_140px_140px_40px]"
+                >
+                  <span class="text-xl transition-transform group-hover:translate-x-1">
+                    {post.title}
+                  </span>
+                  <span class="justify-self-start border border-brand-red px-2 py-0.5 text-[11px] text-brand-red">
+                    {post.category}
+                  </span>
+                  <time datetime={post.publishedAt} class="text-sm">
+                    {month(post.publishedAt)}
+                  </time>
+                  <span
+                    aria-hidden="true"
+                    class="hidden justify-self-end text-brand-red transition-transform group-hover:translate-x-1 md:block"
+                  >
+                    ⟶
+                  </span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+    )
+  }
 </Layout>

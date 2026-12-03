@@ -1,99 +1,257 @@
 ---
+import Chip from "@/components/universal/chip.astro"
+import PixelIcon from "@/components/universal/pixel-icon.astro"
+import TilePanel from "@/components/universal/tile-panel.astro"
+import type { PixelIconName } from "@/lib/pixel-icons"
+import type { SectionIntro } from "@/lib/sanity/types"
+
+interface Props {
+  intro: SectionIntro
+  siteName: string
+}
+
+const { intro, siteName } = Astro.props
 const BORDER_COLOR = "#E0201B"
-const ACCENT_COLOR = "#F7DB9A"
+
+// Split the wordmark so "studio." can sit in red, as in the logo.
+const name = siteName.replace(/\.$/, "")
+const split = name.lastIndexOf("studio")
+const [wordStart, wordEnd] =
+  split > 0 ? [name.slice(0, split), name.slice(split)] : [name, ""]
 
 type Block = {
   label: string
-  color: string
+  base: string
   placement: string
+  art: PixelIconName
+  artClass: string
+  seed: number
 }
 
 const blocks: Block[] = [
   {
     label: "Structures",
-    color: "#AF4B48",
+    base: "#B5413F",
     placement: "col-start-2 row-start-1",
+    art: "house",
+    artClass: "top-[16%] left-1/2 w-[64%] -translate-x-1/2",
+    seed: 3,
   },
-  { label: "Sites", color: "#E97C76", placement: "col-start-3 row-start-2" },
-  { label: "Software", color: "#E97C76", placement: "col-start-1 row-start-3" },
+  {
+    label: "Sites",
+    base: "#E8706A",
+    placement: "col-start-3 row-start-2",
+    art: "mac",
+    artClass: "top-[16%] left-1/2 w-[50%] -translate-x-1/2",
+    seed: 7,
+  },
+  {
+    label: "Software",
+    base: "#E0625D",
+    placement: "col-start-1 row-start-3",
+    art: "code-window",
+    artClass: "top-[30%] left-1/2 w-[80%] -translate-x-1/2",
+    seed: 11,
+  },
   {
     label: "Forge",
-    color: "#EDB4B0",
+    base: "#E9A497",
     placement: "col-start-2 row-start-2 row-span-2",
+    art: "anvil",
+    artClass: "bottom-[6%] left-1/2 w-[64%] -translate-x-1/2",
+    seed: 17,
   },
   {
     label: "Studio",
-    color: "#C79390",
+    base: "#D49A90",
     placement: "col-start-3 col-span-2 row-start-3",
+    art: "studio-room",
+    artClass: "right-[4%] bottom-[6%] w-[46%]",
+    seed: 23,
   },
 ]
 
-// Red anchor squares at the T-junctions where block corners meet
+// Red anchor squares at the T-junctions where block corners meet.
 const anchorDots: [number, number][] = [
   [25, 33.333],
   [50, 33.333],
-  [25, 66.667],
   [50, 66.667],
   [75, 66.667],
+  [25, 66.667],
+]
+
+// Staircase leading up to the Software block: [column, row from bottom].
+const steps: [number, number, string][] = [
+  [0, 0, "#9E0000"],
+  [2, 0, "#E45151"],
+  [3, 0, "#E45151"],
+  [4, 0, "#BA0000"],
+  [5, 0, "#E45151"],
+  [3, 1, "#ECAF91"],
+  [4, 1, "#BA0000"],
+  [5, 1, "#BA0000"],
+  [5, 2, "#ECAF91"],
 ]
 ---
 
-<section data-blocks-section class="bg-sand pt-16 md:pt-24">
+<section
+  data-blocks-section
+  class="relative overflow-hidden border-b border-brand-red bg-sand"
+  aria-labelledby="pyramid-heading"
+>
   <div
-    class="relative mx-auto grid aspect-[2000/1546] w-[52%] grid-cols-4 grid-rows-3"
+    class="relative mx-auto max-w-[1716px] border-hairline pt-20 md:border-x md:pt-28"
   >
-    <div
-      class="absolute bottom-[33.333%] left-[3.5%] aspect-square w-[8.5%]"
-      style={{ backgroundColor: ACCENT_COLOR }}
+    <p
+      class="relative mx-auto w-fit px-6 text-center text-[clamp(2.75rem,8.5vw,8rem)] leading-[0.95] font-bold tracking-tight lowercase"
+      aria-hidden="true"
     >
-    </div>
-    <div
-      class="absolute bottom-[34.5%] left-[74.5%] aspect-square w-[8.5%] rotate-[15deg]"
-      style={{ backgroundColor: ACCENT_COLOR }}
-    >
-    </div>
+      <PixelIcon
+        name="brick"
+        width={64}
+        class="absolute -top-[0.55em] left-[0.1em] w-[0.5em]"
+      />
+      <span class="text-black">{wordStart}</span><span class="text-brand-red"
+        >{wordEnd}.</span
+      >
+    </p>
 
-    {
-      blocks.map((block) => (
+    <div
+      class="mt-16 grid gap-10 md:mt-20 lg:grid-cols-[minmax(0,300px)_minmax(0,1fr)] lg:gap-0"
+    >
+      <div class="px-6 md:px-12 lg:pt-4 lg:pr-0">
+        {
+          intro.eyebrow && (
+            <p class="mb-3 text-[12px] font-semibold tracking-[0.1em] text-brand-red uppercase">
+              {intro.eyebrow}
+            </p>
+          )
+        }
+        <h2 id="pyramid-heading" class="text-base leading-relaxed">
+          {intro.heading}
+          {intro.body && <span> {intro.body}</span>}
+        </h2>
+        {
+          intro.cta && (
+            <Chip label={intro.cta.label} href={intro.cta.url} class="mt-5" />
+          )
+        }
+      </div>
+
+      <div class="px-6 md:px-12 lg:pr-[4%] lg:pl-[12%]">
         <div
-          data-block
-          class:list={[
-            "relative z-10 flex items-end overflow-hidden border p-3 md:p-5",
-            block.placement,
-          ]}
-          style={{
-            backgroundColor: block.color,
-            borderColor: BORDER_COLOR,
-          }}
+          class="relative mx-auto grid aspect-[4/3] w-full max-w-[1000px] grid-cols-4 grid-rows-3"
         >
-          <div
-            data-block-bar
-            class="pointer-events-none absolute inset-y-0 left-0 w-[18%] origin-left scale-x-0"
-            style={{ backgroundColor: BORDER_COLOR }}
-          >
+          <div class="hidden lg:block" aria-hidden="true">
+            <span
+              class="absolute top-[34%] left-[-24%] size-[7px] -translate-x-1/2 -translate-y-1/2 bg-brand-red"
+            ></span>
+            <span
+              class="absolute top-[34%] left-[-24%] h-[20%] w-px bg-brand-red"
+            ></span>
+            <span
+              class="absolute top-[54%] left-[-24%] h-px w-[49%] bg-brand-red"
+            ></span>
           </div>
-          <span
-            data-block-label
-            class="relative font-heading text-[clamp(0.75rem,1.25vw,1.125rem)] font-bold tracking-tight text-charcoal"
-          >
-            {block.label}
-          </span>
-        </div>
-      ))
-    }
 
-    {
-      anchorDots.map(([x, y]) => (
-        <div
-          class="absolute z-20 h-1 w-1 -translate-x-1/2 -translate-y-1/2 md:h-1.5 md:w-1.5"
-          style={{
-            left: `${x}%`,
-            top: `${y}%`,
-            backgroundColor: BORDER_COLOR,
-          }}
-        />
-      ))
-    }
+          <div
+            data-swing
+            class="pointer-events-none absolute top-[-6%] left-[62%] z-20 flex origin-top flex-col items-center"
+            aria-hidden="true"
+          >
+            <span class="h-[clamp(40px,7vw,100px)] w-px bg-ink"></span>
+            <PixelIcon
+              name="hook"
+              width={40}
+              class="-mt-1 w-[clamp(22px,2.4vw,36px)]"
+            />
+          </div>
+          <PixelIcon
+            name="hardhat"
+            width={64}
+            class="absolute top-[66.667%] left-[6%] z-20 w-[8%] -translate-y-full"
+          />
+          <PixelIcon
+            name="robot"
+            width={56}
+            class="absolute top-[66.667%] left-[17%] z-20 w-[6%] -translate-y-full"
+          />
+          <PixelIcon
+            name="ruler"
+            width={56}
+            class="absolute top-[66.667%] right-[1%] z-20 w-[6%] -translate-y-full"
+          />
+
+          <div
+            class="absolute right-full bottom-0 hidden h-[33.333%] w-[25%] md:block"
+            aria-hidden="true"
+          >
+            {
+              steps.map(([col, row, colour]) => (
+                <span
+                  class="absolute h-[16.667%] w-[16.667%]"
+                  style={`left: ${col * 16.667}%; bottom: ${row * 16.667}%; background-color: ${colour}`}
+                />
+              ))
+            }
+          </div>
+
+          {
+            blocks.map((block) => (
+              <div
+                data-block
+                class:list={[
+                  "relative z-10 overflow-hidden border",
+                  block.placement,
+                ]}
+                style={{ borderColor: BORDER_COLOR }}
+              >
+                <div class="absolute inset-0">
+                  <TilePanel
+                    base={block.base}
+                    seed={block.seed}
+                    tileSize={24}
+                    cols={30}
+                    rows={30}
+                    decor={false}
+                    class="h-full w-full"
+                  />
+                </div>
+                <PixelIcon
+                  name={block.art}
+                  width={240}
+                  class={`absolute ${block.artClass}`}
+                />
+                <div
+                  data-block-bar
+                  class="pointer-events-none absolute inset-y-0 left-0 w-[18%] origin-left scale-x-0"
+                  style={{ backgroundColor: BORDER_COLOR }}
+                />
+                <span
+                  data-block-label
+                  class="absolute bottom-2 left-3 font-heading text-[clamp(0.75rem,1.4vw,1.375rem)] font-medium tracking-tight text-charcoal md:bottom-3 md:left-4"
+                >
+                  {block.label}
+                </span>
+              </div>
+            ))
+          }
+
+          {
+            anchorDots.map(([x, y]) => (
+              <div
+                class="absolute z-20 h-1.5 w-1.5 -translate-x-1/2 -translate-y-1/2"
+                style={{
+                  left: `${x}%`,
+                  top: `${y}%`,
+                  backgroundColor: BORDER_COLOR,
+                }}
+              />
+            ))
+          }
+        </div>
+      </div>
+    </div>
   </div>
 </section>
 
@@ -105,31 +263,27 @@ const anchorDots: [number, number][] = [
   function initBlockHover() {
     ctx?.revert()
 
-    const section = document.querySelector<HTMLElement>(
-      "[data-blocks-section]"
-    )
+    const section = document.querySelector<HTMLElement>("[data-blocks-section]")
     if (!section) return
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return
 
     ctx = gsap.context(() => {
-      section
-        .querySelectorAll<HTMLElement>("[data-block]")
-        .forEach((block) => {
-          const bar = block.querySelector<HTMLElement>("[data-block-bar]")
-          const label = block.querySelector<HTMLElement>("[data-block-label]")
-          if (!bar || !label) return
+      section.querySelectorAll<HTMLElement>("[data-block]").forEach((block) => {
+        const bar = block.querySelector<HTMLElement>("[data-block-bar]")
+        const label = block.querySelector<HTMLElement>("[data-block-label]")
+        if (!bar || !label) return
 
-          const timeline = gsap
-            .timeline({
-              paused: true,
-              defaults: { duration: 0.45, ease: "power3.out" },
-            })
-            .to(bar, { scaleX: 1 }, 0)
-            .to(label, { x: () => bar.offsetWidth }, 0)
+        const timeline = gsap
+          .timeline({
+            paused: true,
+            defaults: { duration: 0.45, ease: "power3.out" },
+          })
+          .to(bar, { scaleX: 1 }, 0)
+          .to(label, { x: () => bar.offsetWidth }, 0)
 
-          block.addEventListener("mouseenter", () => timeline.play())
-          block.addEventListener("mouseleave", () => timeline.reverse())
-        })
+        block.addEventListener("mouseenter", () => timeline.play())
+        block.addEventListener("mouseleave", () => timeline.reverse())
+      })
     }, section)
   }
 

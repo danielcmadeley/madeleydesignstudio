@@ -1,5 +1,120 @@
+---
+import type { ProductView } from "@/lib/sanity/types"
+
+interface Props {
+  products: ProductView[]
+}
+
+const { products } = Astro.props
+---
+
 <section
   data-hero-bottom-left
-  class="relative col-span-1 row-start-2 flex min-h-0 items-end border-t border-brand-red px-6 pb-8 will-change-transform md:px-8 md:pb-10"
+  class="relative col-span-1 row-start-2 flex min-h-0 flex-col justify-end gap-3 border-t border-brand-red px-6 pb-8 will-change-transform md:px-8 md:pb-10"
 >
+  <p class="text-sm font-medium">Featured Designs</p>
+
+  <div class="flex items-stretch rounded-[4px] border border-peach bg-sand">
+    <div class="grid min-w-0 flex-1" aria-live="polite">
+      {
+        products.map((product, index) => (
+          <a
+            href={product.url ?? "/forge"}
+            data-featured={index}
+            aria-hidden={index === 0 ? undefined : "true"}
+            tabindex={index === 0 ? undefined : -1}
+            class:list={[
+              "col-start-1 row-start-1 flex items-center gap-4 p-3 no-underline transition-opacity duration-300",
+              index === 0 ? "opacity-100" : "pointer-events-none opacity-0",
+            ]}
+          >
+            <img
+              src={product.thumb}
+              alt=""
+              width="64"
+              height="64"
+              loading="lazy"
+              decoding="async"
+              class="size-14 shrink-0 object-contain"
+            />
+            <span class="min-w-0">
+              <span class="block font-mono text-[10px] text-brand-red">
+                {String(index + 1).padStart(2, "0")} /{" "}
+                {String(products.length).padStart(2, "0")}
+              </span>
+              <span class="block text-lg leading-tight font-bold">
+                {product.name}
+              </span>
+              <span class="block truncate text-xs">
+                {product.category} ·{" "}
+                {product.status.charAt(0).toUpperCase() +
+                  product.status.slice(1)}
+              </span>
+            </span>
+          </a>
+        ))
+      }
+    </div>
+    <div class="flex flex-col border-l border-peach">
+      <button
+        type="button"
+        data-featured-step="-1"
+        aria-label="Previous design"
+        class="flex flex-1 items-center justify-center px-3 text-ink transition-colors hover:bg-cream"
+      >
+        ←
+      </button>
+      <button
+        type="button"
+        data-featured-step="1"
+        aria-label="Next design"
+        class="flex flex-1 items-center justify-center border-t border-peach px-3 text-brand-red transition-colors hover:bg-cream"
+      >
+        →
+      </button>
+    </div>
+  </div>
 </section>
+
+<script>
+  function initFeatured() {
+    const section = document.querySelector<HTMLElement>(
+      "[data-hero-bottom-left]"
+    )
+    if (!section || section.dataset.ready) return
+    section.dataset.ready = "true"
+
+    const cards = Array.from(
+      section.querySelectorAll<HTMLElement>("[data-featured]")
+    )
+    let active = 0
+
+    const show = (index: number) => {
+      active = (index + cards.length) % cards.length
+      cards.forEach((card, i) => {
+        const on = i === active
+        card.classList.toggle("opacity-0", !on)
+        card.classList.toggle("pointer-events-none", !on)
+        card.classList.toggle("opacity-100", on)
+        if (on) {
+          card.removeAttribute("aria-hidden")
+          card.removeAttribute("tabindex")
+        } else {
+          card.setAttribute("aria-hidden", "true")
+          card.setAttribute("tabindex", "-1")
+        }
+      })
+    }
+
+    section
+      .querySelectorAll<HTMLElement>("[data-featured-step]")
+      .forEach((button) => {
+        button.addEventListener("click", () =>
+          show(active + Number(button.dataset.featuredStep))
+        )
+      })
+  }
+
+  document.addEventListener("astro:page-load", initFeatured)
+  initFeatured()
+</script>

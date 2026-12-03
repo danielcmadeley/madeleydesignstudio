@@ -1,0 +1,55 @@
+---
+import PixelIcon from "@/components/universal/pixel-icon.astro"
+import type { SiteSettingsContent } from "@/lib/sanity/types"
+
+interface Props {
+  goDeeper: SiteSettingsContent["goDeeper"]
+}
+
+const { goDeeper } = Astro.props
+const path = Astro.url.pathname.replace(/\/$/, "") || "/"
+const cards = goDeeper.cards.filter((card) => card.url !== path).slice(0, 3)
+---
+
+<section class="bg-charcoal text-cream" aria-labelledby="go-deeper-heading">
+  <div class="mx-auto max-w-[1716px]">
+    <h2
+      id="go-deeper-heading"
+      class="px-6 pt-16 pb-10 text-[clamp(2rem,3.5vw,3rem)] leading-tight font-bold tracking-tight md:px-[60px]"
+    >
+      {goDeeper.heading}
+    </h2>
+    <ul class="grid border-t border-cream/10 md:grid-cols-3">
+      {
+        cards.map((card, index) => (
+          <li
+            class:list={[
+              index > 0 && "border-t border-cream/10 md:border-t-0 md:border-l",
+            ]}
+          >
+            <a
+              href={card.url}
+              class="group flex h-full min-h-[260px] flex-col p-6 no-underline transition-colors hover:bg-black/20 md:px-[60px] md:py-8"
+            >
+              <span class="flex size-11 items-center justify-center rounded-[4px] bg-sand">
+                <PixelIcon name={card.icon} width={40} class="h-8 w-auto" />
+              </span>
+              <span class="mt-5 flex items-center justify-between text-3xl font-medium">
+                {card.title}
+                <span
+                  class="text-xl text-cream/60 transition-transform group-hover:translate-x-1"
+                  aria-hidden="true"
+                >
+                  ⟶
+                </span>
+              </span>
+              <span class="mt-auto pt-10 text-sm leading-relaxed text-cream/80">
+                {card.body}
+              </span>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</section>

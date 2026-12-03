@@ -1,15 +1,45 @@
 import { ctaLink } from "./objects/ctaLink"
+import { footerColumn } from "./objects/footerColumn"
 import { heroSlide } from "./objects/heroSlide"
-import { pageSection } from "./objects/pageSection"
+import { labelledText } from "./objects/labelledText"
+import { linkCard } from "./objects/linkCard"
+import { pageHero } from "./objects/pageHero"
+import { workItem } from "./objects/workItem"
+import { principle } from "./objects/principle"
+import { sectionIntro } from "./objects/sectionIntro"
 import { service } from "./objects/service"
+import { caseStudy } from "./caseStudy"
 import { homePage } from "./homePage"
+import {
+  companyPage,
+  enquiryPage,
+  forgePage,
+  journalPage,
+  studioPage,
+} from "./pages"
+import { post } from "./post"
+import { product } from "./product"
 import { siteSettings } from "./siteSettings"
 
 export const schemaTypes = [
   ctaLink,
-  pageSection,
+  sectionIntro,
+  labelledText,
+  principle,
+  linkCard,
+  footerColumn,
   service,
   heroSlide,
   siteSettings,
   homePage,
+  product,
+  pageHero,
+  workItem,
+  studioPage,
+  forgePage,
+  companyPage,
+  enquiryPage,
+  journalPage,
+  post,
+  caseStudy,
 ]

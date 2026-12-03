@@ -1,19 +1,141 @@
 ---
 import Layout from "@/layouts/main.astro"
 import PageHero from "@/components/universal/page-hero.astro"
-import { getSiteSettings } from "@/lib/sanity/content"
+import PixelEdge from "@/components/universal/pixel-edge.astro"
+import SectionIntro from "@/components/universal/section-intro.astro"
+import {
+  getHomePage,
+  getSiteSettings,
+  getStudioPage,
+} from "@/lib/sanity/content"
+import { imageSrcSet, imageUrl } from "@/lib/sanity/image"
 
-const siteSettings = await getSiteSettings()
+const [siteSettings, page, home] = await Promise.all([
+  getSiteSettings(),
+  getStudioPage(),
+  getHomePage(),
+])
+const pad = (n: number) => String(n + 1).padStart(2, "0")
 ---
 
 <Layout
   siteSettings={siteSettings}
   title="Studio"
-  description="Studio is Madeley Design Studio's design practice — brand, UI/UX, and marketing sites crafted with intention."
+  description={page.hero.body ?? page.hero.heading}
+  ctaBand
 >
-  <PageHero
-    eyebrow="studio"
-    heading="Design, crafted with intention."
-    body="More on our studio work is coming soon."
-  />
+  <PageHero hero={page.hero} />
+  <PixelEdge />
+
+  <section class="bg-cream py-20 md:py-28" aria-labelledby="services-heading">
+    <div class="mx-auto max-w-[1716px] px-6 md:px-[60px]">
+      <SectionIntro intro={page.servicesIntro} id="services-heading" />
+      <ol class="mt-14 border-t border-hairline md:mt-20">
+        {
+          home.services.map((service, index) => (
+            <li
+              data-reveal
+              class="group grid gap-4 border-b border-hairline py-8 transition-colors hover:bg-sand/60 md:grid-cols-[60px_minmax(0,1.2fr)_minmax(0,1fr)_minmax(0,220px)] md:gap-8 md:py-10"
+            >
+              <span class="pt-2 text-sm font-semibold text-brand-red">
+                {pad(index)}
+              </span>
+              <h3 class="text-[clamp(1.6rem,2.6vw,2.4rem)] leading-tight font-bold tracking-tight transition-transform duration-500 group-hover:translate-x-2">
+                {service.title}
+              </h3>
+              <p class="max-w-[460px] pt-1 leading-relaxed">
+                {service.description}
+              </p>
+              <ul class="space-y-1 pt-1 text-sm">
+                {service.deliverables.map((item) => (
+                  <li>— {item}</li>
+                ))}
+              </ul>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </section>
+
+  <section
+    class="bg-charcoal py-20 text-cream md:py-28"
+    aria-labelledby="process-heading"
+  >
+    <div class="mx-auto max-w-[1716px] px-6 md:px-[60px]">
+      <SectionIntro
+        intro={page.processIntro}
+        id="process-heading"
+        tone="dark"
+      />
+      <ol
+        data-process
+        class="mt-16 grid gap-10 sm:grid-cols-2 lg:grid-cols-4 lg:gap-8"
+      >
+        {
+          page.processSteps.map((step, index) => (
+            <li data-reveal class="relative">
+              <div class="relative mb-6 h-3">
+                <span
+                  data-process-line
+                  class="absolute top-1/2 right-0 left-0 h-px origin-left bg-cream/25"
+                />
+                <span
+                  data-process-dot
+                  class="absolute top-0 left-0 size-3 bg-brand-red"
+                />
+              </div>
+              <p class="mb-2 text-xs text-cream/70">{pad(index)}</p>
+              <h3 class="mb-3 text-3xl font-bold">{step.label}</h3>
+              <p class="max-w-[340px] leading-relaxed text-cream/85">
+                {step.text}
+              </p>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </section>
+
+  <section class="bg-cream py-20 md:py-28" aria-labelledby="work-heading">
+    <div class="mx-auto max-w-[1716px] px-6 md:px-[60px]">
+      <SectionIntro intro={page.workIntro} id="work-heading" />
+      <div class="mt-14 grid gap-10 md:grid-cols-2 md:gap-8">
+        {
+          page.work.map((item) => (
+            <a
+              href={item.url}
+              data-reveal
+              class="group block text-ink no-underline"
+            >
+              <div class="aspect-[16/10] overflow-hidden border border-hairline bg-sand">
+                <img
+                  src={imageUrl(item.image, 1000)}
+                  srcset={imageSrcSet(item.image, [480, 800, 1000, 1400])}
+                  sizes="(min-width: 768px) 50vw, 100vw"
+                  alt={item.imageAlt ?? ""}
+                  loading="lazy"
+                  decoding="async"
+                  class="size-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]"
+                />
+              </div>
+              <span class="mt-6 inline-block border border-brand-red px-2 py-0.5 text-[11px] text-brand-red">
+                {item.tag}
+              </span>
+              <h3 class="mt-3 flex items-center gap-3 text-4xl font-bold tracking-tight">
+                {item.title}
+                <span
+                  aria-hidden="true"
+                  class="text-2xl text-brand-red opacity-0 transition-all duration-300 group-hover:translate-x-1 group-hover:opacity-100"
+                >
+                  ⟶
+                </span>
+              </h3>
+              <p class="mt-3 max-w-[520px] leading-relaxed">{item.summary}</p>
+            </a>
+          ))
+        }
+      </div>
+    </div>
+  </section>
 </Layout>

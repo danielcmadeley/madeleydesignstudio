@@ -56,11 +56,46 @@ export const heroSlide = defineType({
       type: "string",
     }),
     defineField({
-      name: "sections",
-      title: "Unique sections",
-      type: "array",
-      of: [{ type: "pageSection" }],
-      validation: (Rule) => Rule.required().min(3).max(3),
+      name: "kineticEnding",
+      title: "Rotating statement ending",
+      description:
+        'Finishes "Software for people who…" while this slide is showing, e.g. "design buildings."',
+      type: "string",
+      validation: (Rule) => Rule.required(),
+    }),
+    defineField({
+      name: "pillarLabel",
+      title: "Pillar tab label",
+      description:
+        "Tab label in the Three ways in section. Defaults to the vertical label.",
+      type: "string",
+    }),
+    defineField({
+      name: "pillarHeading",
+      title: "Pillar heading",
+      description:
+        "Heading in the Three ways in section. Defaults to the headline.",
+      type: "string",
+    }),
+    defineField({
+      name: "pillarBody",
+      title: "Pillar body",
+      description:
+        "Paragraph beside this slide's headline in the Three ways in section.",
+      type: "text",
+      rows: 3,
+      validation: (Rule) => Rule.required(),
+    }),
+    defineField({
+      name: "pillarPrimaryCta",
+      title: "Pillar primary call to action",
+      type: "ctaLink",
+      validation: (Rule) => Rule.required(),
+    }),
+    defineField({
+      name: "pillarSecondaryCta",
+      title: "Pillar secondary call to action",
+      type: "ctaLink",
     }),
   ],
   preview: {

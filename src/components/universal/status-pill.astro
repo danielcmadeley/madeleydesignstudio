@@ -1,0 +1,20 @@
+---
+interface Props {
+  label: string
+  dot?: string
+  class?: string
+}
+
+const { label, dot = "#9BB58E", class: className } = Astro.props
+---
+
+<span
+  class:list={[
+    "inline-flex items-center gap-1.5 rounded-full bg-code px-2.5 py-1 font-mono text-[11px] text-cream",
+    className,
+  ]}
+>
+  <span class="size-[7px] rounded-full" style={`background-color: ${dot}`}
+  ></span>
+  {label}
+</span>

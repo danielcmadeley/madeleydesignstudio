@@ -1,0 +1,35 @@
+---
+import PixelIcon from "@/components/universal/pixel-icon.astro"
+import type { PixelIconName } from "@/lib/pixel-icons"
+
+// Splits a heading after its first sentence and drops a pixel icon into the
+// gap, the way mistral.ai sets an icon inside its headlines.
+interface Props {
+  text: string
+  icon: PixelIconName
+  as?: "h1" | "h2" | "h3"
+  id?: string
+  class?: string
+}
+
+const { text, icon, as: Tag = "h2", id, class: className } = Astro.props
+const split = text.match(/^(.+?[.!?])\s+(.+)$/)
+---
+
+<Tag id={id} class={className}>
+  {
+    split ? (
+      <>
+        {split[1]}{" "}
+        <PixelIcon
+          name={icon}
+          width={56}
+          class="mx-[0.15em] inline-block h-[0.9em] w-auto -translate-y-[0.06em] align-middle"
+        />{" "}
+        {split[2]}
+      </>
+    ) : (
+      text
+    )
+  }
+</Tag>

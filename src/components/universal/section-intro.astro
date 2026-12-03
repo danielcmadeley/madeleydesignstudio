@@ -1,0 +1,67 @@
+---
+import Chip from "@/components/universal/chip.astro"
+import type { SectionIntro } from "@/lib/sanity/types"
+
+// Eyebrow + heading, with the body (and optional CTA) set to the right on
+// wide screens — the standard section opener across the inner pages.
+interface Props {
+  intro: SectionIntro
+  id?: string
+  tone?: "light" | "dark"
+  size?: "md" | "lg"
+  class?: string
+}
+
+const { intro, id, tone = "light", size = "md", class: className } = Astro.props
+---
+
+<header
+  data-reveal-group
+  class:list={[
+    "grid items-end gap-6 md:grid-cols-[minmax(0,1fr)_minmax(0,380px)]",
+    className,
+  ]}
+>
+  <div data-reveal-item>
+    {
+      intro.eyebrow && (
+        <p
+          class:list={[
+            "mb-3 text-[12px] font-semibold tracking-[0.1em] uppercase",
+            tone === "dark" ? "text-peach" : "text-brand-red",
+          ]}
+        >
+          {intro.eyebrow}
+        </p>
+      )
+    }
+    <h2
+      id={id}
+      class:list={[
+        "leading-[1.05] font-bold tracking-tight",
+        size === "lg"
+          ? "text-[clamp(2.25rem,4.5vw,4rem)]"
+          : "text-[clamp(1.9rem,3.4vw,3rem)]",
+      ]}
+    >
+      {intro.heading}
+    </h2>
+  </div>
+  {
+    (intro.body || intro.cta) && (
+      <div data-reveal-item class="flex flex-col gap-4">
+        {intro.body && (
+          <p
+            class:list={[
+              "leading-relaxed",
+              tone === "dark" ? "text-cream/80" : "",
+            ]}
+          >
+            {intro.body}
+          </p>
+        )}
+        {intro.cta && <Chip label={intro.cta.label} href={intro.cta.url} />}
+      </div>
+    )
+  }
+</header>

@@ -1,0 +1,30 @@
+---
+interface Props {
+  title: string
+  class?: string
+  tone?: "cream" | "white"
+}
+
+const { title, class: className, tone = "cream" } = Astro.props
+---
+
+<div
+  class:list={[
+    "overflow-hidden rounded-md shadow-[0_8px_24px_rgba(0,0,0,0.18)]",
+    tone === "cream" ? "bg-cream" : "bg-white",
+    className,
+  ]}
+  aria-hidden="true"
+>
+  <div class="relative flex h-[26px] items-center gap-[5px] bg-ink px-3">
+    <span class="size-[9px] rounded-full bg-cream/80"></span>
+    <span class="size-[9px] rounded-full bg-cream/80"></span>
+    <span class="size-[9px] rounded-full bg-cream/80"></span>
+    <span
+      class="absolute inset-x-12 truncate text-center text-[11px] font-medium text-cream"
+    >
+      {title}
+    </span>
+  </div>
+  <slot />
+</div>

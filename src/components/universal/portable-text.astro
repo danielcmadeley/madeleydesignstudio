@@ -1,0 +1,122 @@
+---
+import {
+  blockText,
+  slugify,
+  type MarkDef,
+  type Span,
+} from "@/lib/portable-text"
+import { imageDimensions, imageSrcSet, imageUrl } from "@/lib/sanity/image"
+import type { PortableBlock } from "@/lib/sanity/types"
+import type { SanityImageSource } from "@sanity/image-url"
+
+// A small renderer for the Journal post body: paragraphs, h2/h3, pull
+// quotes, bold/italic/code/link marks, code blocks and figures.
+interface Props {
+  blocks: PortableBlock[]
+}
+
+const { blocks } = Astro.props
+
+const escape = (text: string) =>
+  text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+
+function spansHtml(block: PortableBlock) {
+  const defs = (block.markDefs as MarkDef[] | undefined) ?? []
+  return ((block.children as Span[] | undefined) ?? [])
+    .map((span) => {
+      let html = escape(span.text).replace(/\n/g, "<br />")
+      for (const mark of span.marks ?? []) {
+        if (mark === "strong") html = `<strong>${html}</strong>`
+        else if (mark === "em") html = `<em>${html}</em>`
+        else if (mark === "code") html = `<code>${html}</code>`
+        else {
+          const def = defs.find((d) => d._key === mark)
+          if (def?.href) {
+            const external = /^https?:/.test(def.href)
+            html = `<a href="${escape(def.href)}"${external ? ' target="_blank" rel="noreferrer noopener"' : ""}>${html}</a>`
+          }
+        }
+      }
+      return html
+    })
+    .join("")
+}
+---
+
+<div class="prose-post">
+  {
+    blocks.map((block) => {
+      if (block._type === "code") {
+        return (
+          <pre
+            data-reveal
+            class="my-8 overflow-x-auto rounded-[6px] bg-charcoal p-6 font-mono text-sm leading-relaxed text-cream"
+          >
+            <code>{block.code as string}</code>
+          </pre>
+        )
+      }
+      if (block._type === "image") {
+        const image = block as unknown as SanityImageSource & {
+          alt?: string
+          caption?: string
+        }
+        const dims = imageDimensions(image)
+        return (
+          <figure data-reveal class="my-10">
+            <img
+              src={imageUrl(image, 1000)}
+              srcset={imageSrcSet(image, [500, 800, 1000, 1400])}
+              sizes="(min-width: 768px) 680px, 100vw"
+              width={dims?.width}
+              height={dims?.height}
+              alt={image.alt ?? ""}
+              loading="lazy"
+              class="h-auto w-full border border-hairline"
+            />
+            {image.caption && (
+              <figcaption class="mt-3 text-sm text-mute">
+                {image.caption}
+              </figcaption>
+            )}
+          </figure>
+        )
+      }
+      if (block._type !== "block") return null
+      const html = spansHtml(block)
+      switch (block.style) {
+        case "h2":
+          return (
+            <h2
+              id={slugify(blockText(block))}
+              class="mt-12 mb-4 scroll-mt-[90px] text-3xl font-bold tracking-tight"
+              set:html={html}
+            />
+          )
+        case "h3":
+          return <h3 class="mt-8 mb-3 text-xl font-bold" set:html={html} />
+        case "blockquote":
+          return (
+            <blockquote
+              class="my-10 border-l-4 border-brand-red pl-6 text-[clamp(1.5rem,2.4vw,2rem)] leading-tight font-bold text-brand-red"
+              set:html={html}
+            />
+          )
+        default:
+          return <p class="mb-5 text-lg leading-relaxed" set:html={html} />
+      }
+    })
+  }
+</div>
+
+<style>
+  .prose-post :global(a) {
+    color: var(--color-brand-red);
+  }
+  .prose-post :global(p code) {
+    font-family: var(--font-mono, monospace);
+    font-size: 0.9em;
+    background: var(--color-sand);
+    padding: 0.1em 0.35em;
+  }
+</style>

@@ -12,6 +12,7 @@ const siteNameMatch = siteSettings.siteName.match(/^(.*?)(studio\.?)$/i)
 const siteNamePrefix = siteNameMatch?.[1] ?? siteSettings.siteName
 const siteNameSuffix = siteNameMatch?.[2] ?? ""
 
+const path = Astro.url.pathname
 const navLinks = [
   { label: "studio", href: "/studio" },
   { label: "forge", href: "/forge" },
@@ -24,7 +25,7 @@ const navLinks = [
 >
   <a
     href="/"
-    class="flex items-center pl-6 font-heading font-bold text-sm lowercase no-underline"
+    class="flex items-center pl-6 font-heading text-sm font-bold lowercase no-underline"
   >
     <span class="text-charcoal">{siteNamePrefix}</span>
     {siteNameSuffix && <span class="text-brand-red">{siteNameSuffix}</span>}
@@ -35,7 +36,8 @@ const navLinks = [
         navLinks.map((link) => (
           <a
             href={link.href}
-            class="flex h-full items-center border-l border-brand-red px-6 text-sm text-charcoal lowercase no-underline"
+            aria-current={path.startsWith(link.href) ? "page" : undefined}
+            class="relative flex h-full items-center border-l border-brand-red px-4 text-sm text-charcoal lowercase no-underline transition-colors hover:bg-sand hover:text-brand-red aria-[current=page]:bg-sand aria-[current=page]:text-brand-red sm:px-6"
           >
             {link.label}
           </a>
@@ -46,7 +48,8 @@ const navLinks = [
       href={headerCta.url}
       target={headerCta.openInNewTab ? "_blank" : undefined}
       rel={headerCta.openInNewTab ? "noreferrer noopener" : undefined}
-      class="flex h-full items-center gap-3 border-l border-brand-red bg-brand-red px-6 text-sm text-white lowercase no-underline"
+      data-magnetic
+      class="group flex h-full items-center gap-3 border-l border-brand-red bg-brand-red px-4 text-sm whitespace-nowrap text-white lowercase no-underline transition-colors hover:bg-[#9E0000] sm:px-6"
     >
       {headerCta.label}
       <svg
@@ -56,6 +59,7 @@ const navLinks = [
         fill="none"
         xmlns="http://www.w3.org/2000/svg"
         aria-hidden="true"
+        class="transition-transform duration-300 group-hover:translate-x-1"
       >
         <path
           d="M0 5H19M19 5L14.5 0.5M19 5L14.5 9.5"

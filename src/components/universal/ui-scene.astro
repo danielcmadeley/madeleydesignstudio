@@ -1,0 +1,87 @@
+---
+import CodePanel from "@/components/universal/code-panel.astro"
+import PixelIcon from "@/components/universal/pixel-icon.astro"
+import StatusPill from "@/components/universal/status-pill.astro"
+import TilePanel from "@/components/universal/tile-panel.astro"
+import type { PixelIconName } from "@/lib/pixel-icons"
+import type { CodeLine } from "@/lib/ui-types"
+
+export type SceneSticker = {
+  icon: PixelIconName
+  width: number
+  /** Tailwind position classes inside the panel. */
+  position: string
+  rotate: number
+}
+
+// The Mistral-style product scene: tiled panel, inset board, a code panel
+// on the right, a connector line into the window, stickers and a status pill.
+interface Props {
+  base: string
+  seed: number
+  border: string
+  code: { title: string; lines: CodeLine[] }
+  status: string
+  stickers: SceneSticker[]
+  /** Height classes for the panel. */
+  class?: string
+  /** Width classes for the window column on desktop. */
+  windowClass?: string
+}
+
+const {
+  base,
+  seed,
+  border,
+  code,
+  status,
+  stickers,
+  class: className = "h-[380px] md:h-[480px]",
+  windowClass = "md:w-[52%]",
+} = Astro.props
+const line = "#FDE9C1"
+---
+
+<TilePanel
+  base={base}
+  seed={seed}
+  board={{ left: 72, top: 40 }}
+  border={border}
+  class={className}
+>
+  <CodePanel
+    title={code.title}
+    lines={code.lines}
+    class="absolute top-[16%] right-0 hidden min-h-[48%] w-[38%] md:block"
+  />
+  <div class="hidden md:block" aria-hidden="true">
+    <span
+      class="absolute top-[22%] left-[7%] size-[7px] -translate-x-1/2 -translate-y-1/2"
+      style={`background-color: ${line}`}></span>
+    <span
+      class="absolute top-[22%] left-[7%] h-[43%] w-px"
+      style={`background-color: ${line}`}></span>
+    <span
+      class="absolute top-[65%] left-[7%] h-px w-[12%]"
+      style={`background-color: ${line}`}></span>
+  </div>
+  <div
+    class:list={[
+      "absolute top-[22%] left-1/2 w-[88%] -translate-x-1/2 md:left-[19%] md:translate-x-0",
+      windowClass,
+    ]}
+  >
+    <slot />
+  </div>
+  {
+    stickers.map((sticker) => (
+      <PixelIcon
+        name={sticker.icon}
+        width={sticker.width}
+        class={`absolute hidden md:block ${sticker.position}`}
+        style={`rotate: ${sticker.rotate}deg`}
+      />
+    ))
+  }
+  <StatusPill label={status} class="absolute right-6 bottom-5" />
+</TilePanel>

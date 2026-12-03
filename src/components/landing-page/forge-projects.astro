@@ -1,0 +1,73 @@
+---
+import type { ProductView } from "@/lib/sanity/types"
+
+interface Props {
+  products: ProductView[]
+}
+
+const { products } = Astro.props
+const label = (status: string) =>
+  status.charAt(0).toUpperCase() + status.slice(1).replace("alpha", "Alpha")
+---
+
+<section
+  class="border-b border-brand-red bg-cream"
+  aria-labelledby="forge-projects-heading"
+>
+  <div class="mx-auto max-w-[1716px] px-6 pt-20 pb-20 md:px-[60px] md:pt-24">
+    <div class="mb-10 flex flex-wrap items-end justify-between gap-4">
+      <h2
+        data-reveal
+        id="forge-projects-heading"
+        class="text-[clamp(2rem,3.5vw,3rem)] leading-tight font-medium tracking-tight"
+      >
+        Out of the Forge
+      </h2>
+      <a
+        href="/forge"
+        class="font-medium text-brand-red no-underline hover:underline"
+      >
+        See everything in the Forge ⟶
+      </a>
+    </div>
+
+    <ul data-reveal-group class="grid gap-6 sm:grid-cols-2 xl:grid-cols-4">
+      {
+        products.map((product) => (
+          <li
+            data-reveal-item
+            class="group relative flex flex-col border border-peach bg-sand transition-colors hover:border-brand-red"
+          >
+            <div class="flex h-[260px] shrink-0 items-center justify-center border-b border-peach bg-cream p-8">
+              <img
+                src={product.image}
+                srcset={product.imageSrcSet}
+                sizes="(min-width: 1280px) 400px, (min-width: 640px) 50vw, 100vw"
+                width={product.imageWidth}
+                height={product.imageHeight}
+                alt={product.imageAlt}
+                loading="lazy"
+                decoding="async"
+                class="h-full w-full object-contain"
+              />
+            </div>
+            <div class="flex flex-1 flex-col items-start gap-3 p-6">
+              <span class="rounded-[3px] border border-brand-red px-2 py-0.5 text-[12px] font-medium text-brand-red">
+                {label(product.status)}
+              </span>
+              <h3 class="text-2xl font-medium">{product.name}</h3>
+              <p class="text-[15px] leading-relaxed">{product.summary}</p>
+              <a
+                href={product.url ?? "/forge"}
+                class="mt-auto pt-2 font-semibold text-brand-red no-underline after:absolute after:inset-0 hover:underline"
+                aria-label={`Read more about ${product.name}`}
+              >
+                Read more ⟶
+              </a>
+            </div>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</section>

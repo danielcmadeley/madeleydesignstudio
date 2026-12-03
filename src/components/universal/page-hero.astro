@@ -1,54 +1,101 @@
 ---
+import type { PageHeroContent } from "@/lib/sanity/types"
+import { imageDimensions, imageSrcSet, imageUrl } from "@/lib/sanity/image"
+
 interface Props {
-  eyebrow: string
-  heading: string
-  body: string
+  hero: PageHeroContent
   variant?: "light" | "dark"
 }
 
-const { eyebrow, heading, body, variant = "light" } = Astro.props
-
-const theme = {
-  light: {
-    section: "bg-cream",
-    eyebrow: "text-brand-red",
-    heading: "text-ink",
-    body: "text-ink/70",
-  },
-  dark: {
-    section: "bg-charcoal",
-    eyebrow: "text-cream",
-    heading: "text-white",
-    body: "text-white/80",
-  },
-}[variant]
+const { hero, variant = "light" } = Astro.props
+const dims = hero.image ? imageDimensions(hero.image) : undefined
+const dark = variant === "dark"
 ---
 
 <section
+  data-page-hero
   class:list={[
-    "mt-header flex min-h-[calc(100svh-var(--spacing-header))] items-end px-8 py-16 md:px-12 md:py-20",
-    theme.section,
+    "relative mt-header overflow-hidden",
+    dark ? "bg-charcoal text-cream" : "bg-cream text-ink",
   ]}
 >
-  <div>
-    <p
+  <div
+    class:list={[
+      "relative mx-auto max-w-[1716px] px-6 pt-16 md:px-[60px] md:pt-24",
+      dark ? "pb-16 md:min-h-[620px] md:pb-24" : "pb-10 md:pb-14",
+    ]}
+  >
+    <div
       class:list={[
-        "mb-3 text-sm font-medium tracking-[0.2em] uppercase",
-        theme.eyebrow,
+        "relative z-10 grid items-end gap-8",
+        !dark && "md:grid-cols-[minmax(0,1fr)_minmax(0,400px)]",
+        dark && "lg:grid-cols-[minmax(0,780px)_minmax(0,1fr)]",
       ]}
     >
-      {eyebrow}
-    </p>
-    <h1
-      class:list={[
-        "max-w-3xl font-heading text-[clamp(1.75rem,3vw,2.75rem)] leading-tight font-bold tracking-tight",
-        theme.heading,
-      ]}
-    >
-      {heading}
-    </h1>
-    <p class:list={["mt-4 max-w-xl text-lg", theme.body]}>
-      {body}
-    </p>
+      <div>
+        <p
+          data-hero-line
+          class:list={[
+            "mb-4 text-[12px] font-semibold tracking-[0.1em] uppercase",
+            dark ? "text-peach" : "text-brand-red",
+          ]}
+        >
+          {hero.eyebrow}
+        </p>
+        <h1
+          data-hero-title
+          class:list={[
+            "leading-[0.98] font-bold tracking-tight",
+            dark
+              ? "text-[clamp(4rem,11vw,10rem)]"
+              : "max-w-[1000px] text-[clamp(2.5rem,6vw,5.5rem)]",
+          ]}
+        >
+          {hero.heading}
+        </h1>
+        {
+          dark && hero.body && (
+            <p
+              data-hero-line
+              class="mt-10 max-w-[600px] text-lg leading-relaxed text-cream/85"
+            >
+              {hero.body}
+            </p>
+          )
+        }
+      </div>
+      {
+        !dark && hero.body && (
+          <p data-hero-line class="pb-3 text-lg leading-relaxed">
+            {hero.body}
+          </p>
+        )
+      }
+    </div>
+
+    <slot name="art" />
+
+    {
+      hero.image && (
+        <div
+          data-hero-image
+          class="relative mt-12 overflow-hidden border border-hairline md:mt-16"
+        >
+          <img
+            src={imageUrl(hero.image, 1600)}
+            srcset={imageSrcSet(hero.image, [640, 960, 1280, 1600, 2000])}
+            sizes="(min-width: 1716px) 1596px, calc(100vw - 48px)"
+            width={dims?.width}
+            height={dims?.height}
+            alt={hero.imageAlt ?? ""}
+            fetchpriority="high"
+            decoding="async"
+            data-parallax="-6"
+            class="block h-auto w-full scale-[1.06]"
+          />
+        </div>
+      )
+    }
   </div>
+  <slot />
 </section>

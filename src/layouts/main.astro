@@ -1,5 +1,8 @@
 ---
 import "@/styles/global.css"
+import Footer from "@/components/universal/footer.astro"
+import CtaBand from "@/components/universal/cta-band.astro"
+import GoDeeper from "@/components/universal/go-deeper.astro"
 import Header from "@/components/universal/header.astro"
 import { imageUrl } from "@/lib/sanity/image"
 import type { SiteSettingsContent } from "@/lib/sanity/types"
@@ -9,9 +12,17 @@ interface Props {
   title?: string
   description?: string
   ogImage?: string
+  /** Show the red call-to-action band above Go deeper (inner pages). */
+  ctaBand?: boolean
 }
 
-const { siteSettings, title, description, ogImage } = Astro.props
+const {
+  siteSettings,
+  title,
+  description,
+  ogImage,
+  ctaBand = false,
+} = Astro.props
 
 const pageTitle = title
   ? `${title} — ${siteSettings.defaultTitle}`
@@ -53,6 +64,16 @@ const structuredData = {
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="canonical" href={canonicalUrl} />
     <link rel="sitemap" href="/sitemap-index.xml" />
+    <script is:inline>
+      // Opt in to entrance animations before first paint (see scripts/motion.ts).
+      if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        const root = document.documentElement
+        root.classList.add("motion")
+        setTimeout(() => {
+          if (!root.dataset.motionReady) root.classList.remove("motion")
+        }, 3000)
+      }
+    </script>
     <title>{pageTitle}</title>
     {pageDescription && <meta name="description" content={pageDescription} />}
     <meta property="og:type" content="website" />
@@ -81,5 +102,18 @@ const structuredData = {
   <body>
     <Header siteSettings={siteSettings} />
     <slot />
+    {
+      ctaBand && (
+        <CtaBand
+          band={siteSettings.ctaBand}
+          email={siteSettings.footer.email}
+        />
+      )
+    }
+    <GoDeeper goDeeper={siteSettings.goDeeper} />
+    <Footer footer={siteSettings.footer} siteName={siteSettings.siteName} />
+    <script>
+      import "@/scripts/motion"
+    </script>
   </body>
 </html>

@@ -1,0 +1,33 @@
+---
+import type { CodeLine } from "@/lib/ui-types"
+
+interface Props {
+  title: string
+  lines: CodeLine[]
+  class?: string
+}
+
+const { title, lines, class: className } = Astro.props
+
+const tones = {
+  base: "text-cream",
+  key: "text-peach",
+  ok: "text-ok",
+  mute: "text-[#8A7C6E]",
+}
+---
+
+<div
+  class:list={[
+    "overflow-hidden rounded-md bg-code px-4 pt-3 pb-4 font-mono text-[11.5px] leading-[19px] whitespace-pre",
+    className,
+  ]}
+  aria-hidden="true"
+>
+  <p class="mb-2 text-[11px] text-[#8A7C6E]">{title}</p>
+  {
+    lines.map((line) => (
+      <p class={tones[line.tone ?? "base"]}>{line.text || " "}</p>
+    ))
+  }
+</div>

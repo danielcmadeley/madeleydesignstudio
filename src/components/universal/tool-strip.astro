@@ -1,0 +1,30 @@
+---
+interface Props {
+  tools: string[]
+  label?: string
+}
+
+const { tools, label = "Tools and standards we build with" } = Astro.props
+---
+
+<section aria-label={label} class="border-b border-brand-red bg-cream">
+  <ul
+    class="grid grid-cols-4 lg:grid-cols-8"
+    style={`--tool-count: ${tools.length}`}
+  >
+    {
+      tools.map((tool, index) => (
+        <li
+          class:list={[
+            "flex h-[96px] items-center justify-center border-peach text-center text-lg font-bold transition-colors hover:bg-sand hover:text-brand-red md:h-[140px] md:text-2xl",
+            index % 4 !== 0 && "border-l",
+            index >= 4 && "border-t lg:border-t-0",
+            index === 4 && "lg:border-l",
+          ]}
+        >
+          {tool}
+        </li>
+      ))
+    }
+  </ul>
+</section>

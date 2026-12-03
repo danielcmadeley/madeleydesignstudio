@@ -5,8 +5,8 @@ import { defineConfig, envField } from "astro/config"
 import react from "@astrojs/react"
 import cloudflare from "@astrojs/cloudflare"
 
-import sanity from "@sanity/astro";
-import sitemap from "@astrojs/sitemap";
+import sanity from "@sanity/astro"
+import sitemap from "@astrojs/sitemap"
 
 // https://astro.build/config
 export default defineConfig({
@@ -26,6 +26,15 @@ export default defineConfig({
   },
   vite: {
     plugins: [tailwindcss()],
+    server: {
+      // Miniflare writes its local cache here while serving images; watching
+      // it makes the dev page reload on every scroll.
+      watch: { ignored: ["**/.wrangler/**"] },
+    },
+    // Pre-bundle these at startup. Found lazily, they trigger a mid-session
+    // re-optimise that leaves the dev worker requesting stale chunk hashes.
+    optimizeDeps: { include: ["gsap", "gsap/ScrollTrigger"] },
+    ssr: { optimizeDeps: { include: ["@sanity/client", "@sanity/image-url"] } },
   },
   integrations: [
     react(),

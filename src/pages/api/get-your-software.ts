@@ -9,21 +9,17 @@ const TO_EMAIL = "daniel@madeleydesignstudio.com"
 // From-address domain must stay verified in Resend (resend.com/domains).
 const FROM_EMAIL = "madeleydesignstudio <daniel@madeleydesignstudio.com>"
 
-const PRODUCT_TYPES = ["AEC", "Software", "Marketing"] as const
-const SERVICES = [
-  "Marketing Sites",
-  "Software Development",
-  "UI/UX Design",
-  "AEC Software",
-  "AI Tools",
-] as const
+// The chip options are edited in Sanity (Get your software page), so the
+// API checks shape and length rather than a fixed list.
+const MAX_OPTION_LENGTH = 60
 
 interface InquiryPayload {
   name?: string
   email?: string
   company?: string
-  productType?: string
-  services?: string[]
+  needs?: unknown
+  budget?: unknown
+  timeline?: unknown
   message?: string
   website?: string
 }
@@ -53,22 +49,28 @@ export const POST: APIRoute = async ({ request }) => {
   const company = payload.company?.trim() ?? ""
   const message = payload.message?.trim() ?? ""
 
-  const productType = PRODUCT_TYPES.find((type) => type === payload.productType)
-  const services = Array.isArray(payload.services)
-    ? SERVICES.filter((service) => payload.services?.includes(service))
+  const option = (value: unknown) =>
+    typeof value === "string" && value.trim().length <= MAX_OPTION_LENGTH
+      ? value.trim()
+      : ""
+  const needs = Array.isArray(payload.needs)
+    ? payload.needs.map(option).filter(Boolean).slice(0, 8)
     : []
+  const budget = option(payload.budget)
+  const timeline = option(payload.timeline)
 
   if (!name || name.length > 200) {
     return jsonResponse({ error: "Please provide your name." }, 400)
   }
-  if (!email || email.length > 320 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+  if (
+    !email ||
+    email.length > 320 ||
+    !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)
+  ) {
     return jsonResponse({ error: "Please provide a valid email address." }, 400)
   }
-  if (!productType) {
-    return jsonResponse({ error: "Please select a product type." }, 400)
-  }
-  if (services.length === 0) {
-    return jsonResponse({ error: "Please select at least one service." }, 400)
+  if (needs.length === 0) {
+    return jsonResponse({ error: "Please tell us what you need." }, 400)
   }
   if (message.length > 5000) {
     return jsonResponse({ error: "Message is too long." }, 400)
@@ -78,7 +80,7 @@ export const POST: APIRoute = async ({ request }) => {
     console.error("RESEND_API_KEY is not configured.")
     return jsonResponse(
       { error: "Email is not configured yet. Please try again later." },
-      500,
+      500
     )
   }
 
@@ -88,13 +90,14 @@ export const POST: APIRoute = async ({ request }) => {
     from: FROM_EMAIL,
     to: [TO_EMAIL],
     replyTo: email,
-    subject: `New enquiry — ${productType} — ${name}`,
+    subject: `New enquiry — ${needs.join(", ")} — ${name}`,
     react: InquiryEmail({
       name,
       email,
       company,
-      productType,
-      services,
+      needs,
+      budget,
+      timeline,
       message,
     }),
   })
@@ -103,7 +106,7 @@ export const POST: APIRoute = async ({ request }) => {
     console.error("Resend error:", error)
     return jsonResponse(
       { error: "Something went wrong sending your enquiry. Please try again." },
-      500,
+      500
     )
   }
 

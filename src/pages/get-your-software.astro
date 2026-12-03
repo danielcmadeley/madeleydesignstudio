@@ -1,263 +1,334 @@
 ---
 import Layout from "@/layouts/main.astro"
-import { getSiteSettings } from "@/lib/sanity/content"
+import { getEnquiryPage, getSiteSettings } from "@/lib/sanity/content"
+import { imageDimensions, imageSrcSet, imageUrl } from "@/lib/sanity/image"
 
-const siteSettings = await getSiteSettings()
-
-const productTypes = ["AEC", "Software", "Marketing"] as const
-const services = [
-  "Marketing Sites",
-  "Software Development",
-  "UI/UX Design",
-  "AEC Software",
-  "AI Tools",
-] as const
-
-const calUrl = "https://cal.com/madeleydesignstudio"
+const [siteSettings, page] = await Promise.all([
+  getSiteSettings(),
+  getEnquiryPage(),
+])
+const { hero, talk } = page
+const email = siteSettings.footer.email
+const art = hero.image ? imageDimensions(hero.image) : undefined
 
 const inputClasses =
-  "w-full border border-charcoal/25 bg-white/60 px-4 py-3 text-sm text-ink placeholder:text-ink/40 focus:border-brand-red focus:outline-none"
-const labelClasses =
-  "mb-2 block text-xs font-medium tracking-[0.15em] text-ink/70 uppercase"
+  "w-full rounded-[3px] border border-hairline bg-sand px-4 py-3 text-ink transition-colors placeholder:text-ink/45 focus:border-brand-red focus:outline-none"
+const labelClasses = "mb-2 block text-sm font-medium"
+const chipGroups = [
+  {
+    name: "needs",
+    legend: "What do you need?",
+    options: page.needs,
+    multiple: true,
+  },
+  {
+    name: "budget",
+    legend: "Rough budget",
+    options: page.budgets,
+    multiple: false,
+  },
+  {
+    name: "timeline",
+    legend: "When would you like to start?",
+    options: page.timelines,
+    multiple: false,
+  },
+]
 ---
 
 <Layout
   siteSettings={siteSettings}
   title="Get your software"
-  description="Tell us what you need built — share a few details about your project and we'll get back to you within one working day."
+  description={hero.body ?? hero.heading}
 >
-  <section
-    class="mt-header min-h-[calc(100svh-var(--spacing-header))] bg-cream px-8 py-16 md:px-12 md:py-20"
-  >
-    <div class="grid gap-16 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
-      <div class="flex flex-col justify-between gap-12">
-        <div>
-          <p
-            class="mb-3 text-sm font-medium tracking-[0.2em] text-brand-red uppercase"
-          >
-            get your software
-          </p>
-          <h1
-            class="max-w-xl font-heading text-[clamp(1.75rem,3vw,2.75rem)] leading-tight font-bold tracking-tight text-ink"
-          >
-            Tell us what you need built.
-          </h1>
-          <p class="mt-4 max-w-md text-lg text-ink/70">
-            Share a few details about your project and we&rsquo;ll get back to
-            you within one working day.
-          </p>
-        </div>
-
-        <div class="border border-charcoal/25 p-6">
-          <p class="text-sm font-medium tracking-[0.15em] text-ink/70 uppercase">
-            prefer to talk?
-          </p>
-          <p class="mt-2 max-w-sm text-sm text-ink/70">
-            Skip the form and book a call directly with us instead.
-          </p>
-          <a
-            href={calUrl}
-            target="_blank"
-            rel="noreferrer noopener"
-            class="mt-4 inline-flex items-center gap-3 bg-charcoal px-6 py-3 text-sm text-white lowercase no-underline"
-          >
-            book a meeting
-            <svg
-              width="20"
-              height="10"
-              viewBox="0 0 20 10"
-              fill="none"
-              xmlns="http://www.w3.org/2000/svg"
-              aria-hidden="true"
+  <section class="mt-header bg-cream pt-16 pb-24 md:pt-24 md:pb-32">
+    <div
+      class="mx-auto grid max-w-[1716px] gap-14 px-6 md:px-[60px] lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] lg:gap-16"
+    >
+      <div>
+        <p
+          data-hero-line
+          class="mb-4 text-[12px] font-semibold tracking-[0.1em] text-brand-red uppercase"
+        >
+          {hero.eyebrow}
+        </p>
+        <h1
+          data-hero-title
+          class="max-w-[820px] text-[clamp(2.5rem,6vw,5rem)] leading-[0.98] font-bold tracking-tight"
+        >
+          {hero.heading}
+        </h1>
+        {
+          hero.body && (
+            <p
+              data-hero-line
+              class="mt-6 max-w-[620px] text-lg leading-relaxed"
             >
-              <path
-                d="M0 5H19M19 5L14.5 0.5M19 5L14.5 9.5"
-                stroke="currentColor"
-                stroke-width="1.2"></path>
-            </svg>
-          </a>
-        </div>
+              {hero.body}
+            </p>
+          )
+        }
+
+        <form
+          id="inquiry-form"
+          class="mt-12 flex max-w-[960px] flex-col gap-7"
+          novalidate
+        >
+          <div class="grid gap-6 sm:grid-cols-2">
+            <div>
+              <label for="name" class={labelClasses}>Your name</label>
+              <input
+                id="name"
+                name="name"
+                type="text"
+                required
+                autocomplete="name"
+                placeholder="Jane Smith"
+                class={inputClasses}
+              />
+            </div>
+            <div>
+              <label for="email" class={labelClasses}>Email</label>
+              <input
+                id="email"
+                name="email"
+                type="email"
+                required
+                autocomplete="email"
+                placeholder="jane@practice.co.uk"
+                class={inputClasses}
+              />
+            </div>
+          </div>
+          <div>
+            <label for="company" class={labelClasses}>Company or practice</label
+            >
+            <input
+              id="company"
+              name="company"
+              type="text"
+              autocomplete="organization"
+              placeholder="Optional"
+              class={inputClasses}
+            />
+          </div>
+
+          {
+            chipGroups.map((group) => (
+              <fieldset>
+                <legend class={labelClasses}>{group.legend}</legend>
+                <div class="flex flex-wrap gap-2">
+                  {group.options.map((option) => (
+                    <label class="cursor-pointer">
+                      <input
+                        type={group.multiple ? "checkbox" : "radio"}
+                        name={group.name}
+                        value={option}
+                        class="peer sr-only"
+                      />
+                      <span class="inline-block rounded-full border border-ink/60 px-4 py-2 text-sm transition-all duration-200 peer-checked:border-brand-red peer-checked:bg-brand-red peer-checked:text-cream peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-brand-red hover:border-brand-red hover:text-brand-red peer-checked:hover:text-cream active:scale-95">
+                        {option}
+                      </span>
+                    </label>
+                  ))}
+                </div>
+              </fieldset>
+            ))
+          }
+
+          <div>
+            <label for="message" class={labelClasses}
+              >What are you working around today?</label
+            >
+            <textarea
+              id="message"
+              name="message"
+              rows="6"
+              maxlength="5000"
+              placeholder="The spreadsheet, the workaround, the thing that keeps breaking…"
+              class={inputClasses}></textarea>
+          </div>
+
+          <input
+            type="text"
+            name="website"
+            tabindex="-1"
+            autocomplete="off"
+            aria-hidden="true"
+            class="hidden"
+          />
+
+          <div class="flex flex-wrap items-center gap-5">
+            <button
+              type="submit"
+              class="group inline-flex items-center gap-3 bg-brand-red px-6 py-3.5 font-medium text-cream transition-colors hover:bg-[#9E0000] disabled:opacity-60"
+            >
+              <span data-label>Send enquiry</span>
+              <span
+                aria-hidden="true"
+                class="transition-transform group-hover:translate-x-1">⟶</span
+              >
+            </button>
+            <p id="inquiry-status" class="text-sm" role="status">
+              We'll never share your details.
+            </p>
+          </div>
+        </form>
       </div>
 
-      <form id="inquiry-form" class="flex flex-col gap-8" novalidate>
-        <div class="grid gap-8 sm:grid-cols-2">
-          <div>
-            <label for="name" class={labelClasses}>name *</label>
-            <input
-              id="name"
-              name="name"
-              type="text"
-              required
-              autocomplete="name"
-              placeholder="Jane Smith"
-              class={inputClasses}
-            />
-          </div>
-          <div>
-            <label for="email" class={labelClasses}>email *</label>
-            <input
-              id="email"
-              name="email"
-              type="email"
-              required
-              autocomplete="email"
-              placeholder="jane@company.com"
-              class={inputClasses}
-            />
-          </div>
+      <aside class="flex flex-col gap-10 lg:pt-2">
+        {
+          hero.image && (
+            <div data-float class="mx-auto w-[240px] md:w-[300px]">
+              <img
+                src={imageUrl(hero.image, 600)}
+                srcset={imageSrcSet(hero.image, [300, 600, 829])}
+                sizes="300px"
+                width={art?.width}
+                height={art?.height}
+                alt={hero.imageAlt ?? ""}
+                fetchpriority="high"
+                class="h-auto w-full"
+              />
+            </div>
+          )
+        }
+        <div data-reveal class="rounded-[10px] bg-brand-red p-8 text-cream">
+          <h2 class="text-3xl font-bold">{talk.heading}</h2>
+          {
+            talk.body && (
+              <p class="mt-4 leading-relaxed text-cream/90">{talk.body}</p>
+            )
+          }
+          {
+            talk.cta && (
+              <a
+                href={talk.cta.url}
+                target={talk.cta.openInNewTab ? "_blank" : undefined}
+                rel={talk.cta.openInNewTab ? "noreferrer noopener" : undefined}
+                class="group mt-6 inline-flex items-center gap-3 bg-cream px-5 py-3 text-sm font-medium text-brand-red no-underline transition-colors hover:bg-white"
+              >
+                {talk.cta.label}
+                <span
+                  aria-hidden="true"
+                  class="transition-transform group-hover:translate-x-1"
+                >
+                  ⟶
+                </span>
+              </a>
+            )
+          }
+          <p class="mt-5 text-sm">
+            or email <a href={`mailto:${email}`} class="text-cream">{email}</a>
+          </p>
         </div>
 
-        <div>
-          <label for="company" class={labelClasses}>company</label>
-          <input
-            id="company"
-            name="company"
-            type="text"
-            autocomplete="organization"
-            placeholder="Company Ltd"
-            class={inputClasses}
-          />
-        </div>
-
-        <fieldset>
-          <legend class={labelClasses}>product type *</legend>
-          <div class="grid gap-px border border-charcoal/25 bg-charcoal/25 sm:grid-cols-3">
-            {
-              productTypes.map((type) => (
-                <label class="flex cursor-pointer items-center gap-3 bg-cream px-4 py-3 text-sm text-ink has-checked:bg-brand-red has-checked:text-white">
-                  <input
-                    type="radio"
-                    name="productType"
-                    value={type}
-                    required
-                    class="accent-brand-red"
-                  />
-                  {type}
-                </label>
-              ))
-            }
-          </div>
-        </fieldset>
-
-        <fieldset>
-          <legend class={labelClasses}>services required *</legend>
-          <div class="grid gap-px border border-charcoal/25 bg-charcoal/25 sm:grid-cols-2">
-            {
-              services.map((service) => (
-                <label class="flex cursor-pointer items-center gap-3 bg-cream px-4 py-3 text-sm text-ink has-checked:bg-brand-red has-checked:text-white">
-                  <input
-                    type="checkbox"
-                    name="services"
-                    value={service}
-                    class="accent-brand-red"
-                  />
-                  {service}
-                </label>
-              ))
-            }
-          </div>
-        </fieldset>
-
-        <div>
-          <label for="message" class={labelClasses}>project details</label>
-          <textarea
-            id="message"
-            name="message"
-            rows="5"
-            placeholder="What are you trying to build, and what problem does it solve?"
-            class={inputClasses}></textarea>
-        </div>
-
-        <input
-          type="text"
-          name="website"
-          tabindex="-1"
-          autocomplete="off"
-          aria-hidden="true"
-          class="hidden"
-        />
-
-        <div class="flex flex-wrap items-center gap-4">
-          <button
-            type="submit"
-            class="inline-flex items-center gap-3 bg-brand-red px-8 py-3 text-sm text-white lowercase disabled:opacity-60"
+        <div data-reveal-group>
+          <h2
+            data-reveal-item
+            class="mb-5 text-[12px] font-semibold tracking-[0.1em] text-brand-red uppercase"
           >
-            send enquiry
-            <svg
-              width="20"
-              height="10"
-              viewBox="0 0 20 10"
-              fill="none"
-              xmlns="http://www.w3.org/2000/svg"
-              aria-hidden="true"
-            >
-              <path
-                d="M0 5H19M19 5L14.5 0.5M19 5L14.5 9.5"
-                stroke="currentColor"
-                stroke-width="1.2"></path>
-            </svg>
-          </button>
-          <p id="inquiry-status" class="text-sm" role="status"></p>
+            What happens next
+          </h2>
+          <ol class="space-y-5">
+            {
+              page.nextSteps.map((step, index) => (
+                <li
+                  data-reveal-item
+                  class="grid grid-cols-[36px_minmax(0,1fr)] gap-4"
+                >
+                  <span class="flex size-8 items-center justify-center rounded-full border-2 border-brand-red text-sm font-bold text-brand-red">
+                    {index + 1}
+                  </span>
+                  <div>
+                    <h3 class="font-bold">{step.label}</h3>
+                    <p class="mt-1 text-sm leading-relaxed">{step.text}</p>
+                  </div>
+                </li>
+              ))
+            }
+          </ol>
         </div>
-      </form>
+      </aside>
     </div>
   </section>
 </Layout>
 
 <script>
-  const form = document.getElementById("inquiry-form") as HTMLFormElement
-  const status = document.getElementById("inquiry-status") as HTMLElement
-  const submitButton = form.querySelector("button") as HTMLButtonElement
+  function initEnquiry() {
+    const form = document.getElementById(
+      "inquiry-form"
+    ) as HTMLFormElement | null
+    if (!form || form.dataset.ready) return
+    form.dataset.ready = "true"
+    const status = document.getElementById("inquiry-status") as HTMLElement
+    const button = form.querySelector("button") as HTMLButtonElement
+    const label = button.querySelector("[data-label]") as HTMLElement
 
-  form.addEventListener("submit", async (event) => {
-    event.preventDefault()
-
-    if (!form.reportValidity()) return
-
-    const formData = new FormData(form)
-    if (formData.getAll("services").length === 0) {
-      status.textContent = "please select at least one service."
-      status.className = "text-sm text-brand-red"
-      return
+    const say = (text: string, tone: "muted" | "error" | "ok") => {
+      status.textContent = text
+      status.className =
+        "text-sm " +
+        (tone === "error"
+          ? "text-brand-red"
+          : tone === "ok"
+            ? "font-medium text-ink"
+            : "text-ink/70")
     }
 
-    submitButton.disabled = true
-    status.textContent = "sending…"
-    status.className = "text-sm text-ink/60"
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault()
+      if (!form.reportValidity()) return
 
-    try {
-      const response = await fetch("/api/get-your-software", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          name: formData.get("name"),
-          email: formData.get("email"),
-          company: formData.get("company"),
-          productType: formData.get("productType"),
-          services: formData.getAll("services"),
-          message: formData.get("message"),
-          website: formData.get("website"),
-        }),
-      })
-
-      if (!response.ok) {
-        const data = (await response.json().catch(() => null)) as {
-          error?: string
-        } | null
-        throw new Error(data?.error ?? "Something went wrong.")
+      const data = new FormData(form)
+      if (data.getAll("needs").length === 0) {
+        say("Please pick at least one thing you need.", "error")
+        form.querySelector<HTMLInputElement>('input[name="needs"]')?.focus()
+        return
       }
 
-      form.reset()
-      status.textContent = "thanks — we'll be in touch within one working day."
-      status.className = "text-sm text-ink"
-    } catch (error) {
-      status.textContent =
-        error instanceof Error
-          ? error.message.toLowerCase()
-          : "something went wrong. please try again."
-      status.className = "text-sm text-brand-red"
-    } finally {
-      submitButton.disabled = false
-    }
-  })
+      button.disabled = true
+      label.textContent = "Sending…"
+      say("Sending your enquiry…", "muted")
+
+      try {
+        const response = await fetch("/api/get-your-software", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            name: data.get("name"),
+            email: data.get("email"),
+            company: data.get("company"),
+            needs: data.getAll("needs"),
+            budget: data.get("budget") ?? "",
+            timeline: data.get("timeline") ?? "",
+            message: data.get("message"),
+            website: data.get("website"),
+          }),
+        })
+        if (!response.ok) {
+          const body = (await response.json().catch(() => null)) as {
+            error?: string
+          } | null
+          throw new Error(
+            body?.error ?? "Something went wrong. Please try again."
+          )
+        }
+        form.reset()
+        say("Thanks — it's with us. We'll reply within two working days.", "ok")
+      } catch (error) {
+        say(
+          error instanceof Error
+            ? error.message
+            : "Something went wrong. Please try again.",
+          "error"
+        )
+      } finally {
+        button.disabled = false
+        label.textContent = "Send enquiry"
+      }
+    })
+  }
+  initEnquiry()
+  document.addEventListener("astro:page-load", initEnquiry)
 </script>

@@ -1,0 +1,115 @@
+---
+import { Image } from "astro:assets"
+import footerCastle from "@/assets/footer-castle.png"
+import PixelIcon from "@/components/universal/pixel-icon.astro"
+import type { SiteSettingsContent } from "@/lib/sanity/types"
+
+interface Props {
+  footer: SiteSettingsContent["footer"]
+  siteName: string
+}
+
+const { footer, siteName } = Astro.props
+const name = siteName.replace(/\.$/, "")
+const stripes = ["#ECAF91", "#E45151", "#BA0000", "#8A0000"]
+---
+
+<footer class="relative bg-cream pt-8">
+  <div class="relative mx-auto max-w-[1716px] px-3 md:px-[50px]">
+    <div
+      class="relative overflow-hidden rounded-xl bg-brand-red px-6 pt-10 pb-8 text-cream md:px-12 md:pt-12"
+    >
+      <Image
+        src={footerCastle}
+        widths={[480, 720, 960, 1200]}
+        sizes="(min-width: 1024px) 60vw, 90vw"
+        alt=""
+        aria-hidden="true"
+        loading="lazy"
+        class="pointer-events-none absolute right-[3%] bottom-0 w-[62%] max-w-[1000px] opacity-60 mix-blend-multiply"
+      />
+
+      <div
+        class="relative grid gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)]"
+      >
+        <div>
+          <p
+            class="max-w-[420px] text-[clamp(1.5rem,2.4vw,2rem)] leading-tight font-bold"
+          >
+            {footer.heading}
+          </p>
+          <a
+            href={`mailto:${footer.email}`}
+            class="mt-10 block w-fit text-cream underline underline-offset-4"
+          >
+            {footer.email}
+          </a>
+          <a
+            href={footer.cta.url}
+            class="mt-5 inline-flex items-center gap-3 bg-cream px-4 py-2.5 text-sm font-medium text-brand-red no-underline transition-colors hover:bg-white"
+          >
+            {footer.cta.label}
+            <span aria-hidden="true">⟶</span>
+          </a>
+        </div>
+
+        <nav aria-label="Footer" class="grid grid-cols-2 gap-8 sm:grid-cols-4">
+          {
+            footer.columns.map((column) => (
+              <div class="border-t border-cream/30 pt-4">
+                <p class="text-[11px] font-semibold tracking-[0.1em] text-cream/70 uppercase">
+                  {column.title}
+                </p>
+                <ul class="mt-4 flex flex-col gap-2.5">
+                  {column.links.map((link) => (
+                    <li>
+                      <a
+                        href={link.url}
+                        target={link.openInNewTab ? "_blank" : undefined}
+                        rel={
+                          link.openInNewTab ? "noreferrer noopener" : undefined
+                        }
+                        class="text-sm text-cream no-underline hover:underline"
+                      >
+                        {link.label}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))
+          }
+        </nav>
+      </div>
+
+      <div
+        class="relative mt-40 flex flex-wrap items-end justify-between gap-6 md:mt-64"
+      >
+        <div>
+          <p class="font-heading text-xl md:text-3xl">{footer.tagline}</p>
+          <p
+            class="text-[clamp(2.5rem,7vw,7rem)] leading-[1] font-bold tracking-tight lowercase"
+          >
+            {name}.
+          </p>
+        </div>
+        <p class="pb-3 font-mono text-[11px] text-cream/70">
+          © {new Date().getFullYear()}
+          {name}
+        </p>
+      </div>
+    </div>
+    <PixelIcon
+      name="robot"
+      width={56}
+      class="absolute right-[10%] -bottom-[42px] z-10 w-[44px]"
+    />
+  </div>
+  <div class="mt-10 flex flex-col" aria-hidden="true">
+    {
+      stripes.map((colour) => (
+        <span class="h-9" style={`background-color: ${colour}`} />
+      ))
+    }
+  </div>
+</footer>

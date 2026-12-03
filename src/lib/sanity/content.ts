@@ -1,21 +1,52 @@
 import { sanityClient } from "sanity:client"
 import { imageDimensions, imageSrcSet, imageUrl } from "@/lib/sanity/image"
-import { homePageQuery, siteSettingsQuery } from "@/lib/sanity/queries"
+import {
+  caseStudyQuery,
+  caseStudySlugsQuery,
+  companyPageQuery,
+  enquiryPageQuery,
+  forgePageQuery,
+  forgeProductsQuery,
+  homePageQuery,
+  journalPageQuery,
+  postQuery,
+  postSlugsQuery,
+  postsQuery,
+  productsQuery,
+  siteSettingsQuery,
+  studioPageQuery,
+} from "@/lib/sanity/queries"
 import type {
+  CaseStudyContent,
+  CompanyPageContent,
+  EnquiryPageContent,
+  ForgePageContent,
+  ForgeProductContent,
   HeroSlideView,
   HomePageContent,
+  JournalPageContent,
+  PostCard,
+  PostContent,
+  ProductContent,
+  ProductView,
   SiteSettingsContent,
-  VerticalSectionView,
+  StudioPageContent,
 } from "@/lib/sanity/types"
+
+const SEED_HINT =
+  "Run `bun run seed:sanity` after adding SANITY_API_WRITE_TOKEN to .env."
 
 export async function getSiteSettings(): Promise<SiteSettingsContent> {
   const settings = await sanityClient.fetch<SiteSettingsContent | null>(
-    siteSettingsQuery,
+    siteSettingsQuery
   )
 
   if (!settings) {
+    throw new Error(`Site settings not found in Sanity. ${SEED_HINT}`)
+  }
+  if (!settings.goDeeper || !settings.footer || !settings.ctaBand) {
     throw new Error(
-      "Site settings not found in Sanity. Run `bun run seed:sanity` after adding SANITY_API_WRITE_TOKEN to .env.",
+      `Site settings are missing the Go deeper band or footer. ${SEED_HINT}`
     )
   }
 
@@ -26,40 +57,106 @@ export async function getHomePage(): Promise<HomePageContent> {
   const page = await sanityClient.fetch<HomePageContent | null>(homePageQuery)
 
   if (!page) {
+    throw new Error(`Home page content not found in Sanity. ${SEED_HINT}`)
+  }
+  if (!page.pillarsIntro || !page.servicesIntro || !page.proof) {
     throw new Error(
-      "Home page content not found in Sanity. Run `bun run seed:sanity` after adding SANITY_API_WRITE_TOKEN to .env.",
+      `Home page content predates the redesign (missing section copy). ${SEED_HINT}`
     )
   }
 
   return page
 }
 
+async function getSingleton<T>(query: string, label: string): Promise<T> {
+  const page = await sanityClient.fetch<T | null>(query)
+  if (!page) {
+    throw new Error(`${label} content not found in Sanity. ${SEED_HINT}`)
+  }
+  return page
+}
+
+export const getStudioPage = () =>
+  getSingleton<StudioPageContent>(studioPageQuery, "Studio page")
+export const getForgePage = () =>
+  getSingleton<ForgePageContent>(forgePageQuery, "Forge page")
+export const getCompanyPage = () =>
+  getSingleton<CompanyPageContent>(companyPageQuery, "Company page")
+export const getEnquiryPage = () =>
+  getSingleton<EnquiryPageContent>(enquiryPageQuery, "Get your software page")
+
+export const getJournalPage = () =>
+  getSingleton<JournalPageContent>(journalPageQuery, "Journal page")
+
+export async function getForgeProducts(): Promise<ForgeProductContent[]> {
+  return sanityClient.fetch<ForgeProductContent[]>(forgeProductsQuery)
+}
+
+export async function getPosts(): Promise<PostCard[]> {
+  return (await sanityClient.fetch<PostCard[]>(postsQuery)) ?? []
+}
+
+export async function getPost(slug: string): Promise<PostContent | null> {
+  return sanityClient.fetch<PostContent | null>(postQuery, { slug })
+}
+
+export async function getPostSlugs(): Promise<string[]> {
+  return (await sanityClient.fetch<string[]>(postSlugsQuery)) ?? []
+}
+
+export async function getCaseStudy(
+  slug: string
+): Promise<CaseStudyContent | null> {
+  return sanityClient.fetch<CaseStudyContent | null>(caseStudyQuery, { slug })
+}
+
+export async function getCaseStudySlugs(): Promise<string[]> {
+  return (await sanityClient.fetch<string[]>(caseStudySlugsQuery)) ?? []
+}
+
+export async function getProducts(): Promise<ProductContent[]> {
+  const products = await sanityClient.fetch<ProductContent[]>(productsQuery)
+
+  if (!products?.length) {
+    throw new Error(`No Forge products found in Sanity. ${SEED_HINT}`)
+  }
+
+  return products
+}
+
 // Hero art (logo + continuation) starts small but the logo is scrolled out to
-// the full viewport width, and continuation images always span it, so both
-// ship a full-width srcset. Pixel art smears under heavy lossy compression,
+// the full viewport width, so its srcset covers both the thumbnail and the
+// expanded panel. Continuations always span the viewport.
+// Pixel art smears under heavy lossy compression,
 // so these use a higher quality than the default.
 const HERO_ART_WIDTHS = [640, 960, 1280, 1920, 2560]
 const HERO_ART_QUALITY = 92
+// Product art sits in ~400px cards; 96px thumbnails in the hero card.
+const PRODUCT_WIDTHS = [320, 480, 800]
 
 export function toHeroSlides(page: HomePageContent): HeroSlideView[] {
   return page.heroSlides.map((slide) => {
+    const logoDimensions = imageDimensions(slide.logoImage)
     const flippedDimensions = imageDimensions(slide.continuationImage)
 
     return {
       id: slide.id.current,
+      verticalLabel: slide.verticalLabel,
       headline: slide.headline,
       subtext: slide.subtext,
-      image: imageUrl(slide.logoImage, 1280, HERO_ART_QUALITY),
+      image: imageUrl(slide.logoImage, 200, HERO_ART_QUALITY),
       imageSrcSet: imageSrcSet(
         slide.logoImage,
-        HERO_ART_WIDTHS,
-        HERO_ART_QUALITY,
+        [200, 400, ...HERO_ART_WIDTHS],
+        HERO_ART_QUALITY
       ),
+      logoWidth: logoDimensions?.width,
+      logoHeight: logoDimensions?.height,
       flippedImage: imageUrl(slide.continuationImage, 1280, HERO_ART_QUALITY),
       flippedImageSrcSet: imageSrcSet(
         slide.continuationImage,
         HERO_ART_WIDTHS,
-        HERO_ART_QUALITY,
+        HERO_ART_QUALITY
       ),
       flippedImageWidth: flippedDimensions?.width,
       flippedImageHeight: flippedDimensions?.height,
@@ -67,17 +164,28 @@ export function toHeroSlides(page: HomePageContent): HeroSlideView[] {
       continuationImageAlt:
         slide.continuationImageAlt ??
         `${slide.verticalLabel} continuation graphic`,
+      kineticEnding: slide.kineticEnding,
+      pillarLabel: slide.pillarLabel ?? slide.verticalLabel,
+      pillarHeading: slide.pillarHeading ?? slide.headline,
+      pillarBody: slide.pillarBody,
+      pillarPrimaryCta: slide.pillarPrimaryCta,
+      pillarSecondaryCta: slide.pillarSecondaryCta,
     }
   })
 }
 
-export function toVerticalSections(
-  page: HomePageContent,
-): VerticalSectionView[] {
-  return page.heroSlides.flatMap((slide, slideIndex) =>
-    slide.sections.map((section) => ({
-      ...section,
-      slideIndex,
-    })),
-  )
+export function toProductViews(products: ProductContent[]): ProductView[] {
+  return products.map((product) => {
+    const dimensions = imageDimensions(product.image)
+
+    return {
+      ...product,
+      image: imageUrl(product.image, 800),
+      imageSrcSet: imageSrcSet(product.image, PRODUCT_WIDTHS),
+      imageWidth: dimensions?.width,
+      imageHeight: dimensions?.height,
+      thumb: imageUrl(product.image, 192),
+      imageAlt: product.imageAlt ?? "",
+    }
+  })
 }

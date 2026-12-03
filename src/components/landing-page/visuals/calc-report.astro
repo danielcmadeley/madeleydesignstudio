@@ -1,0 +1,43 @@
+---
+import UiWindow from "@/components/universal/ui-window.astro"
+
+// Illustrative utilisation values, not a real check.
+const rows = [
+  { label: "Bending", value: 0.72 },
+  { label: "Shear", value: 0.41 },
+  { label: "Bearing", value: 0.35 },
+  { label: "Deflection", value: 0.88 },
+]
+---
+
+<UiWindow title="Struxure · TB-01.calc" class="w-[440px] max-w-full">
+  <div class="p-4">
+    <p class="text-[15px] font-bold">Timber beam TB-01</p>
+    <p class="mb-4 text-[9px] text-mute">
+      EN 1995-1-1 · GL24h · Service class 1 · illustrative
+    </p>
+    <div class="flex flex-col gap-3">
+      {
+        rows.map((row) => (
+          <div class="grid grid-cols-[70px_1fr_30px_12px] items-center gap-2 text-[10px] font-medium">
+            <span>{row.label}</span>
+            <span class="h-2 overflow-hidden rounded-full border border-peach bg-sand">
+              <span
+                class:list={[
+                  "block h-full rounded-full",
+                  row.value > 0.85 ? "bg-[#E45151]" : "bg-brand-red",
+                ]}
+                style={`width: ${row.value * 100}%`}
+              />
+            </span>
+            <span>{row.value.toFixed(2)}</span>
+            <span class="font-bold text-[#4E7D3A]">✓</span>
+          </div>
+        ))
+      }
+    </div>
+    <p class="mt-4 border-t border-peach pt-2 text-[9px] text-mute">
+      Every value links to its clause and its inputs.
+    </p>
+  </div>
+</UiWindow>

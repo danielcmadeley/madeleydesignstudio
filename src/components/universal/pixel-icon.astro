@@ -1,0 +1,28 @@
+---
+import { Image } from "astro:assets"
+import { pixelIcons, type PixelIconName } from "@/lib/pixel-icons"
+
+interface Props {
+  name: PixelIconName
+  /** Rendered width in CSS px; a 2x version is generated too. */
+  width: number
+  alt?: string
+  class?: string
+  style?: string
+  eager?: boolean
+}
+
+const { name, width, alt = "", class: className, style, eager } = Astro.props
+---
+
+<Image
+  src={pixelIcons[name]}
+  width={width}
+  densities={[1, 2]}
+  alt={alt}
+  aria-hidden={alt ? undefined : "true"}
+  loading={eager ? "eager" : "lazy"}
+  decoding="async"
+  class:list={["pointer-events-none h-auto select-none", className]}
+  style={style}
+/>

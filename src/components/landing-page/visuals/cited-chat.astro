@@ -1,0 +1,35 @@
+---
+import UiWindow from "@/components/universal/ui-window.astro"
+
+// Illustrative conversation with cited sources.
+---
+
+<UiWindow title="AI-Structures · Ask the code" class="w-[460px] max-w-full">
+  <div class="flex flex-col gap-3 p-4">
+    <p
+      class="ml-auto max-w-[260px] rounded-xl bg-ink px-3 py-2 text-[11px] leading-snug font-medium text-cream"
+    >
+      Which clause covers lateral torsional buckling for this beam?
+    </p>
+    <div
+      class="max-w-[330px] rounded-xl border border-peach bg-sand px-3 py-2.5 text-[11px] leading-[1.45]"
+    >
+      Check it against the buckling resistance moment in the steel code, using
+      the slenderness for your restraint conditions. I've drafted the inputs —
+      an engineer must confirm them.
+      <div class="mt-2 flex gap-1.5 text-[9px] font-medium text-brand-red">
+        <span class="rounded border border-brand-red px-1.5 py-0.5"
+          >EN 1993-1-1 §6.3.2</span
+        >
+        <span class="rounded border border-brand-red px-1.5 py-0.5"
+          >Your notes · p.4</span
+        >
+      </div>
+    </div>
+    <div
+      class="mt-2 rounded-full border border-peach bg-sand px-4 py-2 text-[11px] text-mute"
+    >
+      Ask about your project…
+    </div>
+  </div>
+</UiWindow>

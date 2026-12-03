@@ -1,0 +1,48 @@
+---
+import type { PostCard } from "@/lib/sanity/types"
+import { imageSrcSet, imageUrl } from "@/lib/sanity/image"
+import { formatDate } from "@/lib/dates"
+
+interface Props {
+  post: PostCard
+}
+
+const { post } = Astro.props
+---
+
+<article data-reveal data-category={post.category} class="group">
+  <a href={`/journal/${post.slug}`} class="block text-ink no-underline">
+    <div class="aspect-[3/2] overflow-hidden border border-hairline bg-sand">
+      <img
+        src={imageUrl(post.image, 700)}
+        srcset={imageSrcSet(post.image, [400, 700, 1000])}
+        sizes="(min-width: 1024px) 32vw, (min-width: 640px) 48vw, 100vw"
+        alt={post.imageAlt ?? ""}
+        loading="lazy"
+        decoding="async"
+        class="size-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]"
+      />
+    </div>
+    <p class="mt-4 flex items-center gap-3 text-xs">
+      <span
+        class="border border-brand-red px-2 py-0.5 text-[11px] text-brand-red"
+        >{post.category}</span
+      >
+      <time datetime={post.publishedAt}>{formatDate(post.publishedAt)}</time> · {
+        post.readMinutes
+      } min read
+    </p>
+    <h3
+      class="mt-3 text-2xl leading-tight font-bold group-hover:text-brand-red"
+    >
+      {post.title}
+    </h3>
+    <p class="mt-3 text-sm leading-relaxed">{post.excerpt}</p>
+    <span class="mt-3 inline-flex items-center gap-2 text-sm text-brand-red">
+      Read <span
+        aria-hidden="true"
+        class="transition-transform group-hover:translate-x-1">⟶</span
+      >
+    </span>
+  </a>
+</article>

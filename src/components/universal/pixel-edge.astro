@@ -1,0 +1,58 @@
+---
+import PixelIcon from "@/components/universal/pixel-icon.astro"
+import { seededRandom } from "@/lib/tiles"
+
+// The stepped strip of red tiles under an inner-page hero. Column heights
+// come from a fixed profile so it reads the same as the Figma frame.
+interface Props {
+  /** Colour behind the tiles (the hero's background). */
+  background?: string
+  class?: string
+}
+
+const { background = "var(--color-cream)", class: className } = Astro.props
+const cols = 36
+const profile = [
+  3, 3, 3, 3, 3, 2, 1, 2, 3, 3, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0,
+  1, 2, 1, 1, 1, 3, 3, 3, 3, 3,
+]
+const reds = ["#BA0000", "#9E0000", "#D41A1A", "#BA0000", "#E45151", "#C81010"]
+const rand = seededRandom(7)
+const tiles: { col: number; row: number; fill: string }[] = []
+profile.forEach((height, col) => {
+  for (let row = 0; row < height; row++) {
+    const r = rand()
+    const top = row === height - 1 && row > 0
+    const fill =
+      top && r < 0.3
+        ? "#ECAF91"
+        : top && r < 0.4
+          ? background
+          : reds[Math.floor(r * reds.length)]
+    tiles.push({ col, row, fill })
+  }
+})
+---
+
+<div
+  data-pixel-edge
+  class:list={["relative h-[72px] md:h-[108px]", className]}
+  style={`background-color: ${background}`}
+  aria-hidden="true"
+>
+  {
+    tiles.map((tile) => (
+      <span
+        data-pixel-tile
+        class="absolute"
+        style={`left: ${(tile.col / cols) * 100}%; bottom: ${(tile.row / 3) * 100}%; width: calc(${100 / cols}% + 1px); height: calc(${100 / 3}% + 1px); background-color: ${tile.fill}`}
+      />
+    ))
+  }
+  <span
+    data-bob
+    class="absolute bottom-full left-[94.2%] block w-[22px] md:w-[30px]"
+  >
+    <PixelIcon name="robot" width={40} class="h-auto w-full" />
+  </span>
+</div>

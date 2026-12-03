@@ -38,6 +38,90 @@ export const siteSettings = defineType({
       type: "ctaLink",
       validation: (Rule) => Rule.required(),
     }),
+    defineField({
+      name: "ctaBand",
+      title: "Call to action band",
+      description: "Red band near the foot of the inner pages.",
+      type: "object",
+      validation: (Rule) => Rule.required(),
+      fields: [
+        defineField({
+          name: "heading",
+          title: "Heading",
+          type: "string",
+          validation: (Rule) => Rule.required(),
+        }),
+        defineField({ name: "body", title: "Body", type: "text", rows: 2 }),
+        defineField({
+          name: "cta",
+          title: "Call to action",
+          type: "ctaLink",
+          validation: (Rule) => Rule.required(),
+        }),
+      ],
+    }),
+    defineField({
+      name: "goDeeper",
+      title: "Go deeper band",
+      description:
+        "Dark band before the footer. The card for the current page is hidden and the first three of the rest are shown.",
+      type: "object",
+      validation: (Rule) => Rule.required(),
+      fields: [
+        defineField({
+          name: "heading",
+          title: "Heading",
+          type: "string",
+          validation: (Rule) => Rule.required(),
+        }),
+        defineField({
+          name: "cards",
+          title: "Cards",
+          type: "array",
+          of: [{ type: "linkCard" }],
+          validation: (Rule) => Rule.required().min(4),
+        }),
+      ],
+    }),
+    defineField({
+      name: "footer",
+      title: "Footer",
+      type: "object",
+      validation: (Rule) => Rule.required(),
+      fields: [
+        defineField({
+          name: "heading",
+          title: "Heading",
+          type: "string",
+          validation: (Rule) => Rule.required(),
+        }),
+        defineField({
+          name: "email",
+          title: "Email",
+          type: "string",
+          validation: (Rule) => Rule.required(),
+        }),
+        defineField({
+          name: "cta",
+          title: "Call to action",
+          type: "ctaLink",
+          validation: (Rule) => Rule.required(),
+        }),
+        defineField({
+          name: "columns",
+          title: "Link columns",
+          type: "array",
+          of: [{ type: "footerColumn" }],
+          validation: (Rule) => Rule.required().min(1).max(4),
+        }),
+        defineField({
+          name: "tagline",
+          title: "Tagline",
+          type: "string",
+          validation: (Rule) => Rule.required(),
+        }),
+      ],
+    }),
   ],
   preview: {
     prepare: () => ({ title: "Site settings" }),

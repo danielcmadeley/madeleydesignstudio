@@ -1,14 +1,29 @@
+const ctaLink = `{ label, url, openInNewTab }`
+const sectionIntro = `{ eyebrow, heading, body, cta${ctaLink} }`
+const labelledText = `{ label, text }`
+
 export const siteSettingsQuery = `*[_type == "siteSettings" && _id == "siteSettings"][0]{
   siteName,
   defaultTitle,
   defaultDescription,
   ogImage,
-  headerCta
+  headerCta${ctaLink},
+  ctaBand{ heading, body, cta${ctaLink} },
+  goDeeper{
+    heading,
+    cards[]{ title, body, url, icon }
+  },
+  footer{
+    heading,
+    email,
+    cta${ctaLink},
+    columns[]{ title, links[]${ctaLink} },
+    tagline
+  }
 }`
 
 export const homePageQuery = `*[_type == "homePage" && _id == "homePage"][0]{
   heroCycleSeconds,
-  continuationTagline,
   heroSlides[]{
     id,
     verticalLabel,
@@ -18,24 +33,153 @@ export const homePageQuery = `*[_type == "homePage" && _id == "homePage"][0]{
     logoImageAlt,
     continuationImage,
     continuationImageAlt,
-    sections[]{
-      eyebrow,
-      heading,
-      body,
-      backgroundColor
-    }
+    kineticEnding,
+    pillarLabel,
+    pillarHeading,
+    pillarBody,
+    pillarPrimaryCta${ctaLink},
+    pillarSecondaryCta${ctaLink}
   },
+  toolStrip,
+  continuationTagline,
+  kineticLead,
+  pillarsIntro${sectionIntro},
+  pyramidIntro${sectionIntro},
+  servicesIntro${sectionIntro},
   services[]{
     title,
     description,
+    tag,
+    deliverables,
+    cta${ctaLink},
+    secondaryCta${ctaLink},
     panelColor,
-    panelInnerColor,
-    panelBlockColor
+    visual
   },
-  footer{
-    eyebrow,
+  principles[]{ title, body, icon },
+  forgeIntro${sectionIntro},
+  forgeSteps[]${labelledText},
+  proof{
     heading,
-    body,
-    backgroundColor
+    cta${ctaLink},
+    tabs[]${labelledText},
+    statNumber,
+    statLabel,
+    statBody,
+    highlightTitle,
+    highlightBody,
+    quote,
+    quoteAttribution
   }
+}`
+
+export const productsQuery = `*[_type == "product"] | order(order asc){
+  name,
+  status,
+  category,
+  summary,
+  now,
+  image,
+  imageAlt,
+  url
+}`
+
+const pageHero = `{ eyebrow, heading, body, image, imageAlt }`
+
+export const studioPageQuery = `*[_id == "studioPage"][0]{
+  hero${pageHero},
+  servicesIntro${sectionIntro},
+  processIntro${sectionIntro},
+  processSteps[]${labelledText},
+  workIntro${sectionIntro},
+  work[]{ title, tag, summary, image, imageAlt, url }
+}`
+
+export const forgePageQuery = `*[_id == "forgePage"][0]{
+  hero${pageHero},
+  productsIntro${sectionIntro},
+  pathIntro${sectionIntro},
+  pathSteps[]${labelledText},
+  labNotesIntro${sectionIntro}
+}`
+
+export const companyPageQuery = `*[_id == "companyPage"][0]{
+  hero${pageHero},
+  storyIntro${sectionIntro},
+  story,
+  principlesIntro${sectionIntro},
+  principles[]${labelledText},
+  toolkitIntro${sectionIntro},
+  careers${sectionIntro}
+}`
+
+export const enquiryPageQuery = `*[_id == "enquiryPage"][0]{
+  hero${pageHero},
+  needs,
+  budgets,
+  timelines,
+  talk${sectionIntro},
+  nextSteps[]${labelledText}
+}`
+
+export const forgeProductsQuery = `*[_type == "product"] | order(order asc){
+  name,
+  status,
+  category,
+  summary,
+  description,
+  stack,
+  now,
+  nowDetail,
+  image,
+  imageAlt,
+  url
+}`
+
+const postCard = `{
+  title,
+  "slug": slug.current,
+  category,
+  author,
+  excerpt,
+  publishedAt,
+  featured,
+  image,
+  imageAlt,
+  "readMinutes": round(length(pt::text(body)) / 5 / 220) + 1
+}`
+
+export const postsQuery = `*[_type == "post" && defined(slug.current)] | order(publishedAt desc)${postCard}`
+
+export const postQuery = `*[_type == "post" && slug.current == $slug][0]{
+  ...${postCard},
+  body[]{ ..., _type == "image" => { ..., asset } }
+}`
+
+export const postSlugsQuery = `*[_type == "post" && defined(slug.current)].slug.current`
+
+export const caseStudyQuery = `*[_type == "caseStudy" && slug.current == $slug][0]{
+  title,
+  "slug": slug.current,
+  summary,
+  tags,
+  heroImage,
+  heroImageAlt,
+  facts[]${labelledText},
+  sections[]{ heading, paragraphs },
+  galleryImage,
+  galleryImageAlt,
+  galleryCaption,
+  report{ eyebrow, title, basis, rows[]{ label, value, state }, note },
+  quote,
+  quoteAttribution,
+  quoteImage,
+  next{ title, url, image }
+}`
+
+export const caseStudySlugsQuery = `*[_type == "caseStudy" && defined(slug.current)].slug.current`
+
+export const journalPageQuery = `*[_id == "journalPage"][0]{
+  hero${pageHero},
+  emptyState${sectionIntro}
 }`

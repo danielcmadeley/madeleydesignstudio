@@ -1,4 +1,5 @@
 import type { SanityImageSource } from "@sanity/image-url"
+import type { PixelIconName } from "@/lib/pixel-icons"
 
 export type CtaLink = {
   label: string
@@ -6,11 +7,34 @@ export type CtaLink = {
   openInNewTab?: boolean
 }
 
-export type PageSection = {
-  eyebrow: string
+export type SectionIntro = {
+  eyebrow?: string
   heading: string
+  body?: string
+  cta?: CtaLink
+}
+
+export type LabelledText = {
+  label: string
+  text: string
+}
+
+export type Principle = {
+  title: string
   body: string
-  backgroundColor: string
+  icon: PixelIconName
+}
+
+export type LinkCard = {
+  title: string
+  body: string
+  url: string
+  icon: PixelIconName
+}
+
+export type FooterColumn = {
+  title: string
+  links: CtaLink[]
 }
 
 export type HeroSlideContent = {
@@ -22,23 +46,76 @@ export type HeroSlideContent = {
   logoImageAlt?: string
   continuationImage: SanityImageSource
   continuationImageAlt?: string
-  sections: PageSection[]
+  kineticEnding: string
+  pillarLabel?: string
+  pillarHeading?: string
+  pillarBody: string
+  pillarPrimaryCta: CtaLink
+  pillarSecondaryCta?: CtaLink
 }
+
+export type ServiceVisual = "site" | "board" | "components" | "calc" | "chat"
 
 export type ServiceContent = {
   title: string
   description: string
+  tag?: string
+  deliverables: string[]
+  cta?: CtaLink
+  secondaryCta?: CtaLink
   panelColor: string
-  panelInnerColor: string
-  panelBlockColor: string
+  visual: ServiceVisual
+}
+
+export type ProofContent = {
+  heading: string
+  cta?: CtaLink
+  tabs: LabelledText[]
+  statNumber: string
+  statLabel: string
+  statBody: string
+  highlightTitle: string
+  highlightBody: string
+  quote: string
+  quoteAttribution: string
 }
 
 export type HomePageContent = {
   heroCycleSeconds: number
-  continuationTagline: string
   heroSlides: HeroSlideContent[]
+  toolStrip: string[]
+  continuationTagline: string
+  kineticLead: string
+  pillarsIntro: SectionIntro
+  pyramidIntro: SectionIntro
+  servicesIntro: SectionIntro
   services: ServiceContent[]
-  footer: PageSection
+  principles: Principle[]
+  forgeIntro: SectionIntro
+  forgeSteps: LabelledText[]
+  proof: ProofContent
+}
+
+export type ProductStatus =
+  "in development" | "internal · alpha" | "experiment" | "released"
+
+export type ProductContent = {
+  name: string
+  status: ProductStatus
+  category: string
+  summary: string
+  now: string
+  image: SanityImageSource
+  imageAlt?: string
+  url?: string
+}
+
+export type ProductView = Omit<ProductContent, "image"> & {
+  image: string
+  imageSrcSet: string
+  imageWidth?: number
+  imageHeight?: number
+  thumb: string
 }
 
 export type SiteSettingsContent = {
@@ -47,22 +124,155 @@ export type SiteSettingsContent = {
   defaultDescription?: string
   ogImage?: SanityImageSource
   headerCta: CtaLink
+  ctaBand: {
+    heading: string
+    body?: string
+    cta: CtaLink
+  }
+  goDeeper: {
+    heading: string
+    cards: LinkCard[]
+  }
+  footer: {
+    heading: string
+    email: string
+    cta: CtaLink
+    columns: FooterColumn[]
+    tagline: string
+  }
 }
 
 export type HeroSlideView = {
   id: string
+  verticalLabel: string
   headline: string
   subtext: string
   image: string
   imageSrcSet: string
+  logoWidth?: number
+  logoHeight?: number
   flippedImage: string
   flippedImageSrcSet: string
   flippedImageWidth?: number
   flippedImageHeight?: number
   logoImageAlt: string
   continuationImageAlt: string
+  kineticEnding: string
+  pillarLabel: string
+  pillarHeading: string
+  pillarBody: string
+  pillarPrimaryCta: CtaLink
+  pillarSecondaryCta?: CtaLink
 }
 
-export type VerticalSectionView = PageSection & {
-  slideIndex: number
+export type PageHeroContent = {
+  eyebrow: string
+  heading: string
+  body?: string
+  image?: SanityImageSource
+  imageAlt?: string
+}
+
+export type WorkItem = {
+  title: string
+  tag: string
+  summary: string
+  image: SanityImageSource
+  imageAlt?: string
+  url: string
+}
+
+export type StudioPageContent = {
+  hero: PageHeroContent
+  servicesIntro: SectionIntro
+  processIntro: SectionIntro
+  processSteps: LabelledText[]
+  workIntro: SectionIntro
+  work: WorkItem[]
+}
+
+export type ForgePageContent = {
+  hero: PageHeroContent
+  productsIntro: SectionIntro
+  pathIntro: SectionIntro
+  pathSteps: LabelledText[]
+  labNotesIntro: SectionIntro
+}
+
+export type CompanyPageContent = {
+  hero: PageHeroContent
+  storyIntro: SectionIntro
+  story: string[]
+  principlesIntro: SectionIntro
+  principles: LabelledText[]
+  toolkitIntro: SectionIntro
+  careers: SectionIntro
+}
+
+export type EnquiryPageContent = {
+  hero: PageHeroContent
+  needs: string[]
+  budgets: string[]
+  timelines: string[]
+  talk: SectionIntro
+  nextSteps: LabelledText[]
+}
+
+export type ForgeProductContent = ProductContent & {
+  description?: string
+  stack?: string
+  nowDetail?: string
+}
+
+export type PostCard = {
+  title: string
+  slug: string
+  category: string
+  author?: string
+  excerpt: string
+  publishedAt: string
+  featured?: boolean
+  image: SanityImageSource
+  imageAlt?: string
+  readMinutes: number
+}
+
+export type PortableBlock = {
+  _type: string
+  _key: string
+  [key: string]: unknown
+}
+
+export type PostContent = PostCard & {
+  body: PortableBlock[]
+}
+
+export type CaseStudyContent = {
+  title: string
+  slug: string
+  summary: string
+  tags?: string[]
+  heroImage: SanityImageSource
+  heroImageAlt?: string
+  facts?: LabelledText[]
+  sections?: { heading: string; paragraphs: string[] }[]
+  galleryImage?: SanityImageSource
+  galleryImageAlt?: string
+  galleryCaption?: string
+  report?: {
+    eyebrow?: string
+    title?: string
+    basis?: string
+    rows?: { label: string; value: string; state?: "ok" | "pending" | "none" }[]
+    note?: string
+  }
+  quote?: string
+  quoteAttribution?: string
+  quoteImage?: SanityImageSource
+  next?: { title: string; url: string; image?: SanityImageSource }
+}
+
+export type JournalPageContent = {
+  hero: PageHeroContent
+  emptyState: SectionIntro
 }

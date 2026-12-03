@@ -1,0 +1,83 @@
+---
+import { mix, tileGrid, tileShades } from "@/lib/tiles"
+
+interface Props {
+  /** Base hex colour; tiles use lighter and darker shades of it. */
+  base: string
+  seed: number
+  /** Inset board's offset from the top-left, in px. Omit for no board. */
+  board?: { left: number; top: number }
+  /** Board border colour; peach suits reds, pass red for pastel panels. */
+  border?: string
+  class?: string
+  tileSize?: number
+  cols?: number
+  rows?: number
+  /** Scatter two light diamonds over the tiles. */
+  decor?: boolean
+}
+
+const {
+  base,
+  seed,
+  board,
+  border,
+  class: className,
+  tileSize = 48,
+  cols = 26,
+  rows = 15,
+  decor = true,
+} = Astro.props
+
+// Defaults cover the widest panel; the container clips the rest.
+const paths = new Map<string, string>()
+for (const { x, y, fill } of tileGrid(base, cols, rows, seed, tileSize)) {
+  paths.set(
+    fill,
+    `${paths.get(fill) ?? ""}M${x} ${y}h${tileSize}v${tileSize}h-${tileSize}z`
+  )
+}
+const lightest = tileShades(base)[0]
+const boardFill = mix(base, "#000000", 0.28)
+const boardBorder = border ?? "#ECAF91"
+---
+
+<div
+  class:list={["relative overflow-hidden", className]}
+  style={`background-color: ${base}`}
+>
+  <svg
+    class="absolute top-0 left-0"
+    width={cols * tileSize}
+    height={rows * tileSize}
+    aria-hidden="true"
+  >
+    {Array.from(paths, ([fill, d]) => <path fill={fill} d={d} />)}
+  </svg>
+  {
+    board && (
+      <div
+        class="absolute -right-5 -bottom-5 border-8"
+        style={`left: ${board.left}px; top: ${board.top}px; background-color: ${boardFill}; border-color: ${boardBorder}`}
+        aria-hidden="true"
+      />
+    )
+  }
+  {
+    decor && (
+      <>
+        <span
+          class="absolute top-[30px] left-[24px] size-[26px] rotate-45"
+          style={`background-color: ${lightest}`}
+          aria-hidden="true"
+        />
+        <span
+          class="absolute right-[40px] bottom-[90px] size-[22px] rotate-45 opacity-80"
+          style={`background-color: ${lightest}`}
+          aria-hidden="true"
+        />
+      </>
+    )
+  }
+  <slot />
+</div>

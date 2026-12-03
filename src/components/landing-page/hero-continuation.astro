@@ -17,18 +17,25 @@ interface Props {
 const { slides, tagline } = Astro.props
 ---
 
-<section class="relative bg-sand">
+<section class="relative border-b border-brand-red bg-sand">
   <div class="grid">
     {
       slides.map((slide, index) => (
         <img
           data-hero-continuation
           data-slide={index}
-          src={slide.flippedImage}
-          srcset={slide.flippedImageSrcSet}
+          src={index === 0 ? slide.flippedImage : undefined}
+          srcset={index === 0 ? slide.flippedImageSrcSet : undefined}
+          data-src={index === 0 ? undefined : slide.flippedImage}
+          data-srcset={index === 0 ? undefined : slide.flippedImageSrcSet}
           sizes="100vw"
           width={slide.flippedImageWidth}
           height={slide.flippedImageHeight}
+          style={
+            slide.flippedImageWidth && slide.flippedImageHeight
+              ? `aspect-ratio: ${slide.flippedImageWidth} / ${slide.flippedImageHeight}`
+              : undefined
+          }
           alt={slide.continuationImageAlt ?? ""}
           loading="lazy"
           decoding="async"
@@ -41,9 +48,9 @@ const { slides, tagline } = Astro.props
       ))
     }
   </div>
-  <div class="min-h-svh px-8 py-24 md:px-12">
+  <div class="px-8 py-20 text-center md:px-12 md:py-28">
     <p
-      class="max-w-3xl font-heading text-[clamp(1.5rem,3vw,2.5rem)] leading-tight font-bold tracking-tight text-ink"
+      class="mx-auto max-w-[760px] font-heading text-[clamp(1.5rem,3vw,2.5rem)] leading-tight font-medium tracking-tight text-ink"
     >
       {tagline}
     </p>

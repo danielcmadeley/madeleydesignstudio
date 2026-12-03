@@ -4,7 +4,12 @@ import type { HeroSlideView } from "@/lib/sanity/types"
 interface Props {
   slides: Pick<
     HeroSlideView,
-    "id" | "subtext" | "image" | "imageSrcSet" | "logoImageAlt"
+    | "subtext"
+    | "image"
+    | "imageSrcSet"
+    | "logoImageAlt"
+    | "logoWidth"
+    | "logoHeight"
   >[]
 }
 
@@ -13,7 +18,7 @@ const { slides } = Astro.props
 
 <div
   data-hero-aec-cell
-  class="relative col-span-1 col-start-3 row-start-1 min-h-0"
+  class="relative z-10 col-span-1 col-start-3 row-start-1 min-h-0"
 >
   <section
     data-hero-aec
@@ -40,15 +45,17 @@ const { slides } = Astro.props
         <img
           data-hero-aec-logo
           data-slide={index}
-          src={slide.image}
-          srcset={slide.imageSrcSet}
-          sizes="100vw"
+          src={index === 0 ? slide.image : undefined}
+          srcset={index === 0 ? slide.imageSrcSet : undefined}
+          data-src={index === 0 ? undefined : slide.image}
+          data-srcset={index === 0 ? undefined : slide.imageSrcSet}
+          sizes="(max-width: 600px) 33vw, 200px"
+          width={slide.logoWidth}
+          height={slide.logoHeight}
           alt={slide.logoImageAlt ?? ""}
-          loading={index === 0 ? "eager" : "lazy"}
-          fetchpriority={index === 0 ? "high" : "auto"}
           decoding="async"
           class:list={[
-            "absolute right-0 bottom-0 h-[60px] w-[200px] object-contain object-bottom-right will-change-[width,height]",
+            "absolute right-0 bottom-0 h-[60px] w-[min(200px,100%)] object-contain object-bottom-right will-change-[width,height]",
             index === 0 ? "opacity-100" : "opacity-0",
           ]}
         />

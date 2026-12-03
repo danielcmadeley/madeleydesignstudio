@@ -1,0 +1,169 @@
+---
+import Chip from "@/components/universal/chip.astro"
+import PixelIcon from "@/components/universal/pixel-icon.astro"
+import type { PixelIconName } from "@/lib/pixel-icons"
+import type { ProofContent } from "@/lib/sanity/types"
+
+interface Props {
+  proof: ProofContent
+}
+
+const { proof } = Astro.props
+const tabIcons: PixelIconName[] = ["ibeam", "cursor", "laptop", "chat"]
+// Scattered darker tiles on the quote panel: [left %, top %].
+const quoteTiles: [number, number][] = [
+  [0, 18],
+  [14, 30],
+  [44, 34],
+  [8, 54],
+  [36, 62],
+  [60, 50],
+  [82, 26],
+  [90, 84],
+  [22, 86],
+]
+const rivet =
+  "absolute z-10 size-[7px] -translate-x-1/2 -translate-y-1/2 bg-ink"
+---
+
+<section
+  class="border-b border-brand-red bg-cream"
+  aria-labelledby="proof-heading"
+>
+  <div class="mx-auto max-w-[1716px]">
+    <div
+      class="flex flex-wrap items-end justify-between gap-6 px-6 pt-20 pb-10 md:px-[60px]"
+    >
+      <h2
+        data-reveal
+        id="proof-heading"
+        class="text-[clamp(2.25rem,4.5vw,4rem)] leading-tight font-bold tracking-tight"
+      >
+        {proof.heading}
+      </h2>
+      {
+        proof.cta && (
+          <Chip label={proof.cta.label} href={proof.cta.url} size="sm" />
+        )
+      }
+    </div>
+
+    <div
+      class="relative grid border-y border-brand-red lg:grid-cols-[360px_minmax(0,1fr)]"
+    >
+      <span class={`${rivet} hidden lg:block`} style="left: 360px; top: 0"
+      ></span>
+      <span class={`${rivet} hidden lg:block`} style="left: 360px; top: 100%"
+      ></span>
+
+      <ul
+        class="grid grid-cols-2 border-brand-red sm:grid-cols-4 lg:grid-cols-1 lg:border-r"
+      >
+        {
+          proof.tabs.map((tab, index) => (
+            <li
+              class:list={[
+                "relative flex flex-col gap-1 border-b border-peach px-6 py-5 md:px-[60px] lg:py-6",
+                index === 0 &&
+                  "bg-sand shadow-[inset_3px_0_0_var(--color-brand-red)]",
+              ]}
+            >
+              <PixelIcon
+                name={tabIcons[index % tabIcons.length]}
+                width={32}
+                class="mb-2 h-7 w-auto self-start"
+              />
+              <p
+                class:list={[
+                  "text-2xl",
+                  index === 0 ? "font-bold" : "text-mute",
+                ]}
+              >
+                {tab.label}
+              </p>
+              <p class="text-xs text-mute">{tab.text}</p>
+            </li>
+          ))
+        }
+      </ul>
+
+      <div
+        class="grid gap-8 p-6 md:p-10 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.25fr)]"
+      >
+        <div class="flex flex-col gap-8">
+          <div class="relative border border-peach bg-sand p-6">
+            <PixelIcon
+              name="beam"
+              width={72}
+              class="absolute top-5 right-6 w-[64px]"
+            />
+            <p
+              class="text-[6.5rem] leading-none font-bold text-brand-red tabular-nums"
+              data-count={/^\d+$/.test(proof.statNumber)
+                ? proof.statNumber
+                : undefined}
+            >
+              {proof.statNumber}
+            </p>
+            <p class="mt-3 font-mono text-[11px] text-mute">
+              {proof.statLabel}
+            </p>
+            <p class="mt-2 text-xl leading-snug font-medium">
+              {proof.statBody}
+            </p>
+          </div>
+          <div
+            class="relative flex min-h-[220px] flex-col justify-between gap-10 border border-peach bg-sand p-6"
+          >
+            <PixelIcon
+              name="ibeam"
+              width={64}
+              class="absolute top-5 right-6 w-[56px]"
+            />
+            <p class="font-bold text-brand-red">{proof.highlightTitle}</p>
+            <p class="text-lg leading-snug font-medium">
+              {proof.highlightBody}
+            </p>
+          </div>
+        </div>
+
+        <figure
+          class="relative flex min-h-[400px] flex-col justify-between overflow-hidden bg-brand-red p-8 text-cream"
+        >
+          {
+            quoteTiles.map(([x, y]) => (
+              <span
+                class="absolute size-[7%] bg-[#A80000]"
+                style={`left: ${x}%; top: ${y}%`}
+                aria-hidden="true"
+              />
+            ))
+          }
+          <blockquote
+            class="relative text-[clamp(1.5rem,2.4vw,2.25rem)] leading-tight font-medium"
+          >
+            “{proof.quote}”
+          </blockquote>
+          <PixelIcon
+            name="hook"
+            width={56}
+            class="absolute top-[38%] right-[6%] w-[44px]"
+          />
+          <PixelIcon
+            name="blueprint"
+            width={88}
+            class="absolute right-[24%] bottom-[8%] w-[76px] -rotate-6"
+          />
+          <PixelIcon
+            name="robot"
+            width={64}
+            class="absolute right-[8%] bottom-[8%] w-[52px]"
+          />
+          <figcaption class="relative text-sm font-medium">
+            {proof.quoteAttribution}
+          </figcaption>
+        </figure>
+      </div>
+    </div>
+  </div>
+</section>

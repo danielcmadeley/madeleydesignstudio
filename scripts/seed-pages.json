@@ -1,0 +1,459 @@
+[
+  {
+    "_id": "case-struxure",
+    "_type": "caseStudy",
+    "facts": [
+      {
+        "_key": "client",
+        "_type": "labelledText",
+        "label": "Client",
+        "text": "Struxure"
+      },
+      {
+        "_key": "sector",
+        "_type": "labelledText",
+        "label": "Sector",
+        "text": "Structural engineering"
+      },
+      {
+        "_key": "services",
+        "_type": "labelledText",
+        "label": "Services",
+        "text": "AEC software · UI/UX · AI tools"
+      },
+      {
+        "_key": "status",
+        "_type": "labelledText",
+        "label": "Status",
+        "text": "In development"
+      }
+    ],
+    "galleryCaption": "Left: the first vertical slice. Right: an illustrative report layout — values are placeholders, not a real design.",
+    "galleryImage": {
+      "_type": "image",
+      "asset": {
+        "__file": "product-struxure.png"
+      }
+    },
+    "galleryImageAlt": "Pixel-art timber beam on supports beside a calculation sheet",
+    "heroImage": {
+      "_type": "image",
+      "asset": {
+        "__file": "case-struxure.jpg"
+      }
+    },
+    "heroImageAlt": "Pixel-art timber-frame house under construction with a tower crane in rolling countryside",
+    "next": {
+      "image": {
+        "_type": "image",
+        "asset": {
+          "__file": "product-okuluz.png"
+        }
+      },
+      "title": "Okuluz",
+      "url": "/forge"
+    },
+    "quote": "AI can draft the calculation. It never signs it.",
+    "quoteAttribution": "A studio principle, and the rule Struxure is built around.",
+    "quoteImage": {
+      "_type": "image",
+      "asset": {
+        "__file": "product-aistructures.png"
+      }
+    },
+    "report": {
+      "basis": "Design basis: EN 1995-1-1 · GL24h · Service class 1",
+      "eyebrow": "Calculation report · illustrative",
+      "note": "Every value links to its clause and its inputs.",
+      "rows": [
+        {
+          "_key": "span",
+          "_type": "reportRow",
+          "label": "Span",
+          "state": "none",
+          "value": "4.80 m"
+        },
+        {
+          "_key": "load",
+          "_type": "reportRow",
+          "label": "Design load",
+          "state": "none",
+          "value": "6.2 kN/m"
+        },
+        {
+          "_key": "bending",
+          "_type": "reportRow",
+          "label": "Bending",
+          "state": "ok",
+          "value": "utilisation 0.72"
+        },
+        {
+          "_key": "shear",
+          "_type": "reportRow",
+          "label": "Shear",
+          "state": "ok",
+          "value": "utilisation 0.41"
+        },
+        {
+          "_key": "deflection",
+          "_type": "reportRow",
+          "label": "Deflection",
+          "state": "ok",
+          "value": "utilisation 0.88"
+        },
+        {
+          "_key": "fire",
+          "_type": "reportRow",
+          "label": "Fire (R30)",
+          "state": "pending",
+          "value": "not yet checked"
+        }
+      ],
+      "title": "Timber beam TB-01"
+    },
+    "sections": [
+      {
+        "_key": "challenge",
+        "_type": "narrativeSection",
+        "heading": "The challenge",
+        "paragraphs": [
+          "Structural calculations still live in spreadsheets and ageing desktop tools. They're hard to review, harder to reuse, and the move to second-generation Eurocodes means many of them need rewriting anyway.",
+          "Engineers told us the same thing in different words: they don't need more features, they need to trust the number and show their working."
+        ]
+      },
+      {
+        "_key": "approach",
+        "_type": "narrativeSection",
+        "heading": "Our approach",
+        "paragraphs": [
+          "One deterministic engine for the engineering, written in Rust and shared by web, desktop, command-line and terminal clients. TypeScript and React for the interfaces; Python for data and AI services that call the engine rather than re-implementing it.",
+          "AI can draft inputs and explain results, but every number comes from tested code, and every report shows the clause it came from."
+        ]
+      },
+      {
+        "_key": "next",
+        "_type": "narrativeSection",
+        "heading": "Where it's going",
+        "paragraphs": [
+          "The first vertical slice is a Eurocode 5 timber beam, checked against two independent worked examples before it ships. A small group of design-partner practices is shaping what comes next.",
+          "Nothing is called finished until it passes those gates — this page will be updated as it does."
+        ]
+      }
+    ],
+    "slug": {
+      "_type": "slug",
+      "current": "struxure"
+    },
+    "summary": "How the studio is building Struxure — one deterministic Rust engine behind web, desktop and terminal, starting with a Eurocode 5 timber beam.",
+    "tags": ["Case study", "AEC Software", "In development"],
+    "title": "Struxure: calculation software engineers can audit."
+  },
+  {
+    "_id": "companyPage",
+    "_type": "companyPage",
+    "careers": {
+      "_type": "sectionIntro",
+      "body": "We're always keen to hear from engineers, designers and developers who like building things properly. No open roles right now — but introductions are welcome.",
+      "cta": {
+        "_type": "ctaLink",
+        "label": "Introduce yourself",
+        "openInNewTab": false,
+        "url": "mailto:hello@madeleydesignstudio.com?subject=Introduction"
+      },
+      "eyebrow": "Careers",
+      "heading": "Join the team."
+    },
+    "hero": {
+      "_type": "pageHero",
+      "body": "Proud designers of the future — and careful builders of the present.",
+      "eyebrow": "Company",
+      "heading": "A small studio with an engineer's brain.",
+      "image": {
+        "_type": "image",
+        "asset": {
+          "__file": "page-company.jpg"
+        }
+      },
+      "imageAlt": "Pixel-art English high street with a studio shopfront, bunting and a bicycle"
+    },
+    "principles": [
+      {
+        "_key": "deterministic",
+        "_type": "labelledText",
+        "label": "Deterministic where it matters",
+        "text": "Engineering results come from tested, repeatable code. AI can draft and explain — it never signs the calc."
+      },
+      {
+        "_key": "shape",
+        "_type": "labelledText",
+        "label": "Shape before we build",
+        "text": "Scope is agreed in writing before work starts, so nobody is surprised by what arrives."
+      },
+      {
+        "_key": "private",
+        "_type": "labelledText",
+        "label": "Private by default",
+        "text": "Your data stays yours. We design for least access, clear separation between clients, and easy export."
+      },
+      {
+        "_key": "own",
+        "_type": "labelledText",
+        "label": "Tools you can own",
+        "text": "Open formats, documented code and a proper handover. You should never feel locked in."
+      }
+    ],
+    "principlesIntro": {
+      "_type": "sectionIntro",
+      "eyebrow": "How we work",
+      "heading": "Four things we won't compromise on"
+    },
+    "story": [
+      "madeleydesignstudio started with a structural engineer who kept writing software to get around the tools he was given. Calculation spreadsheets turned into scripts, scripts into small apps, and the small apps started getting borrowed by colleagues.",
+      "Today we design and build software for the built environment — and for teams anywhere that are tired of working around the wrong tools. We're small on purpose: the people you talk to are the people who build it.",
+      "Alongside client work we run the Forge, where we build our own products. It keeps us honest: we live with the same trade-offs we recommend."
+    ],
+    "storyIntro": {
+      "_type": "sectionIntro",
+      "eyebrow": "Why we exist",
+      "heading": "Spreadsheets became scripts. Scripts became apps. The apps became a studio."
+    },
+    "toolkitIntro": {
+      "_type": "sectionIntro",
+      "eyebrow": "What we build with",
+      "heading": "A small, well-understood toolkit"
+    }
+  },
+  {
+    "_id": "enquiryPage",
+    "_type": "enquiryPage",
+    "budgets": [
+      "Under £10k",
+      "£10k–£30k",
+      "£30k–£75k",
+      "£75k+",
+      "Help me scope it"
+    ],
+    "hero": {
+      "_type": "pageHero",
+      "body": "A few questions so the first conversation is a useful one. We read every enquiry properly and reply within two working days.",
+      "eyebrow": "Get your software",
+      "heading": "Tell us what you're working around.",
+      "image": {
+        "_type": "image",
+        "asset": {
+          "__file": "page-enquiry.png"
+        }
+      },
+      "imageAlt": "Pixel-art red postbox with letters flying out of it"
+    },
+    "needs": [
+      "Marketing site",
+      "Custom software",
+      "AEC tools",
+      "AI tools",
+      "Not sure yet"
+    ],
+    "nextSteps": [
+      {
+        "_key": "read",
+        "_type": "labelledText",
+        "label": "We read it properly",
+        "text": "A real person reads every enquiry — no auto-responder sales funnel."
+      },
+      {
+        "_key": "reply",
+        "_type": "labelledText",
+        "label": "We reply within two working days",
+        "text": "Usually with a few questions, sometimes with a frank “you don't need us”."
+      },
+      {
+        "_key": "call",
+        "_type": "labelledText",
+        "label": "A short call to shape it",
+        "text": "If it's a fit, we agree scope in writing before any work starts."
+      }
+    ],
+    "talk": {
+      "_type": "sectionIntro",
+      "body": "Book a free 30-minute call. Bring the spreadsheet — we like seeing how things really work.",
+      "cta": {
+        "_type": "ctaLink",
+        "label": "Book a call",
+        "openInNewTab": true,
+        "url": "https://cal.com/madeleydesignstudio"
+      },
+      "heading": "Prefer to talk?"
+    },
+    "timelines": [
+      "As soon as possible",
+      "In 1–3 months",
+      "Later this year",
+      "Just exploring"
+    ]
+  },
+  {
+    "_id": "forgePage",
+    "_type": "forgePage",
+    "hero": {
+      "_type": "pageHero",
+      "body": "Where ideas get tested before they become products. Concepts, prototypes and experiments — some become tools in the studio, some stay sketches. All of it sharpens the work we do for clients.",
+      "eyebrow": "The Forge",
+      "heading": "The Forge"
+    },
+    "labNotesIntro": {
+      "_type": "sectionIntro",
+      "eyebrow": "Lab notes",
+      "heading": "From the bench"
+    },
+    "pathIntro": {
+      "_type": "sectionIntro",
+      "eyebrow": "The path",
+      "heading": "How things leave the Forge"
+    },
+    "pathSteps": [
+      {
+        "_key": "sketch",
+        "_type": "labelledText",
+        "label": "Sketch",
+        "text": "An idea, a spike, a page of notes. Most stop here — that's fine."
+      },
+      {
+        "_key": "prototype",
+        "_type": "labelledText",
+        "label": "Prototype",
+        "text": "Something that runs on real data, shown to the people it's for."
+      },
+      {
+        "_key": "studio-tool",
+        "_type": "labelledText",
+        "label": "Studio tool",
+        "text": "We use it ourselves, every day, until it stops surprising us."
+      },
+      {
+        "_key": "product",
+        "_type": "labelledText",
+        "label": "Product",
+        "text": "Hardened, documented and supported. Ready for other teams."
+      }
+    ],
+    "productsIntro": {
+      "_type": "sectionIntro",
+      "body": "Status labels are honest: nothing here is called finished until it is.",
+      "eyebrow": "On the anvil",
+      "heading": "Four things we're building"
+    }
+  },
+  {
+    "_id": "journalPage",
+    "_type": "journalPage",
+    "emptyState": {
+      "_type": "sectionIntro",
+      "body": "We'd rather publish a few useful notes than a feed of filler. The first ones — on Eurocode calculations, local-first sync and the studio's own tools — are being written now.",
+      "cta": {
+        "_type": "ctaLink",
+        "label": "See what's on the anvil",
+        "openInNewTab": false,
+        "url": "/forge"
+      },
+      "eyebrow": "First notes on the bench",
+      "heading": "Nothing published yet."
+    },
+    "hero": {
+      "_type": "pageHero",
+      "body": "Notes from the studio and the Forge — engineering, software and the tools in between.",
+      "eyebrow": "Journal",
+      "heading": "Journal."
+    }
+  },
+  {
+    "_id": "studioPage",
+    "_type": "studioPage",
+    "hero": {
+      "_type": "pageHero",
+      "body": "Sites, apps and engineering tools — designed around how your team actually works, built by the people you talk to.",
+      "eyebrow": "Studio",
+      "heading": "We design and build software that fits.",
+      "image": {
+        "_type": "image",
+        "asset": {
+          "__file": "page-studio.jpg"
+        }
+      },
+      "imageAlt": "Cutaway pixel-art illustration of a brick studio building with people drawing, coding and making models on two floors"
+    },
+    "processIntro": {
+      "_type": "sectionIntro",
+      "eyebrow": "How a project runs",
+      "heading": "Shaped first, then built."
+    },
+    "processSteps": [
+      {
+        "_key": "discover",
+        "_type": "labelledText",
+        "label": "Discover",
+        "text": "We start with how the work is done today: the spreadsheets, the workarounds and the people who know."
+      },
+      {
+        "_key": "shape",
+        "_type": "labelledText",
+        "label": "Shape",
+        "text": "We agree scope before a line of code — what it does, what it doesn't, and how we'll know it works."
+      },
+      {
+        "_key": "build",
+        "_type": "labelledText",
+        "label": "Build",
+        "text": "Small releases you can use early, tested against real examples rather than just the happy path."
+      },
+      {
+        "_key": "support",
+        "_type": "labelledText",
+        "label": "Support",
+        "text": "We stay on: fixes, improvements and the next thing you'd like it to do."
+      }
+    ],
+    "servicesIntro": {
+      "_type": "sectionIntro",
+      "body": "Five disciplines, one team. Most projects use two or three of them.",
+      "eyebrow": "Services",
+      "heading": "What we build"
+    },
+    "work": [
+      {
+        "_key": "struxure",
+        "_type": "workItem",
+        "image": {
+          "_type": "image",
+          "asset": {
+            "__file": "case-struxure.jpg"
+          }
+        },
+        "imageAlt": "Pixel-art timber-frame house under construction with a tower crane",
+        "summary": "Calculation software engineers can audit — one Rust engine behind web, desktop and terminal.",
+        "tag": "Case study · AEC",
+        "title": "Struxure",
+        "url": "/work/struxure"
+      },
+      {
+        "_key": "okuluz",
+        "_type": "workItem",
+        "image": {
+          "_type": "image",
+          "asset": {
+            "__file": "product-okuluz.png"
+          }
+        },
+        "imageAlt": "Pixel-art folded map with a magnifying glass",
+        "summary": "Neighbourhood intelligence from UK open data — maps, comparisons and alerts when things change.",
+        "tag": "Forge · Open data",
+        "title": "Okuluz",
+        "url": "/forge"
+      }
+    ],
+    "workIntro": {
+      "_type": "sectionIntro",
+      "eyebrow": "Selected work",
+      "heading": "Work in progress, honestly labelled."
+    }
+  }
+]

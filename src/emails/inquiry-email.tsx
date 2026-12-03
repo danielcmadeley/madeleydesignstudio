@@ -18,8 +18,9 @@ export interface InquiryEmailProps {
   name: string
   email: string
   company: string
-  productType: string
-  services: string[]
+  needs: string[]
+  budget: string
+  timeline: string
   message: string
 }
 
@@ -60,8 +61,9 @@ export default function InquiryEmail({
   name,
   email,
   company,
-  productType,
-  services,
+  needs,
+  budget,
+  timeline,
   message,
 }: InquiryEmailProps) {
   return (
@@ -79,7 +81,7 @@ export default function InquiryEmail({
         />
       </Head>
       <Preview>
-        {`${name} — ${productType} enquiry via madeleydesignstudio.com`}
+        {`${name} — ${needs.join(", ")} enquiry via madeleydesignstudio.com`}
       </Preview>
       <Body
         style={{
@@ -169,14 +171,19 @@ export default function InquiryEmail({
               <Text style={valueStyle}>{company || "—"}</Text>
 
               <Text style={{ ...labelStyle, marginTop: "16px" }}>
-                product type
+                what they need
               </Text>
-              <Text style={valueStyle}>{productType}</Text>
+              <Text style={valueStyle}>{needs.join(", ")}</Text>
 
               <Text style={{ ...labelStyle, marginTop: "16px" }}>
-                services required
+                rough budget
               </Text>
-              <Text style={valueStyle}>{services.join(", ")}</Text>
+              <Text style={valueStyle}>{budget || "—"}</Text>
+
+              <Text style={{ ...labelStyle, marginTop: "16px" }}>
+                when to start
+              </Text>
+              <Text style={valueStyle}>{timeline || "—"}</Text>
             </Section>
 
             {message ? (
@@ -187,7 +194,7 @@ export default function InquiryEmail({
                     borderColor: "rgba(53, 53, 53, 0.25)",
                   }}
                 />
-                <Text style={labelStyle}>project details</Text>
+                <Text style={labelStyle}>what they're working around</Text>
                 <Text
                   style={{
                     ...valueStyle,
@@ -224,8 +231,9 @@ InquiryEmail.PreviewProps = {
   name: "Jane Smith",
   email: "jane@company.com",
   company: "Company Ltd",
-  productType: "AEC",
-  services: ["AEC Software", "AI Tools"],
+  needs: ["AEC tools", "AI tools"],
+  budget: "Help me scope it",
+  timeline: "In 1–3 months",
   message:
     "We run a structural engineering practice and keep working around our analysis tooling.\n\nLooking for a parametric tool that plugs into our existing workflow.",
 } satisfies InquiryEmailProps

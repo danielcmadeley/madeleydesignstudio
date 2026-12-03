@@ -1,0 +1,220 @@
+import { defineField, defineType } from "sanity"
+
+// Singleton documents for the inner pages. Each field is one section of the
+// Figma page, in order.
+
+export const studioPage = defineType({
+  name: "studioPage",
+  title: "Studio page",
+  type: "document",
+  fields: [
+    defineField({
+      name: "hero",
+      title: "Hero",
+      type: "pageHero",
+      validation: (Rule) => Rule.required(),
+    }),
+    defineField({
+      name: "servicesIntro",
+      title: "Services — intro",
+      description: "The services themselves come from the Home page.",
+      type: "sectionIntro",
+      validation: (Rule) => Rule.required(),
+    }),
+    defineField({
+      name: "processIntro",
+      title: "Process — intro",
+      type: "sectionIntro",
+      validation: (Rule) => Rule.required(),
+    }),
+    defineField({
+      name: "processSteps",
+      title: "Process — steps",
+      type: "array",
+      of: [{ type: "labelledText" }],
+      validation: (Rule) => Rule.required().length(4),
+    }),
+    defineField({
+      name: "workIntro",
+      title: "Selected work — intro",
+      type: "sectionIntro",
+      validation: (Rule) => Rule.required(),
+    }),
+    defineField({
+      name: "work",
+      title: "Selected work",
+      type: "array",
+      of: [{ type: "workItem" }],
+      validation: (Rule) => Rule.required().min(1).max(4),
+    }),
+  ],
+  preview: { prepare: () => ({ title: "Studio page" }) },
+})
+
+export const forgePage = defineType({
+  name: "forgePage",
+  title: "Forge page",
+  type: "document",
+  fields: [
+    defineField({
+      name: "hero",
+      title: "Hero",
+      type: "pageHero",
+      validation: (Rule) => Rule.required(),
+    }),
+    defineField({
+      name: "productsIntro",
+      title: "Projects — intro",
+      description: "The projects come from the Forge products.",
+      type: "sectionIntro",
+      validation: (Rule) => Rule.required(),
+    }),
+    defineField({
+      name: "pathIntro",
+      title: "The path — intro",
+      type: "sectionIntro",
+      validation: (Rule) => Rule.required(),
+    }),
+    defineField({
+      name: "pathSteps",
+      title: "The path — steps",
+      type: "array",
+      of: [{ type: "labelledText" }],
+      validation: (Rule) => Rule.required().length(4),
+    }),
+    defineField({
+      name: "labNotesIntro",
+      title: "Lab notes — intro",
+      description:
+        "Lists the latest Journal posts; hidden while there are none.",
+      type: "sectionIntro",
+      validation: (Rule) => Rule.required(),
+    }),
+  ],
+  preview: { prepare: () => ({ title: "Forge page" }) },
+})
+
+export const companyPage = defineType({
+  name: "companyPage",
+  title: "Company page",
+  type: "document",
+  fields: [
+    defineField({
+      name: "hero",
+      title: "Hero",
+      type: "pageHero",
+      validation: (Rule) => Rule.required(),
+    }),
+    defineField({
+      name: "storyIntro",
+      title: "Story — heading",
+      type: "sectionIntro",
+      validation: (Rule) => Rule.required(),
+    }),
+    defineField({
+      name: "story",
+      title: "Story — paragraphs",
+      type: "array",
+      of: [{ type: "text", rows: 4 }],
+      validation: (Rule) => Rule.required().min(1),
+    }),
+    defineField({
+      name: "principlesIntro",
+      title: "Principles — intro",
+      type: "sectionIntro",
+      validation: (Rule) => Rule.required(),
+    }),
+    defineField({
+      name: "principles",
+      title: "Principles",
+      type: "array",
+      of: [{ type: "labelledText" }],
+      validation: (Rule) => Rule.required().length(4),
+    }),
+    defineField({
+      name: "toolkitIntro",
+      title: "Toolkit — intro",
+      description: "The tools come from the Home page tool strip.",
+      type: "sectionIntro",
+      validation: (Rule) => Rule.required(),
+    }),
+    defineField({
+      name: "careers",
+      title: "Join the team",
+      type: "sectionIntro",
+      validation: (Rule) => Rule.required(),
+    }),
+  ],
+  preview: { prepare: () => ({ title: "Company page" }) },
+})
+
+export const enquiryPage = defineType({
+  name: "enquiryPage",
+  title: "Get your software page",
+  type: "document",
+  fields: [
+    defineField({
+      name: "hero",
+      title: "Hero",
+      type: "pageHero",
+      validation: (Rule) => Rule.required(),
+    }),
+    defineField({
+      name: "needs",
+      title: "What do you need? — options",
+      type: "array",
+      of: [{ type: "string" }],
+      validation: (Rule) => Rule.required().min(2),
+    }),
+    defineField({
+      name: "budgets",
+      title: "Rough budget — options",
+      type: "array",
+      of: [{ type: "string" }],
+      validation: (Rule) => Rule.required().min(2),
+    }),
+    defineField({
+      name: "timelines",
+      title: "When would you like to start? — options",
+      type: "array",
+      of: [{ type: "string" }],
+      validation: (Rule) => Rule.required().min(2),
+    }),
+    defineField({
+      name: "talk",
+      title: "Prefer to talk?",
+      type: "sectionIntro",
+      validation: (Rule) => Rule.required(),
+    }),
+    defineField({
+      name: "nextSteps",
+      title: "What happens next",
+      type: "array",
+      of: [{ type: "labelledText" }],
+      validation: (Rule) => Rule.required().min(1),
+    }),
+  ],
+  preview: { prepare: () => ({ title: "Get your software page" }) },
+})
+
+export const journalPage = defineType({
+  name: "journalPage",
+  title: "Journal page",
+  type: "document",
+  fields: [
+    defineField({
+      name: "hero",
+      title: "Hero",
+      type: "pageHero",
+      validation: (Rule) => Rule.required(),
+    }),
+    defineField({
+      name: "emptyState",
+      title: "Empty state",
+      description: "Shown while no posts are published.",
+      type: "sectionIntro",
+      validation: (Rule) => Rule.required(),
+    }),
+  ],
+  preview: { prepare: () => ({ title: "Journal page" }) },
+})

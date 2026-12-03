@@ -1,0 +1,264 @@
+---
+import Chip from "@/components/universal/chip.astro"
+import InlineIconHeading from "@/components/universal/inline-icon-heading.astro"
+import PixelIcon from "@/components/universal/pixel-icon.astro"
+import UiScene, {
+  type SceneSticker,
+} from "@/components/universal/ui-scene.astro"
+import UiWindow from "@/components/universal/ui-window.astro"
+import type { PixelIconName } from "@/lib/pixel-icons"
+import type { HeroSlideView, SectionIntro } from "@/lib/sanity/types"
+import type { CodeLine } from "@/lib/ui-types"
+
+interface Props {
+  intro: SectionIntro
+  slides: HeroSlideView[]
+}
+
+const { intro, slides } = Astro.props
+
+// Illustrative panel art per row, in hero-slide order.
+type RowArt = {
+  base: string
+  border: string
+  art: PixelIconName
+  window: string
+  code: { title: string; lines: CodeLine[] }
+  status: string
+  stickers: SceneSticker[]
+}
+const art: RowArt[] = [
+  {
+    base: "#BA0000",
+    border: "#ECAF91",
+    art: "house",
+    window: "aec · tailored systems",
+    code: {
+      title: "struxure check TB-01",
+      lines: [
+        { text: "$ struxure check TB-01" },
+        { text: "  EN 1995-1-1 · GL24h", tone: "mute" },
+        { text: "  bending     0.72  ok", tone: "ok" },
+        { text: "  shear       0.41  ok", tone: "ok" },
+        { text: "  deflection  0.88  ok", tone: "ok" },
+        { text: "  report → TB-01.pdf", tone: "key" },
+      ],
+    },
+    status: "clause-linked",
+    stickers: [
+      { icon: "ibeam", width: 64, position: "right-[4%] top-[4%]", rotate: 8 },
+      {
+        icon: "hardhat",
+        width: 56,
+        position: "left-[3%] bottom-[8%]",
+        rotate: -8,
+      },
+    ],
+  },
+  {
+    base: "#EE88A8",
+    border: "#BA0000",
+    art: "mac",
+    window: "sites · your CMS",
+    code: {
+      title: "astro build",
+      lines: [
+        { text: "$ astro build" },
+        { text: "  · 14 pages prerendered", tone: "ok" },
+        { text: "  · images → AVIF/WebP", tone: "ok" },
+        { text: "  · sitemap.xml", tone: "ok" },
+        { text: "$ wrangler deploy" },
+        { text: "  ✓ live on the edge", tone: "key" },
+      ],
+    },
+    status: "deployed",
+    stickers: [
+      {
+        icon: "cursor",
+        width: 56,
+        position: "right-[30%] top-[6%]",
+        rotate: 6,
+      },
+      {
+        icon: "compass",
+        width: 52,
+        position: "left-[3%] bottom-[6%]",
+        rotate: -10,
+      },
+    ],
+  },
+  {
+    base: "#CFB4EC",
+    border: "#BA0000",
+    art: "studio-room",
+    window: "software · fits how you work",
+    code: {
+      title: "git log --oneline",
+      lines: [
+        { text: "3f2a1c9 capture on android", tone: "ok" },
+        { text: "b81e04d weekly review view", tone: "ok" },
+        { text: "9c7d215 obsidian bridge", tone: "ok" },
+        { text: "e04a66f offline-first sync", tone: "ok" },
+        { text: "" },
+        { text: "// shipped weekly, in the open", tone: "mute" },
+      ],
+    },
+    status: "shipped weekly",
+    stickers: [
+      {
+        icon: "database",
+        width: 56,
+        position: "right-[4%] top-[4%]",
+        rotate: 6,
+      },
+      {
+        icon: "laptop",
+        width: 60,
+        position: "left-[3%] bottom-[6%]",
+        rotate: -6,
+      },
+    ],
+  },
+]
+---
+
+<section
+  data-pillars
+  class="relative border-b border-brand-red bg-cream"
+  aria-labelledby="pillars-heading"
+>
+  <header data-reveal class="px-6 py-16 text-center md:py-24">
+    <InlineIconHeading
+      text={intro.heading}
+      icon="compass"
+      id="pillars-heading"
+      class="text-[clamp(2.25rem,4.5vw,4rem)] leading-tight font-bold tracking-tight"
+    />
+    {
+      intro.body && (
+        <p class="mx-auto mt-4 max-w-[760px] text-xl leading-relaxed">
+          {intro.body}
+        </p>
+      )
+    }
+  </header>
+
+  <div class="relative grid border-t border-brand-red lg:grid-cols-[360px_1fr]">
+    <span class="rivet hidden lg:block" style="left: 360px; top: 0"></span>
+    <nav
+      aria-label="Three ways in"
+      class="hidden border-r border-brand-red lg:block"
+    >
+      <ul
+        class="sticky top-[calc(var(--spacing-header)+40px)] flex flex-col gap-2 p-[60px] pr-14"
+      >
+        {
+          slides.map((slide, index) => (
+            <li>
+              <a
+                href={`#way-${slide.id}`}
+                data-pillar-tab={slide.id}
+                aria-current={index === 0 ? "true" : undefined}
+                class="flex items-center justify-between border border-peach px-3.5 py-2.5 text-base text-mute no-underline transition-colors hover:text-ink aria-[current=true]:bg-sand aria-[current=true]:font-bold aria-[current=true]:text-ink"
+              >
+                {slide.pillarLabel}
+                <span aria-hidden="true" class="text-brand-red">
+                  ›
+                </span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+
+    <div>
+      {
+        slides.map((slide, index) => {
+          const row = art[index % art.length]
+          const flipped = index % 2 === 1
+          return (
+            <article
+              id={`way-${slide.id}`}
+              data-pillar-row={slide.id}
+              class:list={[
+                "grid scroll-mt-[calc(var(--spacing-header)+20px)] items-center gap-8 px-6 py-12 md:grid-cols-[minmax(0,380px)_minmax(0,1fr)] md:px-[60px] md:py-14 xl:gap-16",
+                index > 0 && "border-t border-peach",
+              ]}
+            >
+              <div class:list={[flipped && "md:order-2"]}>
+                <h3 class="text-[clamp(1.75rem,2.6vw,2.5rem)] leading-[1.1] font-medium">
+                  {slide.pillarHeading}
+                </h3>
+                <p class="mt-6 text-lg leading-relaxed">{slide.pillarBody}</p>
+                <div class="mt-8 flex flex-col gap-3">
+                  <Chip
+                    label={slide.pillarPrimaryCta.label}
+                    href={slide.pillarPrimaryCta.url}
+                    variant={index === slides.length - 1 ? "dark" : "light"}
+                  />
+                  {slide.pillarSecondaryCta && (
+                    <Chip
+                      label={slide.pillarSecondaryCta.label}
+                      href={slide.pillarSecondaryCta.url}
+                    />
+                  )}
+                </div>
+              </div>
+              <UiScene
+                base={row.base}
+                seed={23 + index * 13}
+                border={row.border}
+                code={row.code}
+                status={row.status}
+                stickers={row.stickers}
+                class="h-[360px] md:h-[440px]"
+                windowClass="md:w-[48%]"
+              >
+                <UiWindow title={row.window}>
+                  <div class="flex h-[190px] items-center justify-center md:h-[210px]">
+                    <PixelIcon
+                      name={row.art}
+                      width={170}
+                      class="max-h-[170px] w-auto"
+                    />
+                  </div>
+                </UiWindow>
+              </UiScene>
+            </article>
+          )
+        })
+      }
+    </div>
+  </div>
+</section>
+
+<script>
+  function initPillars() {
+    const section = document.querySelector<HTMLElement>("[data-pillars]")
+    if (!section || section.dataset.ready) return
+    section.dataset.ready = "true"
+
+    const tabs = section.querySelectorAll<HTMLElement>("[data-pillar-tab]")
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (!entry.isIntersecting) continue
+          const id = (entry.target as HTMLElement).dataset.pillarRow
+          tabs.forEach((tab) => {
+            if (tab.dataset.pillarTab === id)
+              tab.setAttribute("aria-current", "true")
+            else tab.removeAttribute("aria-current")
+          })
+        }
+      },
+      { rootMargin: "-45% 0px -45% 0px" }
+    )
+    section
+      .querySelectorAll<HTMLElement>("[data-pillar-row]")
+      .forEach((row) => observer.observe(row))
+  }
+
+  document.addEventListener("astro:page-load", initPillars)
+  initPillars()
+</script>

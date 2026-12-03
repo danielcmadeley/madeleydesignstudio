@@ -1,0 +1,75 @@
+---
+import UiWindow from "@/components/universal/ui-window.astro"
+
+// Illustrative: a miniature of madeleydesignstudio.com itself.
+const blocks = [
+  [12, 10, "c"],
+  [20, 22, "c"],
+  [36, 10, "r"],
+  [44, 34, "c"],
+  [60, 22, "c"],
+  [68, 10, "c"],
+  [76, 34, "r"],
+  [84, 22, "c"],
+  [52, 46, "c"],
+  [92, 10, "c"],
+] as const
+---
+
+<UiWindow title="madeleydesignstudio.com" class="w-[440px] max-w-full">
+  <div class="flex h-[26px] items-stretch border-b border-brand-red text-[9px]">
+    <span class="flex items-center px-2.5 font-bold text-ink lowercase">
+      madeleydesign<span class="text-brand-red">studio.</span>
+    </span>
+    <span class="ml-auto flex items-center border-l border-brand-red px-2"
+      >studio</span
+    >
+    <span class="flex items-center border-l border-brand-red px-2">forge</span>
+    <span class="flex items-center border-l border-brand-red px-2">company</span
+    >
+    <span class="flex items-center bg-brand-red px-2 text-cream"
+      >get your software</span
+    >
+  </div>
+  <div class="grid grid-cols-[1fr_120px] border-b border-brand-red">
+    <div class="px-2.5 pt-8 pb-3">
+      <span class="mb-2 block h-[6px] w-5 rounded-full border border-brand-red"
+      ></span>
+      <p class="max-w-[230px] text-[18px] leading-[1.1] font-bold text-ink">
+        Design software for people who design buildings.
+      </p>
+    </div>
+    <p
+      class="border-l border-brand-red px-2.5 pt-12 text-[9px] leading-snug font-medium text-ink"
+    >
+      We build tailored software systems for the AEC industry.
+    </p>
+  </div>
+  <div class="grid h-[118px] grid-cols-[100px_1fr]">
+    <div class="flex flex-col justify-end gap-1 px-2.5 pb-2.5">
+      <span class="text-[7px] font-medium">Featured Designs</span>
+      <span
+        class="rounded-[3px] border border-peach bg-sand px-1.5 py-1 text-[8px] font-bold"
+      >
+        Struxure
+        <span class="block text-[6px] font-normal">Calculation software</span>
+      </span>
+    </div>
+    <div class="relative overflow-hidden bg-brand-red">
+      {
+        blocks.map(([x, y, c]) => (
+          <span
+            class:list={[
+              "absolute size-[12px]",
+              c === "c" ? "bg-cream" : "bg-[#D41A1A]",
+            ]}
+            style={`left: ${x}%; top: ${y * 1.6}px`}
+          />
+        ))
+      }
+    </div>
+  </div>
+  <p class="border-t border-hairline px-3 py-1.5 text-[10px] text-mute">
+    Edited in Sanity · deployed on Cloudflare
+  </p>
+</UiWindow>
