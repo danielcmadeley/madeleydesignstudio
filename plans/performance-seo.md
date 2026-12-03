@@ -36,11 +36,11 @@ Started 2026-07-05. Targets: LCP < 2.5s, CLS < 0.1, INP < 200ms, Lighthouse 95+.
 - [x] Placeholder OG image at `public/og-image.png` (1200×630, brand colors)
 
 ### Title & brand (2026-12-03)
-- [x] Titles now use the human-readable brand "Madeley Design Studio" instead of
-      the lowercase wordmark `madeleydesignstudio.` — see `src/lib/seo.ts`
-- [x] Homepage title is descriptive: "Madeley Design Studio — Software, sites
+- [x] Titles now use the intentionally all-lowercase brand `madeleydesignstudio`
+      (see `src/lib/seo.ts`) instead of the title-case name
+- [x] Homepage title is descriptive: "madeleydesignstudio — Software, sites
       and AI tools for the AEC industry"
-- [x] Detail pages read "Service — Madeley Design Studio" (no repeated
+- [x] Detail pages read "Service — madeleydesignstudio" (no repeated
       "— Studio —" segment)
 - [x] `og:site_name` and the JSON-LD `WebSite.name` corrected to the brand name
 - [x] Organization JSON-LD `logo` points at a new `public/logo.png` (white castle

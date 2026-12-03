@@ -1,7 +1,7 @@
-// Shared SEO strings. The visual wordmark is the lowercase "madeleydesignstudio."
-// (split in the header), but search and social surfaces use the human-readable
-// brand name so titles read naturally in results and share cards.
-export const BRAND_NAME = "Madeley Design Studio"
+// Shared SEO strings. The brand is intentionally all-lowercase and unhyphenated:
+// "madeleydesignstudio". Titles and structured data use it verbatim so results
+// and share cards match the wordmark.
+export const BRAND_NAME = "madeleydesignstudio"
 
 export const HOMEPAGE_TITLE = `${BRAND_NAME} — Software, sites and AI tools for the AEC industry`
 
