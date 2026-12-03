@@ -37,7 +37,7 @@ const { slides } = Astro.props
       aria-hidden="true"
     >
     </div>
-    <div class="relative grid w-[70%] min-w-0 md:w-full md:max-w-[80%]">
+    <div class="relative grid min-w-0 md:max-w-[80%]">
       {
         slides.map((slide, index) => (
           <p
@@ -54,34 +54,37 @@ const { slides } = Astro.props
         ))
       }
     </div>
-    {
-      slides.map((slide, index) => (
-        <img
-          data-hero-aec-logo
-          data-slide={index}
-          src={index === 0 ? slide.image : undefined}
-          srcset={index === 0 ? slide.imageSrcSet : undefined}
-          data-src={index === 0 ? undefined : slide.image}
-          data-srcset={index === 0 ? undefined : slide.imageSrcSet}
-          sizes={
-            slide.hasLocalIllustration
-              ? "(max-width: 767px) 28vw, (max-width: 1380px) 33vw, 460px"
-              : "(max-width: 600px) 33vw, 200px"
-          }
-          width={slide.logoWidth}
-          height={slide.logoHeight}
-          alt={slide.logoImageAlt ?? ""}
-          aria-hidden={index !== 0 ? "true" : undefined}
-          decoding="async"
-          class:list={[
-            "absolute right-0 bottom-0 h-12 w-[28%] origin-bottom-right object-contain object-bottom-right",
-            slide.hasLocalIllustration
-              ? "md:h-[min(36%,154px)] md:w-[min(100%,460px)]"
-              : "md:h-[60px] md:w-[min(200px,100%)]",
-            index === 0 ? "opacity-100" : "opacity-0",
-          ]}
-        />
-      ))
-    }
+    <div class="relative mt-5 grid md:contents">
+      {
+        slides.map((slide, index) => (
+          <img
+            data-hero-aec-logo
+            data-slide={index}
+            src={index === 0 ? slide.image : undefined}
+            srcset={index === 0 ? slide.imageSrcSet : undefined}
+            data-src={index === 0 ? undefined : slide.image}
+            data-srcset={index === 0 ? undefined : slide.imageSrcSet}
+            sizes={
+              slide.hasLocalIllustration
+                ? "(max-width: 767px) calc(100vw - 48px), 34vw"
+                : "(max-width: 600px) 33vw, 200px"
+            }
+            width={slide.logoWidth}
+            height={slide.logoHeight}
+            alt={slide.logoImageAlt ?? ""}
+            aria-hidden={index !== 0 ? "true" : undefined}
+            fetchpriority={index === 0 ? "high" : undefined}
+            decoding="async"
+            class:list={[
+              "col-start-1 row-start-1 origin-bottom-right object-contain object-bottom-right md:absolute md:right-0 md:bottom-0",
+              slide.hasLocalIllustration
+                ? "h-auto w-full md:h-[min(48%,300px)]"
+                : "h-12 w-[28%] justify-self-end md:h-[60px] md:w-[min(200px,100%)]",
+              index === 0 ? "opacity-100" : "opacity-0",
+            ]}
+          />
+        ))
+      }
+    </div>
   </section>
 </div>

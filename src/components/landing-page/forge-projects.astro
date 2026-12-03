@@ -1,4 +1,5 @@
 ---
+import Icon from "@/components/universal/icon.astro"
 import type { ProductView } from "@/lib/sanity/types"
 
 interface Props {
@@ -19,15 +20,19 @@ const label = (status: string) =>
       <h2
         data-reveal
         id="forge-projects-heading"
-        class="text-[clamp(2rem,3.5vw,3rem)] leading-tight font-medium tracking-tight"
+        class="text-[clamp(2rem,3.5vw,3rem)] leading-tight font-bold tracking-tight"
       >
         Out of the Forge
       </h2>
       <a
         href="/forge"
-        class="font-medium text-brand-red no-underline hover:underline"
+        class="group inline-flex items-center gap-2 font-medium text-brand-red no-underline hover:underline"
       >
-        See everything in the Forge ⟶
+        See everything in the Forge
+        <Icon
+          name="arrow-right"
+          class="w-4 motion-safe:transition-transform motion-safe:duration-160 motion-safe:ease-motion-out fine-motion:group-hover:translate-x-1"
+        />
       </a>
     </div>
 
@@ -62,7 +67,13 @@ const label = (status: string) =>
                 class="mt-auto pt-2 font-semibold text-brand-red no-underline after:absolute after:inset-0 hover:underline"
                 aria-label={`Read more about ${product.name}`}
               >
-                Read more ⟶
+                <span class="inline-flex items-center gap-2">
+                  Read more
+                  <Icon
+                    name="arrow-right"
+                    class="w-4 motion-safe:transition-transform motion-safe:duration-160 motion-safe:ease-motion-out fine-motion:group-hover:translate-x-1"
+                  />
+                </span>
               </a>
             </div>
           </li>

@@ -41,11 +41,7 @@ const products = toProductViews(productContent)
     services={homePage.services}
     principles={homePage.principles}
   />
-  <ForgeBand
-    intro={homePage.forgeIntro}
-    steps={homePage.forgeSteps}
-    products={products}
-  />
+  <ForgeBand intro={homePage.forgeIntro} steps={homePage.forgeSteps} />
   <ForgeProjects products={products} />
   <Proof
     proof={homePage.proof}

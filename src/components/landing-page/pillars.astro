@@ -1,5 +1,6 @@
 ---
 import Chip from "@/components/universal/chip.astro"
+import Icon from "@/components/universal/icon.astro"
 import InlineIconHeading from "@/components/universal/inline-icon-heading.astro"
 import PixelIcon from "@/components/universal/pixel-icon.astro"
 import UiScene, {
@@ -56,7 +57,7 @@ const art: RowArt[] = [
     ],
   },
   {
-    base: "#EE88A8",
+    base: "#E45151",
     border: "#BA0000",
     art: "mac",
     window: "sites · your CMS",
@@ -88,7 +89,7 @@ const art: RowArt[] = [
     ],
   },
   {
-    base: "#CFB4EC",
+    base: "#ECAF91",
     border: "#BA0000",
     art: "studio-room",
     window: "software · fits how you work",
@@ -162,9 +163,7 @@ const art: RowArt[] = [
                 class="flex items-center justify-between border border-peach px-3.5 py-2.5 text-base text-mute no-underline transition-colors hover:text-ink aria-[current=true]:bg-sand aria-[current=true]:font-bold aria-[current=true]:text-ink"
               >
                 {slide.pillarLabel}
-                <span aria-hidden="true" class="text-brand-red">
-                  ›
-                </span>
+                <Icon name="chevron-right" class="h-3 w-auto text-brand-red" />
               </a>
             </li>
           ))
@@ -192,11 +191,11 @@ const art: RowArt[] = [
                   {slide.pillarHeading}
                 </h3>
                 <p class="mt-6 text-lg leading-relaxed">{slide.pillarBody}</p>
-                <div class="mt-8 flex flex-col gap-3">
+                <div class="mt-8 flex flex-wrap gap-3">
                   <Chip
                     label={slide.pillarPrimaryCta.label}
                     href={slide.pillarPrimaryCta.url}
-                    variant={index === slides.length - 1 ? "dark" : "light"}
+                    variant="red"
                   />
                   {slide.pillarSecondaryCta && (
                     <Chip

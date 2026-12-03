@@ -1,4 +1,5 @@
 ---
+import Icon from "@/components/universal/icon.astro"
 import UiWindow from "@/components/universal/ui-window.astro"
 
 // Illustrative design-system sheet.
@@ -19,8 +20,9 @@ const label =
     <div>
       <p class={label}>Buttons</p>
       <div class="mb-3 flex gap-2 text-[10px] font-medium">
-        <span class="bg-brand-red px-3 py-1.5 text-cream"
-          >get your software ⟶</span
+        <span
+          class="inline-flex items-center gap-1.5 bg-brand-red px-3 py-1.5 text-cream"
+          >get your software <Icon name="arrow-right" class="w-3" /></span
         >
         <span class="border border-ink px-3 py-1.5">Secondary</span>
       </div>

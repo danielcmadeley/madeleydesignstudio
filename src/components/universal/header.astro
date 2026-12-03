@@ -1,4 +1,5 @@
 ---
+import LogoMark from "@/components/universal/logo-mark.astro"
 import type { SiteSettingsContent } from "@/lib/sanity/types"
 
 interface Props {
@@ -25,8 +26,11 @@ const navLinks = [
 >
   <a
     href="/"
-    class="flex items-center px-2 font-heading text-xs font-bold lowercase no-underline sm:pr-0 sm:pl-6 sm:text-sm"
+    class="group flex items-center px-2 font-heading text-xs font-bold lowercase no-underline sm:pr-0 sm:pl-6 sm:text-sm"
   >
+    <LogoMark
+      class="mr-1.5 hidden size-6 shrink-0 motion-safe:transition-transform motion-safe:duration-200 motion-safe:ease-motion-out motion-safe:group-hover:-translate-y-0.5 min-[420px]:block sm:mr-2 sm:size-7"
+    />
     <span class="text-charcoal">{siteNamePrefix}</span>
     {siteNameSuffix && <span class="text-brand-red">{siteNameSuffix}</span>}
   </a>
@@ -49,7 +53,7 @@ const navLinks = [
       target={headerCta.openInNewTab ? "_blank" : undefined}
       rel={headerCta.openInNewTab ? "noreferrer noopener" : undefined}
       data-magnetic
-      class="group flex h-full items-center gap-3 border-l border-brand-red bg-brand-red px-1.5 text-xs leading-tight text-white lowercase no-underline transition-colors hover:bg-[#9E0000] min-[390px]:px-2 sm:px-6 sm:text-sm sm:whitespace-nowrap"
+      class="group flex h-full items-center gap-3 border-l border-brand-red bg-brand-red px-1.5 text-xs leading-tight text-white lowercase no-underline transition-colors hover:bg-brand-red-deep min-[390px]:px-2 sm:px-6 sm:text-sm sm:whitespace-nowrap"
     >
       {headerCta.label}
       <svg

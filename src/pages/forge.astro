@@ -1,4 +1,5 @@
 ---
+import Icon from "@/components/universal/icon.astro"
 import Layout from "@/layouts/main.astro"
 import PageHero from "@/components/universal/page-hero.astro"
 import PixelEdge from "@/components/universal/pixel-edge.astro"
@@ -101,9 +102,10 @@ const pathExamples: Record<string, { id: string; label: string }> = {
                       class="text-ink underline decoration-hairline underline-offset-4 hover:decoration-brand-red"
                     >
                       {product.name}{" "}
-                      <span aria-hidden="true" class="text-brand-red">
-                        ›
-                      </span>
+                      <Icon
+                        name="chevron-right"
+                        class="inline h-3 w-auto align-baseline text-brand-red"
+                      />
                     </a>
                   ) : (
                     product.name
@@ -132,7 +134,7 @@ const pathExamples: Record<string, { id: string; label: string }> = {
                     {product.url === "/work/struxure"
                       ? "Read the Struxure case study"
                       : "Follow along"}{" "}
-                    <span aria-hidden="true">⟶</span>
+                    <Icon name="arrow-right" class="w-4" />
                   </a>
                 )}
               </div>
@@ -213,12 +215,10 @@ const pathExamples: Record<string, { id: string; label: string }> = {
                   <time datetime={post.publishedAt} class="text-sm">
                     {month(post.publishedAt)}
                   </time>
-                  <span
-                    aria-hidden="true"
-                    class="hidden justify-self-end text-brand-red transition-transform duration-160 ease-motion-out md:block fine-motion:group-hover:translate-x-1"
-                  >
-                    ⟶
-                  </span>
+                  <Icon
+                    name="arrow-right"
+                    class="hidden w-5 justify-self-end text-brand-red transition-transform duration-160 ease-motion-out md:block fine-motion:group-hover:translate-x-1"
+                  />
                 </a>
               </li>
             ))}

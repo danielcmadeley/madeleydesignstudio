@@ -4,6 +4,7 @@ import Footer from "@/components/universal/footer.astro"
 import CtaBand from "@/components/universal/cta-band.astro"
 import GoDeeper from "@/components/universal/go-deeper.astro"
 import Header from "@/components/universal/header.astro"
+import gabaritoLatin from "@fontsource-variable/gabarito/files/gabarito-latin-wght-normal.woff2?url"
 import { imageUrl } from "@/lib/sanity/image"
 import { BRAND_NAME, pageTitle, truncateDescription } from "@/lib/seo"
 import type { SiteSettingsContent } from "@/lib/sanity/types"
@@ -65,6 +66,13 @@ const structuredData = {
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width" />
+    <link
+      rel="preload"
+      href={gabaritoLatin}
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     {
       noindex ? (

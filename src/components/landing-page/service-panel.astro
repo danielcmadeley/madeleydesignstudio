@@ -15,7 +15,28 @@ interface Props {
   wide?: boolean
 }
 
-const { visual, base, seed, wide = false } = Astro.props
+const { visual, base: requested, seed, wide = false } = Astro.props
+
+// DESIGN.md's One Red Family Rule: panels are tiled from the red family.
+// A CMS colour outside it falls back to this visual's red-family base.
+const redFamily = [
+  "#BA0000",
+  "#9E0000",
+  "#D41A1A",
+  "#E45151",
+  "#ECAF91",
+  "#740600",
+]
+const fallback: Record<ServiceVisual, string> = {
+  site: "#BA0000",
+  board: "#9E0000",
+  components: "#ECAF91",
+  calc: "#E45151",
+  chat: "#740600",
+}
+const base = redFamily.includes(requested.toUpperCase())
+  ? requested
+  : fallback[visual]
 const content = panelContent[visual]
 const Visual = {
   site: SitePreview,
@@ -24,8 +45,8 @@ const Visual = {
   calc: CalcReport,
   chat: CitedChat,
 }[visual]
-// Pastel panels read better with a red board edge.
-const pastel = ["components", "calc", "chat"].includes(visual)
+// Light panels read better with a red board edge, dark ones with peach.
+const pastel = ["#ECAF91", "#E45151"].includes(base.toUpperCase())
 ---
 
 <UiScene

@@ -1,4 +1,5 @@
 ---
+import Icon from "@/components/universal/icon.astro"
 import Layout from "@/layouts/main.astro"
 import PixelEdge from "@/components/universal/pixel-edge.astro"
 import {
@@ -238,12 +239,10 @@ const stateBadge = {
             </p>
             <p class="mt-3 flex items-center gap-6 text-[clamp(3rem,7vw,6rem)] leading-none font-bold tracking-tight">
               {study.next.title}
-              <span
-                aria-hidden="true"
-                class="font-normal transition-transform duration-160 ease-motion-out fine-motion:group-hover:translate-x-1"
-              >
-                ⟶
-              </span>
+              <Icon
+                name="arrow-right"
+                class="w-[0.9em] transition-transform duration-160 ease-motion-out fine-motion:group-hover:translate-x-1"
+              />
             </p>
           </div>
           {study.next.image && (

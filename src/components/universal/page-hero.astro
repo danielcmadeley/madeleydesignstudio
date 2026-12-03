@@ -35,19 +35,6 @@ const dark = variant === "dark"
       ]}
     >
       <div>
-        {
-          hero.eyebrow && (
-            <p
-              data-hero-line
-              class:list={[
-                "mb-4 text-[12px] font-semibold tracking-[0.1em] uppercase",
-                dark ? "text-peach" : "text-brand-red",
-              ]}
-            >
-              {hero.eyebrow}
-            </p>
-          )
-        }
         <h1
           data-hero-title
           class:list={[

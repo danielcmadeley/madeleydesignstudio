@@ -1,4 +1,5 @@
 ---
+import Icon from "@/components/universal/icon.astro"
 import Layout from "@/layouts/main.astro"
 import PageHero from "@/components/universal/page-hero.astro"
 import PixelEdge from "@/components/universal/pixel-edge.astro"
@@ -54,11 +55,8 @@ const processExamples: Record<string, { key: string; label: string }> = {
           home.services.map((service, index) => (
             <li
               data-reveal
-              class="group grid gap-4 border-b border-hairline py-8 transition-colors hover:bg-sand/60 md:grid-cols-[60px_minmax(0,1.2fr)_minmax(0,1fr)_minmax(0,220px)] md:gap-8 md:py-10"
+              class="group grid gap-4 border-b border-hairline py-8 transition-colors hover:bg-sand/60 md:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)_minmax(0,220px)] md:gap-8 md:py-10"
             >
-              <span class="pt-2 text-sm font-semibold text-brand-red">
-                {pad(index)}
-              </span>
               <h3 class="text-[clamp(1.6rem,2.6vw,2.4rem)] leading-tight font-bold tracking-tight transition-transform duration-160 ease-motion-out fine-motion:group-hover:translate-x-1">
                 {detailLinks.has(service) ? (
                   <a
@@ -66,9 +64,10 @@ const processExamples: Record<string, { key: string; label: string }> = {
                     class="text-ink underline decoration-hairline underline-offset-4 hover:decoration-brand-red"
                   >
                     {service.title}{" "}
-                    <span aria-hidden="true" class="text-brand-red">
-                      ›
-                    </span>
+                    <Icon
+                      name="chevron-right"
+                      class="inline h-3 w-auto align-baseline text-brand-red"
+                    />
                   </a>
                 ) : (
                   service.title
@@ -169,12 +168,10 @@ const processExamples: Record<string, { key: string; label: string }> = {
               </span>
               <h3 class="mt-3 flex items-center gap-3 text-4xl font-bold tracking-tight">
                 {item.title}
-                <span
-                  aria-hidden="true"
-                  class="text-2xl text-brand-red transition-transform duration-160 ease-motion-out fine-motion:group-hover:translate-x-1"
-                >
-                  ⟶
-                </span>
+                <Icon
+                  name="arrow-right"
+                  class="w-7 text-brand-red transition-transform duration-160 ease-motion-out fine-motion:group-hover:translate-x-1"
+                />
               </h3>
               <p class="mt-3 max-w-[520px] leading-relaxed">{item.summary}</p>
             </a>

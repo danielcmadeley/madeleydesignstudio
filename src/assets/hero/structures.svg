@@ -1,0 +1,134 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 480" width="1440" height="480" font-family="system-ui, sans-serif">
+  <defs>
+    <filter id="shadow" x="-15%" y="-25%" width="130%" height="155%" color-interpolation-filters="sRGB">
+      <feDropShadow dx="0" dy="11" stdDeviation="16" flood-color="#584333" flood-opacity=".18"/>
+    </filter>
+    <clipPath id="window"><rect x="279" y="34" width="1073" height="406" rx="12"/></clipPath>
+    <pattern id="dots" width="18" height="18" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="1" fill="#e2be9c"/></pattern>
+    <pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0v6" stroke="#d9826f" stroke-width="1.2"/></pattern>
+  </defs>
+  <path d="M69 80h1302M69 402h1302M108 54v385m1212-385v385" stroke="#b78c70" opacity=".38"/>
+  <rect x="279" y="34" width="1073" height="406" rx="12" fill="#fffaf0" filter="url(#shadow)"/>
+
+  <g clip-path="url(#window)">
+    <rect x="279" y="34" width="1073" height="406" fill="#fffaf0"/>
+    <path d="M279 34h1073v33H279z" fill="#f8eacd"/>
+    <circle cx="298" cy="50" r="4" fill="#ba0000"/>
+    <circle cx="311" cy="50" r="4" fill="#e2be9c"/>
+    <circle cx="324" cy="50" r="4" fill="#e2be9c"/>
+    <rect x="645" y="42" width="340" height="17" rx="5" fill="#fffaf0"/>
+    <text x="815" y="54" text-anchor="middle" font-size="10" fill="#655344">Structures / Frame A</text>
+
+    <rect x="279" y="67" width="642" height="373" fill="url(#dots)" opacity=".6"/>
+    <text x="299" y="92" fill="#704d3c" font-family="monospace" font-size="11" letter-spacing="1.5">3D MODEL</text>
+    <g font-size="11">
+      <rect x="299" y="405" width="62" height="20" rx="4" fill="#fae7db"/><text x="309" y="419" fill="#8f3526">Steel</text>
+      <rect x="367" y="405" width="80" height="20" rx="4" fill="#f2e7d9"/><text x="377" y="419" fill="#5b5148">Concrete</text>
+    </g>
+    <path d="M403.8 264.9L638.8 400.6L638.8 408.7L403.8 273.0Z" fill="#ead6be" stroke="none"/>
+    <path d="M814.1 299.4L638.8 400.6L638.8 408.7L814.1 307.5Z" fill="#e2c9ad" stroke="none"/>
+    <path d="M579.1 163.8L814.1 299.4L638.8 400.6L403.8 264.9Z" fill="#f8eacd" stroke="#d8bc9f"/>
+    <path d="M593.0 176.4L425.7 273.0" stroke="#d2b08f" stroke-width="1" stroke-linecap="round" stroke-dasharray="4 4"/>
+    <path d="M692.6 233.9L525.3 330.5" stroke="#d2b08f" stroke-width="1" stroke-linecap="round" stroke-dasharray="4 4"/>
+    <path d="M792.2 291.4L624.9 388.0" stroke="#d2b08f" stroke-width="1" stroke-linecap="round" stroke-dasharray="4 4"/>
+    <path d="M565.1 176.4L792.2 307.5" stroke="#d2b08f" stroke-width="1" stroke-linecap="round" stroke-dasharray="4 4"/>
+    <path d="M425.7 256.9L652.8 388.0" stroke="#d2b08f" stroke-width="1" stroke-linecap="round" stroke-dasharray="4 4"/>
+    <path d="M579.1 177.1L591.8 184.4L579.1 191.8L566.3 184.4Z" fill="#c7a385" stroke="none"/>
+    <path d="M439.7 257.6L452.4 264.9L439.7 272.3L426.9 264.9Z" fill="#c7a385" stroke="none"/>
+    <path d="M678.7 234.6L691.4 241.9L678.7 249.3L665.9 241.9Z" fill="#c7a385" stroke="none"/>
+    <path d="M539.2 315.1L552.0 322.4L539.2 329.8L526.5 322.4Z" fill="#c7a385" stroke="none"/>
+    <path d="M778.3 292.1L791.0 299.4L778.3 306.8L765.5 299.4Z" fill="#c7a385" stroke="none"/>
+    <path d="M638.8 372.6L651.6 379.9L638.8 387.3L626.1 379.9Z" fill="#c7a385" stroke="none"/>
+    <path d="M579.1 184.4L579.1 101.6" stroke="#7d241c" stroke-width="8" stroke-linecap="square"/><path d="M577.7 184.4L577.7 101.6" stroke="#ba0000" stroke-width="5"/>
+    <path d="M678.7 241.9L678.7 159.1" stroke="#7d241c" stroke-width="8" stroke-linecap="square"/><path d="M677.3 241.9L677.3 159.1" stroke="#ba0000" stroke-width="5"/>
+    <path d="M778.3 299.4L778.3 216.6" stroke="#7d241c" stroke-width="8" stroke-linecap="square"/><path d="M776.9 299.4L776.9 216.6" stroke="#ba0000" stroke-width="5"/>
+    <path d="M439.7 264.9L439.7 182.1" stroke="#7d241c" stroke-width="8" stroke-linecap="square"/><path d="M438.3 264.9L438.3 182.1" stroke="#ba0000" stroke-width="5"/>
+    <path d="M579.1 101.6L778.3 216.6" stroke="#7d241c" stroke-width="8" stroke-linecap="round"/><path d="M579.1 101.6L778.3 216.6" stroke="#ba0000" stroke-width="5" stroke-linecap="round"/>
+    <path d="M579.1 101.6L439.7 182.1" stroke="#7d241c" stroke-width="8" stroke-linecap="round"/><path d="M579.1 101.6L439.7 182.1" stroke="#ba0000" stroke-width="5" stroke-linecap="round"/>
+    <path d="M604.0 116.0L464.6 196.5" stroke="#d9826f" stroke-width="3" stroke-linecap="round"/>
+    <path d="M628.9 130.4L489.5 210.9" stroke="#d9826f" stroke-width="3" stroke-linecap="round"/>
+    <path d="M653.8 144.8L514.4 225.3" stroke="#d9826f" stroke-width="3" stroke-linecap="round"/>
+    <path d="M678.7 159.1L539.2 239.6" stroke="#ba0000" stroke-width="5" stroke-linecap="round"/>
+    <path d="M703.6 173.5L564.1 254.0" stroke="#d9826f" stroke-width="3" stroke-linecap="round"/>
+    <path d="M728.5 187.9L589.0 268.4" stroke="#d9826f" stroke-width="3" stroke-linecap="round"/>
+    <path d="M753.4 202.3L613.9 282.8" stroke="#d9826f" stroke-width="3" stroke-linecap="round"/>
+    <path d="M703.6 172.4L778.3 215.5L708.6 255.7L633.9 212.6Z" fill="#e9dfd2" stroke="#b89d86" fill-opacity=".92"/>
+    <path d="M708.8 176.3L641.1 215.4" stroke="#c9b8a5" stroke-width="1" stroke-linecap="round"/>
+    <path d="M715.0 179.9L647.3 219.0" stroke="#c9b8a5" stroke-width="1" stroke-linecap="round"/>
+    <path d="M721.3 183.5L653.5 222.6" stroke="#c9b8a5" stroke-width="1" stroke-linecap="round"/>
+    <path d="M727.5 187.1L659.8 226.2" stroke="#c9b8a5" stroke-width="1" stroke-linecap="round"/>
+    <path d="M733.7 190.7L666.0 229.8" stroke="#c9b8a5" stroke-width="1" stroke-linecap="round"/>
+    <path d="M739.9 194.3L672.2 233.4" stroke="#c9b8a5" stroke-width="1" stroke-linecap="round"/>
+    <path d="M746.2 197.9L678.4 237.0" stroke="#c9b8a5" stroke-width="1" stroke-linecap="round"/>
+    <path d="M752.4 201.5L684.7 240.6" stroke="#c9b8a5" stroke-width="1" stroke-linecap="round"/>
+    <path d="M758.6 205.1L690.9 244.2" stroke="#c9b8a5" stroke-width="1" stroke-linecap="round"/>
+    <path d="M764.8 208.7L697.1 247.8" stroke="#c9b8a5" stroke-width="1" stroke-linecap="round"/>
+    <path d="M771.1 212.3L703.3 251.4" stroke="#c9b8a5" stroke-width="1" stroke-linecap="round"/>
+    <path d="M441.6 262.6L537.3 241.9" stroke="#7d241c" stroke-width="2.5" stroke-linecap="round"/>
+    <path d="M441.6 186.7L537.3 317.8" stroke="#7d241c" stroke-width="2.5" stroke-linecap="round"/>
+    <path d="M539.2 322.4L539.2 239.6" stroke="#7d241c" stroke-width="8" stroke-linecap="square"/><path d="M537.8 322.4L537.8 239.6" stroke="#ba0000" stroke-width="5"/>
+    <path d="M638.8 379.9L638.8 297.1" stroke="#7d241c" stroke-width="8" stroke-linecap="square"/><path d="M637.4 379.9L637.4 297.1" stroke="#ba0000" stroke-width="5"/>
+    <path d="M439.7 182.1L638.8 297.1" stroke="#7d241c" stroke-width="8" stroke-linecap="round"/><path d="M439.7 182.1L638.8 297.1" stroke="#ba0000" stroke-width="5" stroke-linecap="round"/>
+    <path d="M778.3 216.6L638.8 297.1" stroke="#7d241c" stroke-width="8" stroke-linecap="round"/><path d="M778.3 216.6L638.8 297.1" stroke="#ba0000" stroke-width="5" stroke-linecap="round"/>
+    <circle cx="403.8" cy="293.7" r="9" fill="#fffaf0" stroke="#b89d86"/><text x="403.8" y="297.5" text-anchor="middle" font-size="10" font-family="monospace" fill="#704d3c">A</text>
+    <circle cx="503.4" cy="351.2" r="9" fill="#fffaf0" stroke="#b89d86"/><text x="503.4" y="355.0" text-anchor="middle" font-size="10" font-family="monospace" fill="#704d3c">B</text>
+    <circle cx="603.0" cy="408.7" r="9" fill="#fffaf0" stroke="#b89d86"/><text x="603.0" y="412.5" text-anchor="middle" font-size="10" font-family="monospace" fill="#704d3c">C</text>
+    <circle cx="814.1" cy="328.2" r="9" fill="#fffaf0" stroke="#b89d86"/><text x="814.1" y="332.0" text-anchor="middle" font-size="10" font-family="monospace" fill="#704d3c">1</text>
+    <circle cx="674.7" cy="408.7" r="9" fill="#fffaf0" stroke="#b89d86"/><text x="674.7" y="412.5" text-anchor="middle" font-size="10" font-family="monospace" fill="#704d3c">2</text>
+
+    <path d="M921 67v373" stroke="#e2be9c"/>
+
+    <text x="943" y="98" fill="#704d3c" font-family="monospace" font-size="11" letter-spacing="1.5">ELEVATION · GRID 2</text>
+    <g transform="translate(943 120)">
+      <g font-family="monospace" font-size="10" fill="#704d3c" text-anchor="middle">
+        <circle cx="10" cy="8" r="8" fill="#fffaf0" stroke="#b89d86"/><text x="10" y="11.5">A</text>
+        <circle cx="95" cy="8" r="8" fill="#fffaf0" stroke="#b89d86"/><text x="95" y="11.5">B</text>
+        <circle cx="180" cy="8" r="8" fill="#fffaf0" stroke="#b89d86"/><text x="180" y="11.5">C</text>
+      </g>
+      <path d="M10 16v104M95 16v104M180 16v104" stroke="#d2b08f" stroke-dasharray="3 3"/>
+      <path d="M10 30L95 112M95 30L10 112" stroke="#7d241c" stroke-width="1.5"/>
+      <path d="M10 28v84M95 28v84M180 28v84M8 30h174" stroke="#ba0000" stroke-width="4"/>
+      <path d="M0 113h190" stroke="#584333" stroke-width="1.5"/>
+      <path d="M4 119l6-6m10 6l6-6m10 6l6-6m10 6l6-6m10 6l6-6m10 6l6-6m10 6l6-6m10 6l6-6m10 6l6-6m10 6l6-6m10 6l6-6m10 6l6-6" stroke="#b89d86"/>
+    </g>
+    <g font-size="12" transform="translate(1166 0)">
+      <text y="148" fill="#596575">Span</text><text x="78" y="148" fill="#273342">2 × 5.0 m</text>
+      <text y="176" fill="#596575">Height</text><text x="78" y="176" fill="#273342">3.6 m</text>
+      <text y="204" fill="#596575">Bracing</text><text x="78" y="204" fill="#273342">Bay A–B</text>
+    </g>
+
+    <path d="M943 260h387" stroke="#ead6be"/>
+
+    <text x="943" y="290" fill="#704d3c" font-family="monospace" font-size="11" letter-spacing="1.5">CONNECTION · C2</text>
+    <g transform="translate(963 306)">
+      <rect x="0" y="0" width="34" height="112" fill="url(#hatch)" stroke="#7d241c" stroke-width="1.5"/>
+      <rect x="34" y="26" width="9" height="60" fill="#e2be9c" stroke="#7d241c" stroke-width="1.5"/>
+      <rect x="43" y="34" width="112" height="44" fill="#fae7db" stroke="#ba0000" stroke-width="2"/>
+      <path d="M43 40h112M43 72h112" stroke="#ba0000" stroke-width="1"/>
+      <g fill="#7d241c"><circle cx="38.5" cy="34" r="3"/><circle cx="38.5" cy="46" r="3"/><circle cx="38.5" cy="66" r="3"/><circle cx="38.5" cy="78" r="3"/></g>
+      <path d="M38 98h117M38 94v8M155 94v8" stroke="#b89d86"/>
+    </g>
+    <g font-size="12" transform="translate(1166 0)">
+      <text y="326" fill="#596575">Type</text><text x="78" y="326" fill="#273342">End plate</text>
+      <text y="354" fill="#596575">Bolts</text><text x="78" y="354" fill="#273342">4 × M20</text>
+      <text y="382" fill="#596575">Utilisation</text><text x="78" y="382" fill="#273342">0.72</text>
+      <rect y="396" width="140" height="6" rx="3" fill="#f2e7d9"/>
+      <rect y="396" width="101" height="6" rx="3" fill="#ba0000"/>
+    </g>
+  </g>
+  <path d="M638.8 297.1C758.8 297.1 880 340 943 345" fill="none" stroke="#704d3c" stroke-dasharray="3 4"/>
+  <circle cx="638.8" cy="297.1" r="5" fill="#ba0000" stroke="#fffaf0" stroke-width="2"/>
+  <rect x="279" y="34" width="1073" height="406" rx="12" fill="none" stroke="#b89d86"/>
+
+  <g transform="translate(88 105)">
+    <text fill="#704d3c" font-size="11" font-family="monospace" letter-spacing="1.5">FRAME STUDY</text>
+    <path d="M0 24h20" stroke="#a4332b" stroke-width="2"/>
+    <g fill="#352e2b" font-size="17" font-weight="650">
+      <text y="60">One frame,</text>
+      <text y="83">from grid</text>
+      <text y="106">to connection.</text>
+    </g>
+    <path d="M0 123h133" stroke="#b89d86"/>
+    <text y="151" fill="#655344" font-size="12">Illustrative model view</text>
+  </g>
+</svg>

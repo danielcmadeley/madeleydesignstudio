@@ -1,6 +1,6 @@
 import sites from "@/assets/hero/sites.webp"
 import software from "@/assets/hero/software.svg"
-import structures from "@/assets/hero/structures.webp"
+import structures from "@/assets/hero/structures.svg"
 import type { ImageMetadata } from "astro"
 import { getImage } from "astro:assets"
 
@@ -18,14 +18,14 @@ const replacements = new Map<string, ReplacementArt>([
     "70d7f640818d700c9f0c4b14bef1bc6f2c7d5334-3432x1024.png",
     {
       image: structures,
-      alt: "A steel-framed structure alongside its structural grid and a connection detail.",
+      alt: "A steel frame model alongside its grid elevation and a beam-to-column connection detail.",
     },
   ],
   [
     "ace5a52a94a8a2c46d0529c3c6917adaa2b71ce1-3432x1024.png",
     {
       image: structures,
-      alt: "A steel-framed structure alongside its structural grid and a connection detail.",
+      alt: "A steel frame model alongside its grid elevation and a beam-to-column connection detail.",
     },
   ],
   [

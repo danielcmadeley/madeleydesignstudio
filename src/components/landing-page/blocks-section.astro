@@ -103,7 +103,7 @@ const steps: [number, number, string][] = [
     class="relative mx-auto max-w-[1716px] border-hairline pt-20 md:border-x md:pt-28"
   >
     <p
-      class="relative mx-auto w-fit px-6 text-center text-[clamp(2.75rem,8.5vw,8rem)] leading-[0.95] font-bold tracking-tight lowercase"
+      class="relative mx-auto w-fit px-6 text-center text-[clamp(1.5rem,8vw,8rem)] leading-[0.95] font-bold tracking-tight lowercase"
       aria-hidden="true"
     >
       <PixelIcon
@@ -120,13 +120,6 @@ const steps: [number, number, string][] = [
       class="mt-16 grid gap-10 md:mt-20 lg:grid-cols-[minmax(0,300px)_minmax(0,1fr)] lg:gap-0"
     >
       <div class="px-6 md:px-12 lg:pt-4 lg:pr-0">
-        {
-          intro.eyebrow && (
-            <p class="mb-3 text-[12px] font-semibold tracking-[0.1em] text-brand-red uppercase">
-              {intro.eyebrow}
-            </p>
-          )
-        }
         <h2 id="pyramid-heading" class="text-base leading-relaxed">
           {intro.heading}
           {intro.body && <span> {intro.body}</span>}

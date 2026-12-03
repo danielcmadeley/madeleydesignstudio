@@ -12,39 +12,70 @@ const cards = goDeeper.cards.filter((card) => card.url !== path).slice(0, 3)
 ---
 
 <section class="bg-charcoal text-cream" aria-labelledby="go-deeper-heading">
-  <div class="mx-auto max-w-[1716px]">
+  <div
+    class="mx-auto max-w-[1716px] px-6 pt-16 pb-16 md:px-[60px] md:pt-24 md:pb-24"
+  >
     <h2
       id="go-deeper-heading"
-      class="px-6 pt-16 pb-10 text-[clamp(2rem,3.5vw,3rem)] leading-tight font-bold tracking-tight md:px-[60px]"
+      class="text-[clamp(2rem,3.5vw,3rem)] leading-tight font-bold tracking-tight"
     >
       {goDeeper.heading}
     </h2>
-    <ul class="grid border-t border-cream/10 md:grid-cols-3">
+
+    <ul
+      class="mt-16 grid gap-12 border-cream/15 md:mt-20 md:grid-cols-3 md:gap-0 md:border-r"
+    >
       {
-        cards.map((card, index) => (
-          <li
-            class:list={[
-              index > 0 && "border-t border-cream/10 md:border-t-0 md:border-l",
-            ]}
-          >
+        cards.map((card) => (
+          <li class="relative border border-cream/15 md:border-r-0">
             <a
               href={card.url}
-              class="group flex h-full min-h-[260px] flex-col p-6 no-underline transition-colors hover:bg-black/20 md:px-[60px] md:py-8"
+              class="group relative flex h-full flex-col px-6 pt-14 pb-6 no-underline outline-none focus-visible:bg-white/[0.04] md:px-8 md:pt-16 md:pb-8 fine-motion:hover:bg-white/[0.03]"
             >
-              <span class="flex size-11 items-center justify-center rounded-[4px] bg-sand">
-                <PixelIcon name={card.icon} width={40} class="h-8 w-auto" />
+              {/* A red rule draws across the cell's top edge on hover. */}
+              <span
+                aria-hidden="true"
+                class="absolute inset-x-0 -top-px h-0.5 origin-left scale-x-0 bg-brand-red group-focus-visible:scale-x-100 motion-safe:transition-transform motion-safe:duration-300 motion-safe:ease-motion-out fine-motion:group-hover:scale-x-100"
+              />
+              {/* Pixel art sits on the cell's top rule, as punctuation. */}
+              <span
+                aria-hidden="true"
+                class="absolute top-0 left-6 grid size-14 -translate-y-1/2 place-items-center bg-sand ring-1 ring-cream/15 md:left-8 md:size-16"
+              >
+                <PixelIcon
+                  name={card.icon}
+                  width={48}
+                  class="h-10 w-auto [image-rendering:pixelated] md:h-12"
+                />
               </span>
-              <span class="mt-5 flex items-center justify-between text-3xl font-medium">
+
+              <span class="text-[clamp(1.75rem,2.4vw,2.25rem)] leading-tight font-medium">
                 {card.title}
-                <span
-                  class="text-xl text-cream/60 transition-transform duration-160 ease-motion-out fine-motion:group-hover:translate-x-1"
-                  aria-hidden="true"
-                >
-                  ⟶
-                </span>
               </span>
-              <span class="mt-auto pt-10 text-sm leading-relaxed text-cream/80">
+              <span class="mt-3 max-w-[38ch] text-base leading-relaxed text-cream/70">
                 {card.body}
+              </span>
+
+              <span class="mt-auto flex items-end justify-between pt-8 md:pt-10">
+                <span class="font-mono text-xs text-cream/70 transition-colors group-hover:text-cream">
+                  {card.url}
+                </span>
+                <span
+                  aria-hidden="true"
+                  class="grid size-10 place-items-center border border-cream/25 text-cream group-focus-visible:border-brand-red group-focus-visible:bg-brand-red motion-safe:transition-colors motion-safe:duration-200 fine-motion:group-hover:border-brand-red fine-motion:group-hover:bg-brand-red"
+                >
+                  <svg
+                    viewBox="0 0 20 10"
+                    class="w-4 motion-safe:transition-transform motion-safe:duration-200 motion-safe:ease-motion-out fine-motion:group-hover:translate-x-0.5"
+                    fill="none"
+                  >
+                    <path
+                      d="M0 5h18m-4-4 4 4-4 4"
+                      stroke="currentColor"
+                      stroke-width="1.5"
+                    />
+                  </svg>
+                </span>
               </span>
             </a>
           </li>

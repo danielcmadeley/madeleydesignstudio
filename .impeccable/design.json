@@ -1,0 +1,431 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-03T16:48:49+00:00",
+  "title": "Design System: madeleydesignstudio",
+  "extensions": {
+    "colorMeta": {
+      "studio-red": {
+        "role": "primary",
+        "displayName": "Studio Red",
+        "canonical": "#ba0000",
+        "oklch": "oklch(49.5% 0.203 29.2)",
+        "tonalRamp": [
+          "#270000",
+          "#560000",
+          "#880000",
+          "#bc1b13",
+          "#e35041",
+          "#ff8473",
+          "#ffb1a2",
+          "#ffd7ca"
+        ]
+      },
+      "studio-red-deep": {
+        "role": "primary",
+        "displayName": "Studio Red Deep",
+        "canonical": "#9e0000",
+        "oklch": "oklch(43.9% 0.180 29.2)",
+        "tonalRamp": [
+          "#240000",
+          "#520000",
+          "#82120b",
+          "#b42e23",
+          "#da5a4b",
+          "#f98a7a",
+          "#ffb6a7",
+          "#ffdacf"
+        ]
+      },
+      "studio-red-bright": {
+        "role": "primary",
+        "displayName": "Studio Red Bright",
+        "canonical": "#d41a1a",
+        "oklch": "oklch(55.5% 0.215 28.1)",
+        "tonalRamp": [
+          "#280000",
+          "#590000",
+          "#8b0000",
+          "#c0070f",
+          "#e84a3f",
+          "#ff8071",
+          "#ffafa1",
+          "#ffd6ca"
+        ]
+      },
+      "coral-tile": {
+        "role": "primary",
+        "displayName": "Coral Tile",
+        "canonical": "#e45151",
+        "oklch": "oklch(63.4% 0.183 23.9)",
+        "tonalRamp": [
+          "#250000",
+          "#520004",
+          "#830d19",
+          "#b52a30",
+          "#dc5756",
+          "#fa8882",
+          "#ffb4ae",
+          "#ffd9d3"
+        ]
+      },
+      "oxblood-edge": {
+        "role": "primary",
+        "displayName": "Oxblood Edge",
+        "canonical": "#740600",
+        "oklch": "oklch(35.4% 0.141 30.3)",
+        "tonalRamp": [
+          "#200000",
+          "#4a0d07",
+          "#76261c",
+          "#a54234",
+          "#cb6859",
+          "#ea9485",
+          "#ffbcb0",
+          "#ffdfd5"
+        ]
+      },
+      "paper-cream": {
+        "role": "neutral",
+        "displayName": "Paper Cream",
+        "canonical": "#f8eacd",
+        "oklch": "oklch(94.1% 0.041 85.3)",
+        "tonalRamp": [
+          "#0f0b04",
+          "#2c2617",
+          "#4d4430",
+          "#70654c",
+          "#938870",
+          "#b7ad98",
+          "#d8d0bf",
+          "#f4eee1"
+        ]
+      },
+      "sand-panel": {
+        "role": "neutral",
+        "displayName": "Sand Panel",
+        "canonical": "#fde9c1",
+        "oklch": "oklch(94.0% 0.056 84.5)",
+        "tonalRamp": [
+          "#100a01",
+          "#2f2510",
+          "#504328",
+          "#756442",
+          "#988766",
+          "#bbac90",
+          "#dcd0b8",
+          "#f7eedb"
+        ]
+      },
+      "peach-rule": {
+        "role": "neutral",
+        "displayName": "Peach Rule",
+        "canonical": "#ecaf91",
+        "oklch": "oklch(80.3% 0.083 47.3)",
+        "tonalRamp": [
+          "#180601",
+          "#3b1d0d",
+          "#623924",
+          "#8b573d",
+          "#af7b61",
+          "#d0a28c",
+          "#eec8b5",
+          "#ffe8d9"
+        ]
+      },
+      "hairline-tan": {
+        "role": "neutral",
+        "displayName": "Hairline Tan",
+        "canonical": "#e2be9c",
+        "oklch": "oklch(82.4% 0.062 65.2)",
+        "tonalRamp": [
+          "#130801",
+          "#342210",
+          "#583f27",
+          "#7e5f41",
+          "#a18365",
+          "#c3a88f",
+          "#e3cdb8",
+          "#fcebdb"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Ink",
+        "canonical": "#353535",
+        "oklch": "oklch(32.9% 0.000 89.9)",
+        "tonalRamp": [
+          "#0b0b0b",
+          "#262626",
+          "#454545",
+          "#666666",
+          "#898989",
+          "#aeaeae",
+          "#d1d1d1",
+          "#eeeeee"
+        ]
+      },
+      "forge-black": {
+        "role": "neutral",
+        "displayName": "Forge Black",
+        "canonical": "#2a2523",
+        "oklch": "oklch(26.9% 0.008 43.1)",
+        "tonalRamp": [
+          "#0d0b0a",
+          "#292624",
+          "#484442",
+          "#6a6562",
+          "#8d8885",
+          "#b2adab",
+          "#d4d0ce",
+          "#f1eeec"
+        ]
+      },
+      "mute-taupe": {
+        "role": "neutral",
+        "displayName": "Mute Taupe",
+        "canonical": "#7a6a5c",
+        "oklch": "oklch(53.5% 0.029 63.3)",
+        "tonalRamp": [
+          "#0f0a06",
+          "#2d251d",
+          "#4e4238",
+          "#726356",
+          "#958679",
+          "#b9aba0",
+          "#dacfc5",
+          "#f5ede5"
+        ]
+      },
+      "sage-ok": {
+        "role": "neutral",
+        "displayName": "Sage OK",
+        "canonical": "#9bb58e",
+        "oklch": "oklch(74.3% 0.062 135.3)",
+        "tonalRamp": [
+          "#060e03",
+          "#1e2b17",
+          "#394b30",
+          "#576e4c",
+          "#7b916f",
+          "#a1b597",
+          "#c7d7bf",
+          "#e6f3e0"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "One section-name statement per page, capped at 6rem."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "The single statement each section makes."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Cell, card and pillar titles; lighter than headline."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Section intros and descriptions, max 60ch."
+      },
+      "body-sm": {
+        "displayName": "Body small",
+        "purpose": "Card copy, captions, nav and button labels."
+      },
+      "label": {
+        "displayName": "Label (mono)",
+        "purpose": "Paths, statuses, code and measurements only."
+      }
+    },
+    "shadows": [
+      {
+        "name": "mockup-window",
+        "value": "0 8px 24px rgba(0,0,0,0.18)",
+        "purpose": "Illustrated app windows inside visuals only; never on UI."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease-motion-out",
+        "value": "cubic-bezier(0.23, 1, 0.32, 1)",
+        "purpose": "Default ease-out for every state transition and entrance."
+      },
+      {
+        "name": "duration-state",
+        "value": "160ms",
+        "purpose": "Colour and border changes on hover and focus."
+      },
+      {
+        "name": "duration-nudge",
+        "value": "200ms",
+        "purpose": "Arrow nudges and arrow-block fills."
+      },
+      {
+        "name": "duration-rule",
+        "value": "300ms",
+        "purpose": "A red rule drawing across a cell edge."
+      },
+      {
+        "name": "entrance",
+        "value": "opacity 0 → 1, translateY 12px → 0, GSAP expo.out",
+        "purpose": "Scroll reveals; only when the .motion class is set (reduced motion off)."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "sm",
+        "value": "640px"
+      },
+      {
+        "name": "md",
+        "value": "768px"
+      },
+      {
+        "name": "lg",
+        "value": "1024px"
+      },
+      {
+        "name": "xl",
+        "value": "1280px"
+      },
+      {
+        "name": "container",
+        "value": "1716px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The one primary action in a view: a studio red cut label with a chevron.",
+      "html": "<a class=\"ds-btn-primary\" href=\"#\">Explore AEC software <span class=\"ds-chev\" aria-hidden=\"true\">›</span></a>",
+      "css": ".ds-btn-primary { font-family: 'Gabarito Variable', sans-serif; display: inline-flex; align-items: center; gap: 8px; padding: 10px 16px; border: 1px solid var(--color-brand-red, #ba0000); border-radius: 4px; background: var(--color-brand-red, #ba0000); color: var(--color-cream, #f8eacd); font-size: 15px; font-weight: 500; text-decoration: none; transition: background-color 160ms cubic-bezier(0.23, 1, 0.32, 1); } .ds-btn-primary .ds-chev { font-weight: 700; font-size: 18px; line-height: 1; } .ds-btn-primary:hover { background: #9e0000; border-color: #9e0000; } .ds-btn-primary:focus-visible { outline: 2px solid #ba0000; outline-offset: 2px; }"
+    },
+    {
+      "name": "Secondary Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Supporting action beside a primary: sand fill, hairline border that turns red on hover.",
+      "html": "<a class=\"ds-btn-secondary\" href=\"#\">See Struxure <span class=\"ds-chev\" aria-hidden=\"true\">›</span></a>",
+      "css": ".ds-btn-secondary { font-family: 'Gabarito Variable', sans-serif; display: inline-flex; align-items: center; gap: 8px; padding: 10px 16px; border: 1px solid var(--color-hairline, #e2be9c); border-radius: 4px; background: var(--color-sand, #fde9c1); color: var(--color-ink, #353535); font-size: 15px; font-weight: 500; text-decoration: none; transition: border-color 160ms cubic-bezier(0.23, 1, 0.32, 1); } .ds-btn-secondary .ds-chev { color: #ba0000; font-weight: 700; font-size: 18px; line-height: 1; } .ds-btn-secondary:hover { border-color: #ba0000; } .ds-btn-secondary:focus-visible { outline: 2px solid #ba0000; outline-offset: 2px; }"
+    },
+    {
+      "name": "Button on Red",
+      "kind": "button",
+      "refersTo": "button-on-red",
+      "description": "The action inside a studio red band: a square cream block with red text.",
+      "html": "<div class=\"ds-on-red-wrap\"><a class=\"ds-btn-on-red\" href=\"#\">get your software <svg viewBox=\"0 0 20 10\" width=\"16\" fill=\"none\" aria-hidden=\"true\"><path d=\"M0 5h18m-4-4 4 4-4 4\" stroke=\"currentColor\" stroke-width=\"1.5\"/></svg></a></div>",
+      "css": ".ds-on-red-wrap { background: #ba0000; padding: 24px; } .ds-btn-on-red { font-family: 'Gabarito Variable', sans-serif; display: inline-flex; align-items: center; gap: 12px; padding: 12px 20px; background: var(--color-cream, #f8eacd); color: #ba0000; font-size: 14px; font-weight: 500; text-decoration: none; transition: background-color 160ms cubic-bezier(0.23, 1, 0.32, 1); } .ds-btn-on-red svg { transition: transform 160ms cubic-bezier(0.23, 1, 0.32, 1); } .ds-btn-on-red:hover { background: #fff; } .ds-btn-on-red:hover svg { transform: translateX(4px); } .ds-btn-on-red:focus-visible { outline: 2px solid #f8eacd; outline-offset: 2px; }"
+    },
+    {
+      "name": "Header Navigation",
+      "kind": "nav",
+      "refersTo": "header-cta",
+      "description": "Fixed 50px cream bar ruled into lowercase cells; the last cell is the red CTA.",
+      "html": "<header class=\"ds-header\"><a class=\"ds-brand\" href=\"#\"><span>madeleydesign</span><b>studio.</b></a><nav class=\"ds-nav\"><a href=\"#\" aria-current=\"page\">studio</a><a href=\"#\">forge</a><a href=\"#\">company</a><a class=\"ds-nav-cta\" href=\"#\">get your software <svg viewBox=\"0 0 20 10\" width=\"16\" fill=\"none\" aria-hidden=\"true\"><path d=\"M0 5h18m-4-4 4 4-4 4\" stroke=\"currentColor\" stroke-width=\"1.5\"/></svg></a></nav></header>",
+      "css": ".ds-header { font-family: 'Gabarito Variable', sans-serif; display: flex; justify-content: space-between; align-items: stretch; height: 50px; background: #f8eacd; border-bottom: 1px solid #ba0000; } .ds-brand { display: flex; align-items: center; padding: 0 24px; font-size: 14px; font-weight: 700; color: #353535; text-decoration: none; } .ds-brand b { color: #ba0000; } .ds-nav { display: flex; } .ds-nav a { display: flex; align-items: center; gap: 12px; padding: 0 24px; border-left: 1px solid #ba0000; font-size: 14px; color: #353535; text-decoration: none; transition: background-color 160ms cubic-bezier(0.23, 1, 0.32, 1), color 160ms cubic-bezier(0.23, 1, 0.32, 1); } .ds-nav a:hover, .ds-nav a[aria-current=page] { background: #fde9c1; color: #ba0000; } .ds-nav .ds-nav-cta { background: #ba0000; color: #fff; } .ds-nav .ds-nav-cta:hover { background: #9e0000; color: #fff; } .ds-nav a:focus-visible { outline: 2px solid #ba0000; outline-offset: -2px; }"
+    },
+    {
+      "name": "Status Tag",
+      "kind": "chip",
+      "refersTo": "status-tag",
+      "description": "Honest product status with exact wording.",
+      "html": "<span class=\"ds-tag\">In development</span> <span class=\"ds-tag\">Internal · Alpha</span> <span class=\"ds-tag\">Experiment</span>",
+      "css": ".ds-tag { font-family: 'Gabarito Variable', sans-serif; display: inline-block; padding: 2px 8px; border: 1px solid #ba0000; border-radius: 3px; color: #ba0000; font-size: 12px; font-weight: 500; }"
+    },
+    {
+      "name": "Status Pill",
+      "kind": "chip",
+      "refersTo": "status-pill",
+      "description": "Live or machine state only: forge-black pill, mono text, coloured dot.",
+      "html": "<span class=\"ds-pill\"><span class=\"ds-dot\"></span>released · 0.2</span>",
+      "css": ".ds-pill { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 9999px; background: #2a2523; color: #f8eacd; font-family: 'JetBrains Mono Variable', ui-monospace, monospace; font-size: 11px; } .ds-dot { width: 7px; height: 7px; border-radius: 9999px; background: #9bb58e; }"
+    },
+    {
+      "name": "Ruled Cell Card",
+      "kind": "card",
+      "refersTo": "cell-card",
+      "description": "A square cell in a shared hairline grid; a red rule draws across the top and the arrow block fills on hover.",
+      "html": "<a class=\"ds-cell\" href=\"#\"><span class=\"ds-cell-rule\"></span><span class=\"ds-cell-title\">Forge</span><span class=\"ds-cell-body\">The products and experiments we build for ourselves — honestly labelled.</span><span class=\"ds-cell-foot\"><span class=\"ds-cell-path\">/forge</span><span class=\"ds-cell-arrow\"><svg viewBox=\"0 0 20 10\" width=\"16\" fill=\"none\" aria-hidden=\"true\"><path d=\"M0 5h18m-4-4 4 4-4 4\" stroke=\"currentColor\" stroke-width=\"1.5\"/></svg></span></span></a>",
+      "css": ".ds-cell { font-family: 'Gabarito Variable', sans-serif; position: relative; display: flex; flex-direction: column; max-width: 360px; min-height: 240px; padding: 32px; border: 1px solid rgba(248,234,205,0.15); background: #353535; color: #f8eacd; text-decoration: none; transition: background-color 200ms cubic-bezier(0.23, 1, 0.32, 1); } .ds-cell-rule { position: absolute; left: 0; right: 0; top: -1px; height: 2px; background: #ba0000; transform: scaleX(0); transform-origin: left; transition: transform 300ms cubic-bezier(0.23, 1, 0.32, 1); } .ds-cell-title { font-size: 32px; font-weight: 500; line-height: 1.15; } .ds-cell-body { margin-top: 12px; font-size: 16px; line-height: 1.6; color: rgba(248,234,205,0.7); } .ds-cell-foot { margin-top: auto; padding-top: 32px; display: flex; justify-content: space-between; align-items: flex-end; } .ds-cell-path { font-family: 'JetBrains Mono Variable', ui-monospace, monospace; font-size: 12px; color: rgba(248,234,205,0.45); } .ds-cell-arrow { display: grid; place-items: center; width: 40px; height: 40px; border: 1px solid rgba(248,234,205,0.25); transition: background-color 200ms cubic-bezier(0.23, 1, 0.32, 1), border-color 200ms cubic-bezier(0.23, 1, 0.32, 1); } .ds-cell-arrow svg { transition: transform 200ms cubic-bezier(0.23, 1, 0.32, 1); } .ds-cell:hover { background: #3a3a3a; } .ds-cell:hover .ds-cell-rule, .ds-cell:focus-visible .ds-cell-rule { transform: scaleX(1); } .ds-cell:hover .ds-cell-arrow, .ds-cell:focus-visible .ds-cell-arrow { background: #ba0000; border-color: #ba0000; } .ds-cell:hover .ds-cell-arrow svg { transform: translateX(2px); } .ds-cell:focus-visible { outline: none; }"
+    },
+    {
+      "name": "Ruled Pipeline",
+      "kind": "custom",
+      "description": "A sequence drawn as one hairline with square markers; the final stage is solid studio red.",
+      "html": "<ol class=\"ds-pipe\"><li><b>Sketch</b><span>An idea, a spike, a page of notes.</span></li><li><b>Prototype</b><span>Something that runs on real data.</span></li><li class=\"ds-last\"><b>Product</b><span>Hardened, documented, supported.</span></li></ol>",
+      "css": ".ds-pipe { font-family: 'Gabarito Variable', sans-serif; display: grid; grid-template-columns: repeat(3, 1fr); margin: 0; padding: 24px 0 0; list-style: none; background: #353535; color: #f8eacd; } .ds-pipe li { position: relative; padding: 32px 24px 24px 0; border-top: 1px solid rgba(248,234,205,0.2); } .ds-pipe li::before { content: ''; position: absolute; top: -7px; left: 0; width: 10px; height: 10px; border: 2px solid #ecaf91; background: #353535; } .ds-pipe li.ds-last::before { border-color: #ba0000; background: #ba0000; } .ds-pipe b { display: block; font-size: 18px; font-weight: 500; color: #ecaf91; } .ds-pipe .ds-last b { color: #f8eacd; } .ds-pipe span { display: block; margin-top: 8px; font-size: 15px; line-height: 1.6; color: rgba(248,234,205,0.7); }"
+    }
+  ],
+  "narrative": {
+    "northStar": "Pixel Tiles on a Ruled Sheet",
+    "overview": "The site is a sheet of warm drafting paper, ruled into cells by hairlines. Content sits in those cells the way notes sit in the boxes of an engineering drawing: squared up, labelled and calm. Colour does not decorate the type. It arrives as **flat blocks and pixel tiles of studio red**, stepped like bricks, and as small pieces of crisp pixel art that sit on the rules and the edges of blocks. The system is adapted from mistral.ai, the user's stated reference, with Mistral's orange-and-yellow tiles swapped for the studio's reds and its off-white for a warmer cream.\n\nThe density is low and the rhythm is generous. Most sections make **one large statement** in a heavy Gabarito headline and support it with a short paragraph, a ruled grid of equal cells or a single illustration. Depth comes from flat colour fields: cream for the page, sand for raised cells, red for emphasis and charcoal for the \"go deeper\" bands. Shadows play no part. Corners are square; only small controls and pills soften. Motion is quiet and quick (160–200ms) and always optional: everything is visible by default, entrances only fade up when motion is allowed, and hover effects only run on fine pointers.",
+    "keyCharacteristics": [
+      "Warm cream canvas, ruled by 1px hairlines into equal cells; hairlines meet at small 7px square rivets.",
+      "Studio red as flat blocks, tiles and one primary action, never as gradients.",
+      "Crisp pixel art (bricks, anvil, hook, robot, rooms) as punctuation on rules and edges, rendered pixelated.",
+      "Square corners; 3–4px only on tags and buttons; flat with no shadows.",
+      "One statement per section in heavy Gabarito, with small JetBrains Mono labels for data and paths.",
+      "Charcoal bands for \"go deeper\" and Forge content; a red, rounded footer card as the sign-off."
+    ],
+    "rules": [
+      {
+        "name": "The One Red Family Rule",
+        "body": "Accents come only from the red family: studio red, red deep, red bright, coral and the oxblood edge, plus peach as its warm highlight. Purple, pink or green accents are off-system; sage exists only as a status dot.",
+        "section": "colors"
+      },
+      {
+        "name": "The Flat Field Rule",
+        "body": "Red arrives as solid blocks and stepped tiles, never as a gradient, a glow or tinted text across a paragraph. If you need emphasis, use a red block, not a red gradient.",
+        "section": "colors"
+      },
+      {
+        "name": "The No Eyebrow Rule",
+        "body": "A heading carries itself. Don't put a small uppercase kicker or a \"01 / 03\" counter above it.",
+        "section": "typography"
+      },
+      {
+        "name": "The Mono Means Data Rule",
+        "body": "Monospace appears only where the content is genuinely code, a path, a status or a measurement. It is never a \"technical\" costume on ordinary labels.",
+        "section": "typography"
+      },
+      {
+        "name": "The One Statement Rule",
+        "body": "Each section makes one statement, which is its headline, and the rest supports it. If a section has two competing focal points, cut one.",
+        "section": "layout"
+      },
+      {
+        "name": "The Shared Rule Rule",
+        "body": "Cells in a grid share their borders, using one hairline and never a double border or a gap with two borders. Stagger the borders (`md:border-l`, `md:border-r-0`) rather than outlining each cell twice.",
+        "section": "layout"
+      },
+      {
+        "name": "The Flat Sheet Rule",
+        "body": "Interactive surfaces are flat at rest and flat on hover. State is shown by a fill change (sand to cream, or red to red deep) or by a red rule drawing across an edge, never by lifting the element on a shadow.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "**Do** rule content into equal cells with 1px hairlines that neighbouring cells share.",
+      "**Do** use studio red as solid blocks and tiles, and keep it for the one primary action per view.",
+      "**Do** keep corners square: 0px for cells and bands, 3–4px for tags and buttons, and pills only for status.",
+      "**Do** place one piece of crisp pixel art per section on a rule or block edge, rendered pixelated, on a field it contrasts with.",
+      "**Do** make one statement per section in Gabarito 700, with the display size capped at 6rem.",
+      "**Do** show interaction with a fill change or a red rule drawing across an edge, at 160–300ms with `cubic-bezier(0.23, 1, 0.32, 1)`.",
+      "**Do** keep all content visible without motion, gate hover effects behind fine pointers, and respect reduced motion."
+    ],
+    "donts": [
+      "**Don't** add drop shadows, glows or blurred colour halos to UI. The site is a flat sheet.",
+      "**Don't** introduce accents outside the red family, such as purple, pink, green or blue tags, or gradients of any hue.",
+      "**Don't** put an eyebrow, kicker or \"01 / 03\" counter above a heading.",
+      "**Don't** use monospace as decoration. It is for paths, statuses, code and measurements only.",
+      "**Don't** use Unicode arrows or emoji as icons. Draw arrows as SVG at one stroke weight.",
+      "**Don't** fill a section with several competing illustrations, badges and decorative rivets. One pixel-art moment, one statement.",
+      "**Don't** show photoreal renders or soft 3D in the studies. Illustrations are flat vector or pixel art in the system palette."
+    ]
+  }
+}

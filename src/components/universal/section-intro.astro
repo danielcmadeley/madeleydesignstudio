@@ -23,18 +23,6 @@ const { intro, id, tone = "light", size = "md", class: className } = Astro.props
   ]}
 >
   <div data-reveal-item>
-    {
-      intro.eyebrow && (
-        <p
-          class:list={[
-            "mb-3 text-[12px] font-semibold tracking-[0.1em] uppercase",
-            tone === "dark" ? "text-peach" : "text-brand-red",
-          ]}
-        >
-          {intro.eyebrow}
-        </p>
-      )
-    }
     <h2
       id={id}
       class:list={[

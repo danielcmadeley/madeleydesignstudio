@@ -2,7 +2,7 @@
 import type { GetStaticPaths } from "astro"
 import sitesArt from "@/assets/hero/sites.webp"
 import softwareArt from "@/assets/hero/software.svg"
-import structuresArt from "@/assets/hero/structures.webp"
+import structuresArt from "@/assets/hero/structures.svg"
 import DetailPage from "@/components/universal/detail-page.astro"
 import { getHomePage, getSiteSettings } from "@/lib/sanity/content"
 import { studioEntries } from "@/lib/sanity/details"
@@ -34,7 +34,7 @@ const examples = {
   },
   "aec-software": {
     image: structuresArt,
-    alt: "A steel frame alongside its structural grid and a connection detail.",
+    alt: "A steel frame model alongside its grid elevation and a beam-to-column connection detail.",
     caption:
       "Structures study: model geometry and a connection detail provide context for the calculation record.",
   },

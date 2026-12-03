@@ -1,10 +1,14 @@
 ---
 import HeroCrane from "@/components/landing-page/hero-crane.astro"
+import Chip from "@/components/universal/chip.astro"
 import PixelIcon from "@/components/universal/pixel-icon.astro"
 import type { HeroSlideView } from "@/lib/sanity/types"
 
 interface Props {
-  slides: Pick<HeroSlideView, "pillarLabel" | "headline">[]
+  slides: Pick<
+    HeroSlideView,
+    "pillarLabel" | "headline" | "pillarPrimaryCta" | "pillarSecondaryCta"
+  >[]
 }
 
 const { slides } = Astro.props
@@ -22,9 +26,60 @@ const { slides } = Astro.props
     <PixelIcon name="brick" width={28} eager class="-mr-2 mb-3 w-[22px]" />
     <PixelIcon name="robot" width={40} eager class="w-[34px]" />
   </div>
-  <div class="mt-auto flex flex-col gap-4 md:gap-6">
+  <div class="mt-auto flex flex-col">
+    <h1 class="grid">
+      {
+        slides.map((slide, index) => (
+          <span
+            data-hero-headline
+            data-slide={index}
+            aria-hidden={index !== 0 ? "true" : undefined}
+            class:list={[
+              "col-start-1 row-start-1 max-w-2xl font-heading text-[clamp(2rem,3.5vw,3.25rem)] leading-[1.08] font-bold tracking-tight text-ink lg:max-w-[min(42rem,68%)]",
+              index === 0 ? "opacity-100" : "opacity-0",
+            ]}
+          >
+            {slide.headline}
+          </span>
+        ))
+      }
+    </h1>
+    <div class="mt-6 grid md:mt-8">
+      {
+        slides.map((slide, index) => (
+          <div
+            data-hero-cta
+            data-slide={index}
+            aria-hidden={index !== 0 ? "true" : undefined}
+            inert={index !== 0}
+            class:list={[
+              "col-start-1 row-start-1 flex flex-wrap items-center gap-3",
+              index === 0 ? "opacity-100" : "opacity-0",
+            ]}
+          >
+            <Chip
+              label={slide.pillarPrimaryCta.label}
+              href={slide.pillarPrimaryCta.url}
+              target={
+                slide.pillarPrimaryCta.openInNewTab ? "_blank" : undefined
+              }
+              variant="red"
+            />
+            {slide.pillarSecondaryCta && (
+              <Chip
+                label={slide.pillarSecondaryCta.label}
+                href={slide.pillarSecondaryCta.url}
+                target={
+                  slide.pillarSecondaryCta.openInNewTab ? "_blank" : undefined
+                }
+              />
+            )}
+          </div>
+        ))
+      }
+    </div>
     <div
-      class="flex w-fit items-center"
+      class="mt-6 -ml-1.5 flex w-fit items-center md:mt-8"
       data-hero-indicators
       role="group"
       aria-label="Hero slides"
@@ -78,22 +133,5 @@ const { slides } = Astro.props
         )
       }
     </div>
-    <h1 class="grid">
-      {
-        slides.map((slide, index) => (
-          <span
-            data-hero-headline
-            data-slide={index}
-            aria-hidden={index !== 0 ? "true" : undefined}
-            class:list={[
-              "col-start-1 row-start-1 max-w-2xl font-heading text-[clamp(2rem,3.5vw,3.25rem)] leading-[1.08] font-bold tracking-tight text-ink",
-              index === 0 ? "opacity-100" : "opacity-0",
-            ]}
-          >
-            {slide.headline}
-          </span>
-        ))
-      }
-    </h1>
   </div>
 </section>

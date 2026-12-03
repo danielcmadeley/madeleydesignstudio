@@ -83,6 +83,7 @@ const { heroSlides, homePage, products } = Astro.props
     )
     const slideGroups = [
       Array.from(main.querySelectorAll("[data-hero-headline]")),
+      Array.from(main.querySelectorAll<HTMLElement>("[data-hero-cta]")),
       Array.from(main.querySelectorAll("[data-hero-subtext]")),
       Array.from(document.querySelectorAll("[data-hero-tagline]")),
       logos,
@@ -209,6 +210,8 @@ const { heroSlides, homePage, products } = Astro.props
         group.forEach((element, i) => {
           gsap.set(element, { opacity: i === index ? 1 : 0 })
           if (group === continuations) return
+          if (element instanceof HTMLElement && "heroCta" in element.dataset)
+            element.inert = i !== index
           if (i === index) element.removeAttribute("aria-hidden")
           else element.setAttribute("aria-hidden", "true")
         })
