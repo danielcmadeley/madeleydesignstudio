@@ -11,6 +11,11 @@ import sitemap from "@astrojs/sitemap"
 // https://astro.build/config
 export default defineConfig({
   site: "https://madeleydesignstudio.com",
+  // Internal links omit the trailing slash. Emitting `studio.html` (not
+  // `studio/index.html`) lets Workers assets serve /studio directly instead of
+  // 307-redirecting every click to /studio/.
+  trailingSlash: "never",
+  build: { format: "file" },
   adapter: cloudflare({ imageService: "compile" }),
   prefetch: {
     prefetchAll: true,

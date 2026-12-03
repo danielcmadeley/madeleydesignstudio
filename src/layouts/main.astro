@@ -33,7 +33,12 @@ const fullDescription = description ?? siteSettings.defaultDescription ?? ""
 const pageDescription = fullDescription
   ? truncateDescription(fullDescription)
   : ""
-const canonicalUrl = new URL(Astro.url.pathname, Astro.site)
+// `build.format: "file"` makes the pathname `/studio.html` at build time;
+// the public URL is `/studio` (and `/` for the home page).
+const canonicalPath =
+  Astro.url.pathname.replace(/(?:\/?index)?\.html$/, "").replace(/\/$/, "") ||
+  "/"
+const canonicalUrl = new URL(canonicalPath, Astro.site)
 const defaultSocialImage = siteSettings.ogImage
   ? imageUrl(siteSettings.ogImage, 1200)
   : new URL("/og-image.png", Astro.site).href

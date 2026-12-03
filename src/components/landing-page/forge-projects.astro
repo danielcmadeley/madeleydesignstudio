@@ -65,10 +65,11 @@ const label = (status: string) =>
               <a
                 href={product.detailHref ?? product.url ?? "/forge"}
                 class="mt-auto pt-2 font-semibold text-brand-red no-underline after:absolute after:inset-0 hover:underline"
-                aria-label={`Read more about ${product.name}`}
               >
                 <span class="inline-flex items-center gap-2">
-                  Read more
+                  <span>
+                    Read more<span class="sr-only"> about {product.name}</span>
+                  </span>
                   <Icon
                     name="arrow-right"
                     class="w-4 motion-safe:transition-transform motion-safe:duration-160 motion-safe:ease-motion-out fine-motion:group-hover:translate-x-1"

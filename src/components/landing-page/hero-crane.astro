@@ -1,5 +1,10 @@
 ---
-import hook from "@/assets/stickers/hook.png"
+import { getImage } from "astro:assets"
+import hookSource from "@/assets/stickers/hook.png"
+
+// The compile image service only emits transformed variants, so reference a
+// generated WebP rather than the source PNG (which is never written to dist).
+const hook = await getImage({ src: hookSource, width: 48, format: "webp" })
 ---
 
 <svg
