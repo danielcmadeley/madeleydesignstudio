@@ -34,10 +34,12 @@ export async function getHomePage(): Promise<HomePageContent> {
   return page
 }
 
-// Logos render in a ~200px box (400px covers retina); continuation images
-// span the full viewport width, so ship a srcset instead of the original.
-const LOGO_WIDTH = 400
-const CONTINUATION_WIDTHS = [640, 960, 1280, 1920]
+// Hero art (logo + continuation) starts small but the logo is scrolled out to
+// the full viewport width, and continuation images always span it, so both
+// ship a full-width srcset. Pixel art smears under heavy lossy compression,
+// so these use a higher quality than the default.
+const HERO_ART_WIDTHS = [640, 960, 1280, 1920, 2560]
+const HERO_ART_QUALITY = 92
 
 export function toHeroSlides(page: HomePageContent): HeroSlideView[] {
   return page.heroSlides.map((slide) => {
@@ -47,11 +49,17 @@ export function toHeroSlides(page: HomePageContent): HeroSlideView[] {
       id: slide.id.current,
       headline: slide.headline,
       subtext: slide.subtext,
-      image: imageUrl(slide.logoImage, LOGO_WIDTH),
-      flippedImage: imageUrl(slide.continuationImage, 1280),
+      image: imageUrl(slide.logoImage, 1280, HERO_ART_QUALITY),
+      imageSrcSet: imageSrcSet(
+        slide.logoImage,
+        HERO_ART_WIDTHS,
+        HERO_ART_QUALITY,
+      ),
+      flippedImage: imageUrl(slide.continuationImage, 1280, HERO_ART_QUALITY),
       flippedImageSrcSet: imageSrcSet(
         slide.continuationImage,
-        CONTINUATION_WIDTHS,
+        HERO_ART_WIDTHS,
+        HERO_ART_QUALITY,
       ),
       flippedImageWidth: flippedDimensions?.width,
       flippedImageHeight: flippedDimensions?.height,

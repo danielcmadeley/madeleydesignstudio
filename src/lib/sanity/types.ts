@@ -54,6 +54,7 @@ export type HeroSlideView = {
   headline: string
   subtext: string
   image: string
+  imageSrcSet: string
   flippedImage: string
   flippedImageSrcSet: string
   flippedImageWidth?: number

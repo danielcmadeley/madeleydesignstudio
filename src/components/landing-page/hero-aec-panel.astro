@@ -2,7 +2,10 @@
 import type { HeroSlideView } from "@/lib/sanity/types"
 
 interface Props {
-  slides: Pick<HeroSlideView, "id" | "subtext" | "image" | "logoImageAlt">[]
+  slides: Pick<
+    HeroSlideView,
+    "id" | "subtext" | "image" | "imageSrcSet" | "logoImageAlt"
+  >[]
 }
 
 const { slides } = Astro.props
@@ -38,6 +41,8 @@ const { slides } = Astro.props
           data-hero-aec-logo
           data-slide={index}
           src={slide.image}
+          srcset={slide.imageSrcSet}
+          sizes="100vw"
           alt={slide.logoImageAlt ?? ""}
           loading={index === 0 ? "eager" : "lazy"}
           fetchpriority={index === 0 ? "high" : "auto"}

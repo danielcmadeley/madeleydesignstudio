@@ -56,6 +56,7 @@ const { heroSlides, homePage, verticalSections, siteSettings } = Astro.props
     headline: string
     subtext: string
     image: string
+    imageSrcSet: string
     flippedImage: string
   }
 
@@ -185,6 +186,8 @@ const { heroSlides, homePage, verticalSections, siteSettings } = Astro.props
 
     heroSlides.forEach((slide) => {
       const img = new Image()
+      img.sizes = "100vw"
+      img.srcset = slide.imageSrcSet
       img.src = slide.image
     })
 
