@@ -1,384 +1,334 @@
 ---
-const frameColor = "#F8EACD"
-const frameInsetX = "12.5%"
-const cols = 28
-const rows = 6
+type Point = [x: number, y: number, z: number]
+type Part = {
+  at: Point
+  size: [width: number, depth: number, height: number]
+  finish: "board" | "cream" | "peach" | "red"
+  lift?: number
+  pins?: boolean
+}
 
-const pixels = [
-  { col: 14, row: 0, color: "#fff5e1", tier: 1 },
-  { col: 15, row: 0, color: "#fff5e1", tier: 2 },
-  { col: 17, row: 0, color: "#da1413", tier: 3 },
-  { col: 5, row: 1, color: "#fff5e1", tier: 2 },
-  { col: 14, row: 1, color: "#fff5e1", tier: 1 },
-  { col: 17, row: 1, color: "#da1413", tier: 3 },
-  { col: 19, row: 1, color: "#da1413", tier: 1 },
-  { col: 15, row: 1, color: "#fff5e1", tier: 2 },
-  { col: 6, row: 2, color: "#fff5e1", tier: 3 },
-  { col: 7, row: 2, color: "#fff5e1", tier: 1 },
-  { col: 10, row: 2, color: "#da1413", tier: 3 },
-  { col: 16, row: 2, color: "#da1413", tier: 2 },
-  { col: 19, row: 2, color: "#fff5e1", tier: 1 },
-  { col: 2, row: 3, color: "#fff5e1", tier: 2 },
-  { col: 3, row: 3, color: "#fff5e1", tier: 3 },
-  { col: 5, row: 3, color: "#da1413", tier: 1 },
-  { col: 10, row: 3, color: "#da1413", tier: 3 },
-  { col: 11, row: 3, color: "#da1413", tier: 1 },
-  { col: 17, row: 3, color: "#da1413", tier: 3 },
-  { col: 20, row: 3, color: "#fff5e1", tier: 2 },
-  { col: 4, row: 4, color: "#da1413", tier: 3 },
-  { col: 8, row: 4, color: "#fff5e1", tier: 1 },
-  { col: 11, row: 4, color: "#da1413", tier: 2 },
-  { col: 12, row: 4, color: "#fff5e1", tier: 3 },
-  { col: 16, row: 4, color: "#fff5e1", tier: 1 },
-  { col: 19, row: 4, color: "#fff5e1", tier: 2 },
-  { col: 1, row: 5, color: "#fff5e1", tier: 3 },
-  { col: 3, row: 5, color: "#fff5e1", tier: 1 },
-  { col: 4, row: 5, color: "#da1413", tier: 2 },
-  { col: 5, row: 5, color: "#da1413", tier: 3 },
-  { col: 11, row: 5, color: "#da1413", tier: 2 },
-  { col: 14, row: 5, color: "#fff5e1", tier: 1 },
-  { col: 15, row: 5, color: "#fff5e1", tier: 2 },
-  { col: 16, row: 5, color: "#fff5e1", tier: 3 },
+// All faces and construction marks share one axonometric projection.
+function project([x, y, z]: Point) {
+  return [330 + (x - y) * 24, 100 + (x + y) * 12 - z * 24].join(",")
+}
+
+function points(...vertices: Point[]) {
+  return vertices.map(project).join(" ")
+}
+
+function faces({ at: [x, y, z], size: [w, d, h] }: Part) {
+  const a: Point = [x, y, z + h]
+  const b: Point = [x + w, y, z + h]
+  const c: Point = [x + w, y + d, z + h]
+  const dTop: Point = [x, y + d, z + h]
+  return {
+    top: points(a, b, c, dTop),
+    left: points(dTop, c, [x + w, y + d, z], [x, y + d, z]),
+    right: points(b, c, [x + w, y + d, z], [x + w, y, z]),
+  }
+}
+
+const board: Part = { at: [0, 0, -0.35], size: [8, 5, 0.35], finish: "board" }
+
+// Back to front, so nearer parts cover the faces behind them.
+const parts: Part[] = [
+  { at: [1, 0.65, 0], size: [2.5, 1.3, 0.48], finish: "red" },
+  { at: [5, 0.65, 0], size: [2.2, 1.3, 0.6], finish: "red" },
+  { at: [5, 0.65, 1.6], size: [2.2, 1.3, 0.56], finish: "peach", lift: 18 },
+  { at: [2.3, 2.3, 0], size: [2.6, 1.8, 0.65], finish: "peach" },
+  { at: [2.3, 2.3, 1.55], size: [2.6, 1.8, 0.6], finish: "red", lift: 18 },
+  { at: [2.3, 2.3, 3], size: [2.6, 1.8, 0.64], finish: "cream", lift: 26 },
+  { at: [5.7, 3.2, 0], size: [1.5, 1.05, 0.8], finish: "cream", pins: true },
 ]
 
-const corners = [
-  {
-    position: "top-5 md:top-6",
-    edge: "left",
-    translate: "-translate-x-1/2 -translate-y-1/2",
-  },
-  {
-    position: "top-5 md:top-6",
-    edge: "right",
-    translate: "translate-x-1/2 -translate-y-1/2",
-  },
-  {
-    position: "bottom-5 md:bottom-6",
-    edge: "left",
-    translate: "-translate-x-1/2 translate-y-1/2",
-  },
-  {
-    position: "bottom-5 md:bottom-6",
-    edge: "right",
-    translate: "translate-x-1/2 translate-y-1/2",
-  },
+const traces: Point[][] = [
+  [
+    [0.3, 1.3, 0],
+    [1, 1.3, 0],
+  ],
+  [
+    [0.3, 2.6, 0],
+    [2.3, 2.6, 0],
+  ],
+  [
+    [0.3, 3.15, 0],
+    [2.3, 3.15, 0],
+  ],
+  [
+    [1.75, 4.65, 0],
+    [1.75, 3.7, 0],
+    [2.3, 3.7, 0],
+  ],
+  [
+    [3.5, 1.25, 0],
+    [4.25, 1.25, 0],
+    [4.25, 2.3, 0],
+  ],
+  [
+    [4.7, 2.3, 0],
+    [4.7, 1.65, 0],
+    [5, 1.65, 0],
+  ],
+  [
+    [4.9, 3.5, 0],
+    [5.7, 3.5, 0],
+  ],
+  [
+    [4.9, 3.85, 0],
+    [5.7, 3.85, 0],
+  ],
+  [
+    [7.2, 3.5, 0],
+    [7.65, 3.5, 0],
+    [7.65, 2.5, 0],
+  ],
 ]
+const guides: [Point, Point][] = [
+  [
+    [2.3, 2.3, 3],
+    [2.3, 2.3, 0],
+  ],
+  [
+    [4.9, 2.3, 3],
+    [4.9, 2.3, 0],
+  ],
+  [
+    [2.3, 4.1, 3],
+    [2.3, 4.1, 0],
+  ],
+  [
+    [4.9, 4.1, 3],
+    [4.9, 4.1, 0],
+  ],
+  [
+    [5, 1.95, 1.6],
+    [5, 1.95, 0],
+  ],
+  [
+    [7.2, 1.95, 1.6],
+    [7.2, 1.95, 0],
+  ],
+]
+
+const ticks = Array.from({ length: 9 }, (_, index) => index)
+const boardFaces = faces(board)
 ---
 
-<section
-  data-hero-bottom-right
-  class="relative col-span-2 row-start-2 min-h-0 overflow-hidden bg-brand-red will-change-transform"
->
-  <div
-    class="pointer-events-none absolute top-5 right-0 left-0 h-px md:top-6"
-    style={`background-color: ${frameColor}`}
-    aria-hidden="true"
+<div data-hero-bottom-right class="assembly" aria-hidden="true">
+  <div class="assembly-frame"></div>
+  <svg
+    class="assembly-drawing"
+    viewBox="125 10 482 292"
+    fill="none"
+    focusable="false"
   >
-  </div>
-  <div
-    class="pointer-events-none absolute right-0 bottom-5 left-0 h-px md:bottom-6"
-    style={`background-color: ${frameColor}`}
-    aria-hidden="true"
-  >
-  </div>
-  <div
-    class="pointer-events-none absolute top-0 bottom-0 w-px"
-    style={`left: ${frameInsetX}; background-color: ${frameColor}`}
-    aria-hidden="true"
-  >
-  </div>
-  <div
-    class="pointer-events-none absolute top-0 bottom-0 w-px"
-    style={`right: ${frameInsetX}; background-color: ${frameColor}`}
-    aria-hidden="true"
-  >
-  </div>
+    <g class="draft-lines">
+      <path d="M140 144h82m300 0h75M330 39v24m0 185v24" stroke-dasharray="3 5"
+      ></path>
+      <path d="M136 144h8m-4-4v8m453-4h8m-4-4v8M326 39h8m-4-4v8m-4 229h8m-4-4v8"
+      ></path>
+      <polygon
+        points={points(
+          [-0.6, -0.6, -0.35],
+          [8.6, -0.6, -0.35],
+          [8.6, 5.6, -0.35],
+          [-0.6, 5.6, -0.35]
+        )}></polygon>
+      {
+        ticks.map((x) => (
+          <polyline points={points([x, 5.6, -0.35], [x, 5.84, -0.35])} />
+        ))
+      }
+      <polyline
+        points={points([8.6, 5.6, -0.35], [8.85, 5.6, -0.35], [8.85, 0, -0.35])}
+      ></polyline>
+    </g>
 
-  {
-    corners.map(({ position, edge, translate }) => (
-      <div
-        class:list={[
-          "pointer-events-none absolute h-[5px] w-[5px]",
-          position,
-          translate,
-        ]}
-        style={`${edge}: ${frameInsetX}; background-color: ${frameColor}`}
-        aria-hidden="true"
-      />
-    ))
-  }
-
-  <div
-    data-hero-pixel-arena
-    data-cols={cols}
-    data-rows={rows}
-    data-pixels={JSON.stringify(pixels)}
-    class="absolute top-5 bottom-5 overflow-hidden md:top-6 md:bottom-6"
-    style={`left: ${frameInsetX}; right: ${frameInsetX}`}
-    aria-hidden="true"
-  >
+    <g class="part" data-finish="board">
+      <polygon class="left-face" points={boardFaces.left}></polygon>
+      <polygon class="right-face" points={boardFaces.right}></polygon>
+      <polygon class="top-face" points={boardFaces.top}></polygon>
+    </g>
+    <g class="traces">
+      {traces.map((trace) => <polyline points={points(...trace)} />)}
+      {
+        [0.3, 0.55, 0.8, 1.05].map((x) => (
+          <polygon
+            points={points(
+              [x, 4.1, 0],
+              [x + 0.13, 4.1, 0],
+              [x + 0.13, 4.45, 0],
+              [x, 4.45, 0]
+            )}
+          />
+        ))
+      }
+    </g>
+    <g class="alignment">
+      {guides.map(([from, to]) => <polyline points={points(from, to)} />)}
+    </g>
     {
-      pixels.map((pixel) => (
-        <div
-          data-hero-pixel
-          data-col={pixel.col}
-          data-row={pixel.row}
-          data-tier={pixel.tier}
-          class="absolute top-0 left-0 opacity-50 will-change-transform"
-          style={`background-color: ${pixel.color}`}
-        />
-      ))
-    }
-  </div>
-</section>
-
-<script>
-  type PixelData = {
-    col: number
-    row: number
-    color: string
-    tier: 1 | 2 | 3
-  }
-
-  type PixelBody = {
-    el: HTMLDivElement
-    x: number
-    y: number
-    vx: number
-    vy: number
-    size: number
-    tier: 1 | 2 | 3
-  }
-
-  const TIER_CONFIG: Record<
-    1 | 2 | 3,
-    { scale: number; minSpeed: number; maxSpeed: number }
-  > = {
-    1: { scale: 1, minSpeed: 0.04, maxSpeed: 0.09 },
-    2: { scale: 1.6, minSpeed: 0.08, maxSpeed: 0.15 },
-    3: { scale: 2.4, minSpeed: 0.12, maxSpeed: 0.22 },
-  }
-
-  let frameId: number | undefined
-  let resizeObserver: ResizeObserver | undefined
-
-  function randomSpeed(tier: 1 | 2 | 3) {
-    const { minSpeed, maxSpeed } = TIER_CONFIG[tier]
-    const angle = Math.random() * Math.PI * 2
-    const speed = minSpeed + Math.random() * (maxSpeed - minSpeed)
-
-    return {
-      vx: Math.cos(angle) * speed,
-      vy: Math.sin(angle) * speed,
-    }
-  }
-
-  function clampSpeed(body: PixelBody) {
-    const { minSpeed, maxSpeed } = TIER_CONFIG[body.tier]
-    const speed = Math.hypot(body.vx, body.vy)
-
-    if (speed > maxSpeed) {
-      body.vx = (body.vx / speed) * maxSpeed
-      body.vy = (body.vy / speed) * maxSpeed
-      return
-    }
-
-    if (speed < minSpeed) {
-      const angle =
-        speed > 0 ? Math.atan2(body.vy, body.vx) : Math.random() * Math.PI * 2
-      body.vx = Math.cos(angle) * minSpeed
-      body.vy = Math.sin(angle) * minSpeed
-    }
-  }
-
-  function resolveCollision(a: PixelBody, b: PixelBody) {
-    const centerAx = a.x + a.size / 2
-    const centerAy = a.y + a.size / 2
-    const centerBx = b.x + b.size / 2
-    const centerBy = b.y + b.size / 2
-    const dx = centerAx - centerBx
-    const dy = centerAy - centerBy
-    const half = a.size / 2 + b.size / 2
-    const overlapX = half - Math.abs(dx)
-    const overlapY = half - Math.abs(dy)
-
-    if (overlapX <= 0 || overlapY <= 0) return
-
-    if (overlapX < overlapY) {
-      const massA = a.size * a.size
-      const massB = b.size * b.size
-      const totalMass = massA + massB
-      const push = overlapX
-
-      if (dx > 0) {
-        a.x += (push * massB) / totalMass
-        b.x -= (push * massA) / totalMass
-      } else {
-        a.x -= (push * massB) / totalMass
-        b.x += (push * massA) / totalMass
-      }
-
-      const velocityA = a.vx
-      const velocityB = b.vx
-      a.vx = ((massA - massB) * velocityA + 2 * massB * velocityB) / totalMass
-      b.vx = ((massB - massA) * velocityB + 2 * massA * velocityA) / totalMass
-      return
-    }
-
-    const massA = a.size * a.size
-    const massB = b.size * b.size
-    const totalMass = massA + massB
-    const push = overlapY
-
-    if (dy > 0) {
-      a.y += (push * massB) / totalMass
-      b.y -= (push * massA) / totalMass
-    } else {
-      a.y -= (push * massB) / totalMass
-      b.y += (push * massA) / totalMass
-    }
-
-    const velocityA = a.vy
-    const velocityB = b.vy
-    a.vy = ((massA - massB) * velocityA + 2 * massB * velocityB) / totalMass
-    b.vy = ((massB - massA) * velocityB + 2 * massA * velocityA) / totalMass
-  }
-
-  function bounceOffWalls(body: PixelBody, width: number, height: number) {
-    if (body.x <= 0) {
-      body.x = 0
-      body.vx = Math.abs(body.vx)
-    }
-
-    if (body.y <= 0) {
-      body.y = 0
-      body.vy = Math.abs(body.vy)
-    }
-
-    if (body.x + body.size >= width) {
-      body.x = width - body.size
-      body.vx = -Math.abs(body.vx)
-    }
-
-    if (body.y + body.size >= height) {
-      body.y = height - body.size
-      body.vy = -Math.abs(body.vy)
-    }
-  }
-
-  function applyTransform(body: PixelBody) {
-    body.el.style.width = `${body.size}px`
-    body.el.style.height = `${body.size}px`
-    body.el.style.transform = `translate3d(${body.x}px, ${body.y}px, 0)`
-  }
-
-  function initHeroPixelBounce() {
-    if (frameId) {
-      cancelAnimationFrame(frameId)
-      frameId = undefined
-    }
-
-    resizeObserver?.disconnect()
-    resizeObserver = undefined
-
-    const arena = document.querySelector<HTMLElement>("[data-hero-pixel-arena]")
-    if (!arena) return
-
-    const prefersReducedMotion = window.matchMedia(
-      "(prefers-reduced-motion: reduce)"
-    ).matches
-    const cols = Number(arena.dataset.cols)
-    const rows = Number(arena.dataset.rows)
-    const pixelData: PixelData[] = arena.dataset.pixels
-      ? JSON.parse(arena.dataset.pixels)
-      : []
-    const elements = Array.from(
-      arena.querySelectorAll<HTMLDivElement>("[data-hero-pixel]")
-    )
-
-    if (!cols || !rows || pixelData.length === 0 || elements.length === 0)
-      return
-
-    const bodies: PixelBody[] = []
-
-    const layout = () => {
-      const width = arena.clientWidth
-      const height = arena.clientHeight
-      const baseUnit = Math.min(width / cols, height / rows)
-
-      pixelData.forEach((pixel, index) => {
-        const el = elements[index]
-        if (!el) return
-
-        const tier = pixel.tier
-        const size = baseUnit * TIER_CONFIG[tier].scale
-        const startX = pixel.col * baseUnit + (baseUnit - size) / 2
-        const startY = pixel.row * baseUnit + (baseUnit - size) / 2
-        let body = bodies[index]
-
-        if (!body) {
-          const velocity = randomSpeed(tier)
-          body = {
-            el,
-            x: startX,
-            y: startY,
-            vx: velocity.vx,
-            vy: velocity.vy,
-            size,
-            tier,
-          }
-          bodies[index] = body
-        } else {
-          body.size = size
-          body.tier = tier
-          body.x = Math.min(Math.max(body.x, 0), Math.max(0, width - size))
-          body.y = Math.min(Math.max(body.y, 0), Math.max(0, height - size))
-        }
-
-        applyTransform(body)
+      parts.map((part) => {
+        const shape = faces(part)
+        return (
+          <g
+            class="part"
+            data-finish={part.finish}
+            data-lift={part.lift}
+            style={part.lift ? `--lift: -${part.lift}px` : undefined}
+          >
+            <polygon class="left-face" points={shape.left} />
+            <polygon class="right-face" points={shape.right} />
+            <polygon class="top-face" points={shape.top} />
+            {part.pins && (
+              <g class="pins">
+                {[5.95, 6.2, 6.45, 6.7, 6.95].map((x) => (
+                  <polyline points={points([x, 4.25, 0.58], [x, 4.25, 0.2])} />
+                ))}
+              </g>
+            )}
+          </g>
+        )
       })
-
-      return { width, height, baseUnit }
     }
+    <g class="axis" transform="translate(159 224)">
+      <path d="M0 0V-20M0 0l18 9M0 0l-18 9"></path>
+      <circle r="1.5"></circle>
+    </g>
+  </svg>
+</div>
 
-    let bounds = layout()
+<style>
+  @reference "../../styles/global.css";
 
-    resizeObserver = new ResizeObserver(() => {
-      bounds = layout()
-    })
-    resizeObserver.observe(arena)
-
-    if (prefersReducedMotion) return
-
-    const step = () => {
-      const { width, height } = bounds
-
-      for (const body of bodies) {
-        body.x += body.vx
-        body.y += body.vy
-        bounceOffWalls(body, width, height)
-        body.x = Math.max(0, Math.min(body.x, width - body.size))
-        body.y = Math.max(0, Math.min(body.y, height - body.size))
-        clampSpeed(body)
-      }
-
-      for (let i = 0; i < bodies.length; i++) {
-        for (let j = i + 1; j < bodies.length; j++) {
-          resolveCollision(bodies[i], bodies[j])
-        }
-      }
-
-      for (const body of bodies) {
-        clampSpeed(body)
-        applyTransform(body)
-      }
-
-      frameId = requestAnimationFrame(step)
-    }
-
-    frameId = requestAnimationFrame(step)
+  .assembly {
+    position: relative;
+    display: grid;
+    grid-row-start: 3;
+    min-height: 0;
+    overflow: hidden;
+    place-items: center;
+    background-color: var(--color-brand-red);
   }
 
-  document.addEventListener("astro:page-load", initHeroPixelBounce)
-  initHeroPixelBounce()
-</script>
+  .assembly-frame {
+    position: absolute;
+    inset: clamp(8px, 2.5vw, 24px);
+    border: 1px solid color-mix(in srgb, var(--color-cream) 35%, transparent);
+    background-image:
+      linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+      linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+    background-size: 24px 24px;
+    background-position: center;
+    --grid-line: color-mix(in srgb, var(--color-cream) 11%, transparent);
+  }
+
+  .assembly-drawing {
+    position: absolute;
+    inset: 8px 0;
+    margin: auto;
+    width: min(94%, 860px);
+    height: calc(100% - 16px);
+    overflow: visible;
+  }
+
+  .draft-lines,
+  .alignment,
+  .axis {
+    stroke: var(--color-cream);
+    stroke-width: 1;
+    opacity: 0.55;
+  }
+
+  .alignment {
+    stroke-dasharray: 3 3;
+    opacity: 0.72;
+  }
+
+  .axis circle {
+    fill: var(--color-cream);
+  }
+
+  .part {
+    stroke: #740600;
+    stroke-width: 1;
+    stroke-linejoin: round;
+  }
+
+  [data-finish="board"] {
+    --top: #a92b20;
+    --left: #7e1813;
+    --right: #63120f;
+  }
+
+  [data-finish="cream"] {
+    --top: var(--color-sand);
+    --left: theme(--color-peach);
+    --right: #ce7b61;
+  }
+
+  [data-finish="peach"] {
+    --top: theme(--color-peach);
+    --left: #cf775b;
+    --right: #aa4634;
+  }
+
+  [data-finish="red"] {
+    --top: #eb6c55;
+    --left: #c64936;
+    --right: #9e2018;
+  }
+
+  .top-face {
+    fill: var(--top);
+  }
+  .left-face {
+    fill: var(--left);
+  }
+  .right-face {
+    fill: var(--right);
+  }
+
+  .traces,
+  .pins {
+    stroke: var(--color-sand);
+    stroke-width: 1;
+    opacity: 0.85;
+  }
+
+  .traces polygon {
+    fill: theme(--color-peach);
+  }
+
+  @media (min-width: 768px) {
+    .assembly {
+      grid-column: span 2 / span 2;
+      grid-row-start: 2;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    [data-lift] {
+      animation: align-part 720ms var(--ease-motion-out) both;
+    }
+
+    [data-finish="red"][data-lift] {
+      animation-delay: 70ms;
+    }
+    [data-finish="cream"][data-lift] {
+      animation-delay: 140ms;
+    }
+
+    @keyframes align-part {
+      from {
+        transform: translateY(var(--lift));
+        opacity: 0.65;
+      }
+      to {
+        transform: translateY(0);
+        opacity: 1;
+      }
+    }
+  }
+</style>

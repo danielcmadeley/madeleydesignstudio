@@ -12,6 +12,7 @@ interface Props {
   title?: string
   description?: string
   ogImage?: string
+  noindex?: boolean
   /** Show the red call-to-action band above Go deeper (inner pages). */
   ctaBand?: boolean
 }
@@ -21,6 +22,7 @@ const {
   title,
   description,
   ogImage,
+  noindex = false,
   ctaBand = false,
 } = Astro.props
 
@@ -29,11 +31,10 @@ const pageTitle = title
   : siteSettings.defaultTitle
 const pageDescription = description ?? siteSettings.defaultDescription
 const canonicalUrl = new URL(Astro.url.pathname, Astro.site)
-const socialImage =
-  ogImage ??
-  (siteSettings.ogImage
-    ? imageUrl(siteSettings.ogImage, 1200)
-    : new URL("/og-image.png", Astro.site).href)
+const defaultSocialImage = siteSettings.ogImage
+  ? imageUrl(siteSettings.ogImage, 1200)
+  : new URL("/og-image.png", Astro.site).href
+const socialImage = ogImage ?? defaultSocialImage
 
 const structuredData = {
   "@context": "https://schema.org",
@@ -43,7 +44,7 @@ const structuredData = {
       "@id": new URL("/#organization", Astro.site).href,
       name: "Madeley Design Studio",
       url: Astro.site?.href,
-      logo: socialImage,
+      logo: defaultSocialImage,
       email: "hello@madeleydesignstudio.com",
     },
     {
@@ -62,7 +63,13 @@ const structuredData = {
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="canonical" href={canonicalUrl} />
+    {
+      noindex ? (
+        <meta name="robots" content="noindex" />
+      ) : (
+        <link rel="canonical" href={canonicalUrl} />
+      )
+    }
     <link rel="sitemap" href="/sitemap-index.xml" />
     <script is:inline>
       // Opt in to entrance animations before first paint (see scripts/motion.ts).
@@ -95,21 +102,30 @@ const structuredData = {
     }
     <meta name="twitter:image" content={socialImage} />
     <script
+      is:inline
       type="application/ld+json"
-      set:html={JSON.stringify(structuredData)}
+      set:html={JSON.stringify(structuredData).replaceAll("<", "\\u003c")}
     />
   </head>
   <body>
+    <a
+      href="#main-content"
+      class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[60] focus:bg-brand-red focus:px-4 focus:py-2 focus:text-cream"
+    >
+      Skip to content
+    </a>
     <Header siteSettings={siteSettings} />
-    <slot />
-    {
-      ctaBand && (
-        <CtaBand
-          band={siteSettings.ctaBand}
-          email={siteSettings.footer.email}
-        />
-      )
-    }
+    <main id="main-content" tabindex="-1">
+      <slot />
+      {
+        ctaBand && (
+          <CtaBand
+            band={siteSettings.ctaBand}
+            email={siteSettings.footer.email}
+          />
+        )
+      }
+    </main>
     <GoDeeper goDeeper={siteSettings.goDeeper} />
     <Footer footer={siteSettings.footer} siteName={siteSettings.siteName} />
     <script>

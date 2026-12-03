@@ -76,6 +76,7 @@
 }
 
 @theme inline {
+  --ease-motion-out: cubic-bezier(0.23, 1, 0.32, 1);
   --font-sans: "Gabarito Variable", sans-serif;
   --font-heading: "Gabarito Variable", sans-serif;
   --font-mono: "JetBrains Mono Variable", ui-monospace, monospace;
@@ -161,13 +162,22 @@
 
 /* Entrance states for scripts/motion.ts — only when motion is allowed. */
 .motion [data-reveal],
-.motion [data-reveal-item],
+.motion [data-reveal-item] {
+  opacity: 0;
+  transform: translateY(12px);
+}
 .motion [data-hero-line] {
   opacity: 0;
   transform: translateY(24px);
 }
 .motion [data-hero-title]:not([data-split]) {
   opacity: 0;
+}
+
+@custom-variant fine-motion {
+  @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    @slot;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

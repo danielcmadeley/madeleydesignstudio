@@ -1,0 +1,58 @@
+---
+import type { HeroSlideView } from "@/lib/sanity/types"
+
+interface Props {
+  lead: string
+  slides: Pick<HeroSlideView, "id" | "kineticEnding" | "pillarLabel">[]
+}
+
+const { lead, slides } = Astro.props
+---
+
+{
+  slides.length > 0 && (
+    <section
+      aria-labelledby="work-index-heading"
+      class="border-b border-brand-red bg-code text-cream"
+    >
+      <div class="mx-auto grid max-w-[1600px] items-start gap-8 px-6 py-14 md:gap-10 md:px-[60px] md:py-20 lg:grid-cols-[minmax(0,4fr)_minmax(0,5fr)] lg:gap-16">
+        <h2
+          id="work-index-heading"
+          class="max-w-[14ch] text-[clamp(2.5rem,5vw,5.25rem)] leading-[0.99] font-bold tracking-[-0.035em] text-balance"
+        >
+          {lead}
+        </h2>
+
+        <ul class="m-0 list-none border-t border-cream/30 p-0">
+          {slides.map((slide) => (
+            <li class="border-b border-cream/30">
+              <a
+                href={`#way-${slide.id}`}
+                class="group grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-1 px-1 py-5 no-underline transition-colors duration-160 hover:bg-cream/5 focus-visible:bg-cream/5 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-peach sm:px-4"
+              >
+                <span class="text-sm font-medium text-peach">
+                  {slide.pillarLabel}
+                </span>
+                <span class="col-start-1 row-start-2 text-[clamp(1.625rem,3vw,3rem)] leading-tight font-medium tracking-tight text-cream">
+                  {slide.kineticEnding}
+                </span>
+                <svg
+                  class="col-start-2 row-span-2 row-start-1 size-6 text-peach transition-transform duration-160 ease-motion-out fine-motion:group-hover:translate-x-1"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  aria-hidden="true"
+                >
+                  <path
+                    d="M3 12h17m-6-6 6 6-6 6"
+                    stroke="currentColor"
+                    stroke-width="1.5"
+                  />
+                </svg>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  )
+}

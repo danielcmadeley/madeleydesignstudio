@@ -259,13 +259,25 @@ const steps: [number, number, string][] = [
   import gsap from "gsap"
 
   let ctx: gsap.Context | undefined
+  let lifecycle: AbortController | undefined
+  let mounted: HTMLElement | null = null
+  const motionHover = window.matchMedia(
+    "(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)"
+  )
+
+  function teardown() {
+    lifecycle?.abort()
+    ctx?.revert()
+    mounted = null
+  }
 
   function initBlockHover() {
-    ctx?.revert()
-
     const section = document.querySelector<HTMLElement>("[data-blocks-section]")
-    if (!section) return
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return
+    if (!section || section === mounted || !motionHover.matches) return
+    teardown()
+    mounted = section
+    lifecycle = new AbortController()
+    const { signal } = lifecycle
 
     ctx = gsap.context(() => {
       section.querySelectorAll<HTMLElement>("[data-block]").forEach((block) => {
@@ -276,17 +288,32 @@ const steps: [number, number, string][] = [
         const timeline = gsap
           .timeline({
             paused: true,
-            defaults: { duration: 0.45, ease: "power3.out" },
+            defaults: { duration: 0.16, ease: "power3.out" },
           })
           .to(bar, { scaleX: 1 }, 0)
           .to(label, { x: () => bar.offsetWidth }, 0)
 
-        block.addEventListener("mouseenter", () => timeline.play())
-        block.addEventListener("mouseleave", () => timeline.reverse())
+        block.addEventListener(
+          "pointerenter",
+          (event) => {
+            if (event.pointerType !== "mouse") return
+            if (!timeline.progress()) timeline.invalidate()
+            timeline.play()
+          },
+          { signal }
+        )
+        block.addEventListener("pointerleave", () => timeline.reverse(), {
+          signal,
+        })
       })
     }, section)
   }
 
   document.addEventListener("astro:page-load", initBlockHover)
+  document.addEventListener("astro:before-swap", teardown)
+  motionHover.addEventListener("change", () => {
+    teardown()
+    initBlockHover()
+  })
   initBlockHover()
 </script>

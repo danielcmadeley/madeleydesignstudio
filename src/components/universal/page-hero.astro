@@ -5,9 +5,10 @@ import { imageDimensions, imageSrcSet, imageUrl } from "@/lib/sanity/image"
 interface Props {
   hero: PageHeroContent
   variant?: "light" | "dark"
+  compact?: boolean
 }
 
-const { hero, variant = "light" } = Astro.props
+const { hero, variant = "light", compact = false } = Astro.props
 const dims = hero.image ? imageDimensions(hero.image) : undefined
 const dark = variant === "dark"
 ---
@@ -22,9 +23,10 @@ const dark = variant === "dark"
   <div
     class:list={[
       "relative mx-auto max-w-[1716px] px-6 pt-16 md:px-[60px] md:pt-24",
-      dark ? "pb-16 md:min-h-[620px] md:pb-24" : "pb-10 md:pb-14",
+      dark && !compact ? "pb-16 md:min-h-[620px] md:pb-24" : "pb-10 md:pb-14",
     ]}
   >
+    <slot name="navigation" />
     <div
       class:list={[
         "relative z-10 grid items-end gap-8",
@@ -33,20 +35,25 @@ const dark = variant === "dark"
       ]}
     >
       <div>
-        <p
-          data-hero-line
-          class:list={[
-            "mb-4 text-[12px] font-semibold tracking-[0.1em] uppercase",
-            dark ? "text-peach" : "text-brand-red",
-          ]}
-        >
-          {hero.eyebrow}
-        </p>
+        {
+          hero.eyebrow && (
+            <p
+              data-hero-line
+              class:list={[
+                "mb-4 text-[12px] font-semibold tracking-[0.1em] uppercase",
+                dark ? "text-peach" : "text-brand-red",
+              ]}
+            >
+              {hero.eyebrow}
+            </p>
+          )
+        }
         <h1
           data-hero-title
           class:list={[
             "leading-[0.98] font-bold tracking-tight",
-            dark
+            compact && "[overflow-wrap:anywhere]",
+            dark && !compact
               ? "text-[clamp(4rem,11vw,10rem)]"
               : "max-w-[1000px] text-[clamp(2.5rem,6vw,5.5rem)]",
           ]}

@@ -14,14 +14,14 @@ const FROM_EMAIL = "madeleydesignstudio <daniel@madeleydesignstudio.com>"
 const MAX_OPTION_LENGTH = 60
 
 interface InquiryPayload {
-  name?: string
-  email?: string
-  company?: string
+  name?: unknown
+  email?: unknown
+  company?: unknown
   needs?: unknown
   budget?: unknown
   timeline?: unknown
-  message?: string
-  website?: string
+  message?: unknown
+  website?: unknown
 }
 
 function jsonResponse(body: object, status: number): Response {
@@ -34,7 +34,11 @@ function jsonResponse(body: object, status: number): Response {
 export const POST: APIRoute = async ({ request }) => {
   let payload: InquiryPayload
   try {
-    payload = await request.json()
+    const body: unknown = await request.json()
+    if (typeof body !== "object" || body === null || Array.isArray(body)) {
+      return jsonResponse({ error: "Invalid request body." }, 400)
+    }
+    payload = body
   } catch {
     return jsonResponse({ error: "Invalid request body." }, 400)
   }
@@ -44,10 +48,12 @@ export const POST: APIRoute = async ({ request }) => {
     return jsonResponse({ ok: true }, 200)
   }
 
-  const name = payload.name?.trim() ?? ""
-  const email = payload.email?.trim() ?? ""
-  const company = payload.company?.trim() ?? ""
-  const message = payload.message?.trim() ?? ""
+  const text = (value: unknown) =>
+    typeof value === "string" ? value.trim() : ""
+  const name = text(payload.name)
+  const email = text(payload.email)
+  const company = text(payload.company)
+  const message = text(payload.message)
 
   const option = (value: unknown) =>
     typeof value === "string" && value.trim().length <= MAX_OPTION_LENGTH

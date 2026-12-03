@@ -1,0 +1,30 @@
+---
+import Layout from "@/layouts/main.astro"
+import Chip from "@/components/universal/chip.astro"
+import PageHero from "@/components/universal/page-hero.astro"
+import { getSiteSettings } from "@/lib/sanity/content"
+
+const siteSettings = await getSiteSettings()
+const hero = {
+  eyebrow: "404",
+  heading: "Page not found",
+  body: "The address may have changed. Head back to the home page, or pick up where you left off in the Studio or the Forge.",
+}
+---
+
+<Layout
+  siteSettings={siteSettings}
+  title={hero.heading}
+  description={hero.body}
+  noindex
+>
+  <PageHero hero={hero} compact>
+    <div
+      class="mx-auto flex max-w-[1716px] flex-wrap gap-3 px-6 pb-16 md:px-[60px] md:pb-24"
+    >
+      <Chip href="/" label="Back to home" variant="dark" />
+      <Chip href="/studio" label="Explore the Studio" />
+      <Chip href="/forge" label="Explore the Forge" />
+    </div>
+  </PageHero>
+</Layout>

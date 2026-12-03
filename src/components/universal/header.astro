@@ -25,7 +25,7 @@ const navLinks = [
 >
   <a
     href="/"
-    class="flex items-center pl-6 font-heading text-sm font-bold lowercase no-underline"
+    class="flex items-center px-2 font-heading text-xs font-bold lowercase no-underline sm:pr-0 sm:pl-6 sm:text-sm"
   >
     <span class="text-charcoal">{siteNamePrefix}</span>
     {siteNameSuffix && <span class="text-brand-red">{siteNameSuffix}</span>}
@@ -37,7 +37,7 @@ const navLinks = [
           <a
             href={link.href}
             aria-current={path.startsWith(link.href) ? "page" : undefined}
-            class="relative flex h-full items-center border-l border-brand-red px-4 text-sm text-charcoal lowercase no-underline transition-colors hover:bg-sand hover:text-brand-red aria-[current=page]:bg-sand aria-[current=page]:text-brand-red sm:px-6"
+            class="relative flex h-full items-center border-l border-brand-red px-1.5 text-xs text-charcoal lowercase no-underline transition-colors hover:bg-sand hover:text-brand-red aria-[current=page]:bg-sand aria-[current=page]:text-brand-red min-[390px]:px-2 sm:px-6 sm:text-sm"
           >
             {link.label}
           </a>
@@ -49,7 +49,7 @@ const navLinks = [
       target={headerCta.openInNewTab ? "_blank" : undefined}
       rel={headerCta.openInNewTab ? "noreferrer noopener" : undefined}
       data-magnetic
-      class="group flex h-full items-center gap-3 border-l border-brand-red bg-brand-red px-4 text-sm whitespace-nowrap text-white lowercase no-underline transition-colors hover:bg-[#9E0000] sm:px-6"
+      class="group flex h-full items-center gap-3 border-l border-brand-red bg-brand-red px-1.5 text-xs leading-tight text-white lowercase no-underline transition-colors hover:bg-[#9E0000] min-[390px]:px-2 sm:px-6 sm:text-sm sm:whitespace-nowrap"
     >
       {headerCta.label}
       <svg
@@ -59,7 +59,7 @@ const navLinks = [
         fill="none"
         xmlns="http://www.w3.org/2000/svg"
         aria-hidden="true"
-        class="transition-transform duration-300 group-hover:translate-x-1"
+        class="hidden transition-transform duration-160 ease-motion-out sm:block fine-motion:group-hover:translate-x-1"
       >
         <path
           d="M0 5H19M19 5L14.5 0.5M19 5L14.5 9.5"

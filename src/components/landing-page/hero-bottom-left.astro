@@ -10,21 +10,23 @@ const { products } = Astro.props
 
 <section
   data-hero-bottom-left
-  class="relative col-span-1 row-start-2 flex min-h-0 flex-col justify-end gap-3 border-t border-brand-red px-6 pb-8 will-change-transform md:px-8 md:pb-10"
+  class="relative row-start-4 flex min-h-0 min-w-0 flex-col justify-end gap-2 border-t border-brand-red px-6 py-4 md:row-start-2 md:gap-3 md:px-4 md:pb-10 lg:px-6 xl:px-8"
 >
   <p class="text-sm font-medium">Featured Designs</p>
 
-  <div class="flex items-stretch rounded-[4px] border border-peach bg-sand">
+  <div
+    class="flex min-w-0 items-stretch rounded-[4px] border border-peach bg-sand"
+  >
     <div class="grid min-w-0 flex-1" aria-live="polite">
       {
         products.map((product, index) => (
           <a
-            href={product.url ?? "/forge"}
+            href={product.detailHref ?? product.url ?? "/forge"}
             data-featured={index}
             aria-hidden={index === 0 ? undefined : "true"}
             tabindex={index === 0 ? undefined : -1}
             class:list={[
-              "col-start-1 row-start-1 flex items-center gap-4 p-3 no-underline transition-opacity duration-300",
+              "col-start-1 row-start-1 flex min-w-0 items-center gap-3 p-2 no-underline transition-opacity duration-200 ease-motion-out lg:gap-4 lg:p-3",
               index === 0 ? "opacity-100" : "pointer-events-none opacity-0",
             ]}
           >
@@ -35,14 +37,14 @@ const { products } = Astro.props
               height="64"
               loading="lazy"
               decoding="async"
-              class="size-14 shrink-0 object-contain"
+              class="size-10 shrink-0 object-contain lg:size-12 xl:size-14"
             />
             <span class="min-w-0">
               <span class="block font-mono text-[10px] text-brand-red">
                 {String(index + 1).padStart(2, "0")} /{" "}
                 {String(products.length).padStart(2, "0")}
               </span>
-              <span class="block text-lg leading-tight font-bold">
+              <span class="block truncate text-lg leading-tight font-bold">
                 {product.name}
               </span>
               <span class="block truncate text-xs">

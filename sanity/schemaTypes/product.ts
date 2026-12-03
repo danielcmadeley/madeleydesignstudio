@@ -1,10 +1,13 @@
 import { defineField, defineType } from "sanity"
+import { detailField, detailSlug } from "./objects/detail"
 
 export const product = defineType({
   name: "product",
   title: "Forge product",
   type: "document",
   fields: [
+    detailSlug,
+    detailField,
     defineField({
       name: "name",
       title: "Name",

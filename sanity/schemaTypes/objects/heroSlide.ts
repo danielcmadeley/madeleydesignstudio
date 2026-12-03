@@ -56,6 +56,12 @@ export const heroSlide = defineType({
       type: "string",
     }),
     defineField({
+      name: "continuationTagline",
+      title: "Continuation tagline",
+      description: "The line shown below the artwork for this slide.",
+      type: "string",
+    }),
+    defineField({
       name: "kineticEnding",
       title: "Rotating statement ending",
       description:

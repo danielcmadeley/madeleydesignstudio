@@ -1,6 +1,9 @@
 import { createClient, type SanityClient } from "@sanity/client"
 import { readFileSync } from "node:fs"
 import { join } from "node:path"
+import { heroTaglines } from "../src/lib/sanity/hero-taglines"
+import { forgeDetails, studioDetails } from "../src/lib/sanity/detail-copy"
+import { detailFields } from "./detail-fields"
 
 const projectId = process.env.PUBLIC_SANITY_PROJECT_ID ?? "a0grmhhc"
 const dataset = process.env.PUBLIC_SANITY_DATASET ?? "production"
@@ -281,6 +284,7 @@ async function main() {
       },
       continuationImageAlt: `${vertical.label} continuation graphic`,
       kineticEnding: vertical.kineticEnding,
+      continuationTagline: heroTaglines[vertical.id],
       pillarLabel: "pillarLabel" in vertical ? vertical.pillarLabel : undefined,
       pillarHeading:
         "pillarHeading" in vertical ? vertical.pillarHeading : undefined,
@@ -429,6 +433,7 @@ async function main() {
     )
     await client.createOrReplace({
       _id: `product-${product.id}`,
+      ...detailFields(product.id, forgeDetails[product.id]),
       _type: "product",
       name: product.name,
       order: index + 1,
@@ -485,6 +490,7 @@ async function main() {
     services: services.map((service) => ({
       _type: "service",
       _key: service.id,
+      ...detailFields(service.id, studioDetails[service.id]),
       title: service.title,
       tag: "tag" in service ? service.tag : undefined,
       description: service.description,

@@ -9,6 +9,7 @@ import {
   getStudioPage,
 } from "@/lib/sanity/content"
 import { imageSrcSet, imageUrl } from "@/lib/sanity/image"
+import { studioEntries } from "@/lib/sanity/details"
 
 const [siteSettings, page, home] = await Promise.all([
   getSiteSettings(),
@@ -16,6 +17,24 @@ const [siteSettings, page, home] = await Promise.all([
   getHomePage(),
 ])
 const pad = (n: number) => String(n + 1).padStart(2, "0")
+const detailLinks = new Map(
+  studioEntries(home.services).map(({ item, slug }) => [
+    item,
+    `/studio/${slug}`,
+  ])
+)
+const processExamples: Record<string, { key: string; label: string }> = {
+  discover: { key: "ui-ux-design", label: "See a workflow research example" },
+  shape: { key: "marketing-sites", label: "See how a site is scoped" },
+  build: {
+    key: "software-development",
+    label: "See a build and acceptance example",
+  },
+  support: {
+    key: "aec-software",
+    label: "See what calculation handover includes",
+  },
+}
 ---
 
 <Layout
@@ -40,8 +59,20 @@ const pad = (n: number) => String(n + 1).padStart(2, "0")
               <span class="pt-2 text-sm font-semibold text-brand-red">
                 {pad(index)}
               </span>
-              <h3 class="text-[clamp(1.6rem,2.6vw,2.4rem)] leading-tight font-bold tracking-tight transition-transform duration-500 group-hover:translate-x-2">
-                {service.title}
+              <h3 class="text-[clamp(1.6rem,2.6vw,2.4rem)] leading-tight font-bold tracking-tight transition-transform duration-160 ease-motion-out fine-motion:group-hover:translate-x-1">
+                {detailLinks.has(service) ? (
+                  <a
+                    href={detailLinks.get(service)}
+                    class="text-ink underline decoration-hairline underline-offset-4 hover:decoration-brand-red"
+                  >
+                    {service.title}{" "}
+                    <span aria-hidden="true" class="text-brand-red">
+                      ›
+                    </span>
+                  </a>
+                ) : (
+                  service.title
+                )}
               </h3>
               <p class="max-w-[460px] pt-1 leading-relaxed">
                 {service.description}
@@ -73,25 +104,39 @@ const pad = (n: number) => String(n + 1).padStart(2, "0")
         class="mt-16 grid gap-10 sm:grid-cols-2 lg:grid-cols-4 lg:gap-8"
       >
         {
-          page.processSteps.map((step, index) => (
-            <li data-reveal class="relative">
-              <div class="relative mb-6 h-3">
-                <span
-                  data-process-line
-                  class="absolute top-1/2 right-0 left-0 h-px origin-left bg-cream/25"
-                />
-                <span
-                  data-process-dot
-                  class="absolute top-0 left-0 size-3 bg-brand-red"
-                />
-              </div>
-              <p class="mb-2 text-xs text-cream/70">{pad(index)}</p>
-              <h3 class="mb-3 text-3xl font-bold">{step.label}</h3>
-              <p class="max-w-[340px] leading-relaxed text-cream/85">
-                {step.text}
-              </p>
-            </li>
-          ))
+          page.processSteps.map((step, index) => {
+            const example = step._key ? processExamples[step._key] : undefined
+            const service =
+              example && home.services.find((item) => item._key === example.key)
+            const href = service && detailLinks.get(service)
+            return (
+              <li data-reveal class="relative">
+                <div class="relative mb-6 h-3">
+                  <span
+                    data-process-line
+                    class="absolute top-1/2 right-0 left-0 h-px origin-left bg-cream/25"
+                  />
+                  <span
+                    data-process-dot
+                    class="absolute top-0 left-0 size-3 bg-brand-red"
+                  />
+                </div>
+                <p class="mb-2 text-xs text-cream/70">{pad(index)}</p>
+                <h3 class="mb-3 text-3xl font-bold">{step.label}</h3>
+                <p class="max-w-[340px] leading-relaxed text-cream/85">
+                  {step.text}
+                </p>
+                {href && example && (
+                  <a
+                    href={`${href}#process`}
+                    class="mt-4 inline-block text-sm text-peach underline underline-offset-4"
+                  >
+                    {example.label}
+                  </a>
+                )}
+              </li>
+            )
+          })
         }
       </ol>
     </div>
@@ -116,7 +161,7 @@ const pad = (n: number) => String(n + 1).padStart(2, "0")
                   alt={item.imageAlt ?? ""}
                   loading="lazy"
                   decoding="async"
-                  class="size-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]"
+                  class="size-full object-cover transition-transform duration-200 ease-[ease] fine-motion:group-hover:scale-[1.03]"
                 />
               </div>
               <span class="mt-6 inline-block border border-brand-red px-2 py-0.5 text-[11px] text-brand-red">
@@ -126,7 +171,7 @@ const pad = (n: number) => String(n + 1).padStart(2, "0")
                 {item.title}
                 <span
                   aria-hidden="true"
-                  class="text-2xl text-brand-red opacity-0 transition-all duration-300 group-hover:translate-x-1 group-hover:opacity-100"
+                  class="text-2xl text-brand-red transition-transform duration-160 ease-motion-out fine-motion:group-hover:translate-x-1"
                 >
                   ⟶
                 </span>

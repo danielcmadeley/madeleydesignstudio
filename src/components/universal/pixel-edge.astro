@@ -45,13 +45,13 @@ profile.forEach((height, col) => {
       <span
         data-pixel-tile
         class="absolute"
-        style={`left: ${(tile.col / cols) * 100}%; bottom: ${(tile.row / 3) * 100}%; width: calc(${100 / cols}% + 1px); height: calc(${100 / 3}% + 1px); background-color: ${tile.fill}`}
+        style={`left: ${(tile.col / cols) * 100}%; bottom: ${(tile.row / 3) * 100}%; width: calc(${100 / cols}% + ${tile.col === cols - 1 ? 0 : 1}px); height: calc(${100 / 3}% + 1px); background-color: ${tile.fill}`}
       />
     ))
   }
   <span
     data-bob
-    class="absolute bottom-full left-[94.2%] block w-[22px] md:w-[30px]"
+    class="absolute right-0 bottom-full block w-[22px] md:right-auto md:left-[94.2%] md:w-[30px]"
   >
     <PixelIcon name="robot" width={40} class="h-auto w-full" />
   </span>

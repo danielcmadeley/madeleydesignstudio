@@ -1,4 +1,5 @@
 import { ctaLink } from "./objects/ctaLink"
+import { pageDetail } from "./objects/detail"
 import { footerColumn } from "./objects/footerColumn"
 import { heroSlide } from "./objects/heroSlide"
 import { labelledText } from "./objects/labelledText"
@@ -23,6 +24,7 @@ import { siteSettings } from "./siteSettings"
 
 export const schemaTypes = [
   ctaLink,
+  pageDetail,
   sectionIntro,
   labelledText,
   principle,

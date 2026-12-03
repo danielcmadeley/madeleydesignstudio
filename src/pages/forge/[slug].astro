@@ -1,0 +1,27 @@
+---
+import type { GetStaticPaths } from "astro"
+import DetailPage from "@/components/universal/detail-page.astro"
+import { getForgeProducts, getSiteSettings } from "@/lib/sanity/content"
+import { forgeEntries } from "@/lib/sanity/details"
+
+export const getStaticPaths = (async () => {
+  const [products, siteSettings] = await Promise.all([
+    getForgeProducts(),
+    getSiteSettings(),
+  ])
+  return forgeEntries(products).map(({ slug, item, copy }) => ({
+    params: { slug },
+    props: { item, copy, siteSettings },
+  }))
+}) satisfies GetStaticPaths
+
+const { item, copy, siteSettings } = Astro.props
+---
+
+<DetailPage
+  siteSettings={siteSettings}
+  title={item.name}
+  summary={item.description ?? item.summary}
+  copy={copy}
+  product={item}
+/>

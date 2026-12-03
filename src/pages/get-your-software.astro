@@ -12,7 +12,7 @@ const email = siteSettings.footer.email
 const art = hero.image ? imageDimensions(hero.image) : undefined
 
 const inputClasses =
-  "w-full rounded-[3px] border border-hairline bg-sand px-4 py-3 text-ink transition-colors placeholder:text-ink/45 focus:border-brand-red focus:outline-none"
+  "w-full rounded-[3px] border border-hairline bg-sand px-4 py-3 text-ink transition-colors placeholder:text-ink/75 focus:border-brand-red focus:outline-2 focus:outline-offset-2 focus:outline-brand-red"
 const labelClasses = "mb-2 block text-sm font-medium"
 const chipGroups = [
   {
@@ -71,6 +71,8 @@ const chipGroups = [
 
         <form
           id="inquiry-form"
+          method="post"
+          action="/api/get-your-software"
           class="mt-12 flex max-w-[960px] flex-col gap-7"
           novalidate
         >
@@ -82,6 +84,7 @@ const chipGroups = [
                 name="name"
                 type="text"
                 required
+                maxlength="200"
                 autocomplete="name"
                 placeholder="Jane Smith"
                 class={inputClasses}
@@ -94,6 +97,7 @@ const chipGroups = [
                 name="email"
                 type="email"
                 required
+                maxlength="320"
                 autocomplete="email"
                 placeholder="jane@practice.co.uk"
                 class={inputClasses}
@@ -126,7 +130,7 @@ const chipGroups = [
                         value={option}
                         class="peer sr-only"
                       />
-                      <span class="inline-block rounded-full border border-ink/60 px-4 py-2 text-sm transition-all duration-200 peer-checked:border-brand-red peer-checked:bg-brand-red peer-checked:text-cream peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-brand-red hover:border-brand-red hover:text-brand-red peer-checked:hover:text-cream active:scale-95">
+                      <span class="inline-block rounded-full border border-ink/60 px-4 py-2 text-sm peer-checked:border-brand-red peer-checked:bg-brand-red peer-checked:text-cream peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-brand-red hover:border-brand-red hover:text-brand-red peer-checked:hover:text-cream fine-motion:transition-[scale] fine-motion:duration-160 fine-motion:ease-motion-out fine-motion:active:scale-[0.97]">
                         {option}
                       </span>
                     </label>
@@ -161,18 +165,30 @@ const chipGroups = [
           <div class="flex flex-wrap items-center gap-5">
             <button
               type="submit"
+              disabled
               class="group inline-flex items-center gap-3 bg-brand-red px-6 py-3.5 font-medium text-cream transition-colors hover:bg-[#9E0000] disabled:opacity-60"
             >
               <span data-label>Send enquiry</span>
               <span
                 aria-hidden="true"
-                class="transition-transform group-hover:translate-x-1">⟶</span
+                class="transition-transform duration-160 ease-motion-out fine-motion:group-hover:translate-x-1"
+                >⟶</span
               >
             </button>
             <p id="inquiry-status" class="text-sm" role="status">
-              We'll never share your details.
+              We use these details to reply to your enquiry.
             </p>
           </div>
+          <noscript>
+            <p class="text-sm">
+              This form needs JavaScript. You can still
+              <a
+                href={`mailto:${email}`}
+                class="text-brand-red underline underline-offset-4"
+                >email your enquiry</a
+              >.
+            </p>
+          </noscript>
         </form>
       </div>
 
@@ -211,7 +227,7 @@ const chipGroups = [
                 {talk.cta.label}
                 <span
                   aria-hidden="true"
-                  class="transition-transform group-hover:translate-x-1"
+                  class="transition-transform duration-160 ease-motion-out fine-motion:group-hover:translate-x-1"
                 >
                   ⟶
                 </span>
@@ -264,6 +280,7 @@ const chipGroups = [
     const status = document.getElementById("inquiry-status") as HTMLElement
     const button = form.querySelector("button") as HTMLButtonElement
     const label = button.querySelector("[data-label]") as HTMLElement
+    button.disabled = false
 
     const say = (text: string, tone: "muted" | "error" | "ok") => {
       status.textContent = text
@@ -292,7 +309,7 @@ const chipGroups = [
       say("Sending your enquiry…", "muted")
 
       try {
-        const response = await fetch("/api/get-your-software", {
+        const response = await fetch(form.action, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({

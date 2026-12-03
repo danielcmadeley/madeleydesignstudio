@@ -1,0 +1,251 @@
+---
+import { Image } from "astro:assets"
+import type { ImageMetadata } from "astro"
+import Layout from "@/layouts/main.astro"
+import Chip from "@/components/universal/chip.astro"
+import PageHero from "@/components/universal/page-hero.astro"
+import PixelEdge from "@/components/universal/pixel-edge.astro"
+import SectionIntro from "@/components/universal/section-intro.astro"
+import { imageDimensions, imageSrcSet, imageUrl } from "@/lib/sanity/image"
+import type {
+  DetailContent,
+  ForgeProductContent,
+  SiteSettingsContent,
+} from "@/lib/sanity/types"
+
+interface Props {
+  siteSettings: SiteSettingsContent
+  title: string
+  summary: string
+  copy: DetailContent
+  serviceDeliverables?: string[]
+  localExample?: { image: ImageMetadata; alt: string; caption: string }
+  product?: ForgeProductContent
+}
+
+const {
+  siteSettings,
+  title,
+  summary,
+  copy,
+  serviceDeliverables,
+  product,
+  localExample,
+} = Astro.props
+const parent = product
+  ? { label: "Forge", href: "/forge" }
+  : { label: "Studio", href: "/studio" }
+const illustration = copy.image
+const dimensions = imageDimensions(illustration)
+const productDimensions = imageDimensions(product?.image)
+---
+
+<Layout
+  siteSettings={siteSettings}
+  title={`${title} — ${parent.label}`}
+  description={summary}
+  ogImage={imageUrl(illustration ?? product?.image, 1200) || undefined}
+>
+  <PageHero
+    hero={{ eyebrow: "", heading: title, body: summary }}
+    variant={product ? "dark" : "light"}
+    compact
+  >
+    <nav slot="navigation" aria-label="Parent page" class="relative z-10 mb-10">
+      <a
+        href={parent.href}
+        class:list={[
+          "inline-flex min-h-11 items-center gap-2 text-sm font-medium underline underline-offset-4",
+          product ? "text-peach" : "text-brand-red",
+        ]}
+      >
+        <span aria-hidden="true">←</span> Back to {parent.label}
+      </a>
+    </nav>
+  </PageHero>
+  <PixelEdge background={product ? "var(--color-charcoal)" : undefined} />
+
+  <section class="bg-cream py-16 md:py-24" aria-labelledby="detail-audience">
+    <div
+      class="mx-auto grid max-w-[1716px] gap-10 px-6 md:px-[60px] lg:grid-cols-[minmax(0,1fr)_minmax(0,.8fr)] lg:gap-20"
+    >
+      <div>
+        <SectionIntro
+          intro={{ heading: "Who it’s for" }}
+          id="detail-audience"
+        />
+        <p class="mt-5 max-w-[62ch] text-lg leading-relaxed">{copy.audience}</p>
+      </div>
+      {
+        product ? (
+          <div class="grid items-center gap-5 border-y border-hairline py-5 sm:grid-cols-[minmax(0,1fr)_120px]">
+            <div>
+              <Chip
+                label={product.status}
+                variant="outline-red"
+                size="sm"
+                arrow={false}
+              />
+              <h2 class="mt-4 text-2xl font-bold">On the bench now</h2>
+              <p class="mt-2 leading-relaxed">
+                {product.nowDetail ?? product.now}
+              </p>
+              {product.stack && (
+                <p class="mt-3 text-sm text-mute">{product.stack}</p>
+              )}
+            </div>
+            {product.image && (
+              <img
+                src={imageUrl(product.image, 240)}
+                srcset={imageSrcSet(product.image, [120, 240, 360])}
+                sizes="120px"
+                width={productDimensions?.width}
+                height={productDimensions?.height}
+                alt={product.imageAlt ?? ""}
+                class="h-auto w-[120px]"
+                loading="lazy"
+                decoding="async"
+              />
+            )}
+          </div>
+        ) : (
+          <div class="border-y border-hairline py-5">
+            <h2 class="text-2xl font-bold">What you get</h2>
+            <ul class="mt-4 space-y-2 pl-5 marker:text-brand-red">
+              {serviceDeliverables?.map((item) => (
+                <li class="list-disc">{item}</li>
+              ))}
+            </ul>
+          </div>
+        )
+      }
+    </div>
+  </section>
+
+  <section
+    class="border-y border-hairline bg-sand py-16 md:py-24"
+    aria-labelledby="detail-example"
+  >
+    <div class="mx-auto max-w-[1716px] px-6 md:px-[60px]">
+      <SectionIntro
+        intro={{
+          heading: copy.exampleTitle,
+          body: "An illustrative walkthrough.",
+        }}
+        id="detail-example"
+      />
+      {
+        illustration && (
+          <figure class="mt-8">
+            <img
+              src={imageUrl(illustration, 1280)}
+              srcset={imageSrcSet(illustration, [480, 800, 1280, 1600])}
+              sizes="(min-width: 1716px) 1596px, calc(100vw - 48px)"
+              width={dimensions?.width}
+              height={dimensions?.height}
+              alt={copy.imageAlt ?? ""}
+              class="block h-auto w-full border border-hairline"
+              loading="lazy"
+              decoding="async"
+            />
+            {copy.caption && (
+              <figcaption class="mt-3 text-sm text-mute">
+                {copy.caption}
+              </figcaption>
+            )}
+          </figure>
+        )
+      }
+      {
+        !illustration && localExample && (
+          <figure class="mt-8 hidden md:block">
+            <Image
+              src={localExample.image}
+              alt={localExample.alt}
+              width={Math.min(1280, localExample.image.width)}
+              class="block h-auto w-full border border-hairline"
+            />
+            <figcaption class="mt-3 text-sm text-mute">
+              {localExample.caption}
+            </figcaption>
+          </figure>
+        )
+      }
+      <ol
+        class="mt-8 grid border border-hairline bg-cream md:auto-cols-fr md:grid-flow-col"
+      >
+        {
+          copy.example.map((entry, index) => (
+            <li class="min-w-0 border-hairline p-6 not-first:border-t md:p-8 md:not-first:border-t-0 md:not-first:border-l">
+              <span class="font-mono text-sm text-brand-red">
+                {String(index + 1).padStart(2, "0")}
+              </span>
+              <h3 class="mt-4 text-2xl font-bold">{entry.label}</h3>
+              <p class="mt-3 leading-relaxed">{entry.text}</p>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </section>
+
+  <section
+    id="process"
+    class="scroll-mt-header bg-cream py-16 md:py-24"
+    aria-labelledby="detail-process"
+  >
+    <div class="mx-auto max-w-[1716px] px-6 md:px-[60px]">
+      <SectionIntro
+        intro={{ heading: product ? "How it works" : "How your project runs" }}
+        id="detail-process"
+      />
+      <dl class="mt-8 border-t border-hairline">
+        {
+          copy.steps.map((step) => (
+            <div class="grid gap-2 border-b border-hairline py-5 md:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] md:gap-10">
+              <dt class="text-xl font-bold">{step.label}</dt>
+              <dd class="max-w-[66ch] leading-relaxed">{step.text}</dd>
+            </div>
+          ))
+        }
+      </dl>
+      {
+        copy.limitations && (
+          <aside class="mt-8 max-w-[66ch] border border-hairline bg-sand p-6">
+            <h2 class="text-xl font-bold">Scope and limits</h2>
+            <p class="mt-2 leading-relaxed">{copy.limitations}</p>
+          </aside>
+        )
+      }
+      <div class="mt-10 flex flex-wrap gap-3">
+        {
+          !product && (
+            <Chip
+              label="Discuss your project"
+              href="/get-your-software"
+              variant="dark"
+            />
+          )
+        }
+        {
+          copy.related && (
+            <Chip
+              label={copy.related.label}
+              href={copy.related.url}
+              target={copy.related.openInNewTab ? "_blank" : undefined}
+            />
+          )
+        }
+        {
+          product && (
+            <Chip
+              label="More from the Forge"
+              href="/forge"
+              variant={copy.related ? "light" : "dark"}
+            />
+          )
+        }
+      </div>
+    </div>
+  </section>
+</Layout>

@@ -39,11 +39,11 @@ export default defineConfig({
   integrations: [
     react(),
     sitemap({
-      filter: (page) => !page.includes("/admin"),
+      filter: (page) => !page.includes("/admin") && !/\/404\/?$/.test(page),
     }),
     sanity({
-      projectId: "a0grmhhc",
-      dataset: "production",
+      projectId: process.env.PUBLIC_SANITY_PROJECT_ID ?? "a0grmhhc",
+      dataset: process.env.PUBLIC_SANITY_DATASET ?? "production",
       apiVersion: "2026-03-01",
       useCdn: false,
       studioBasePath: "/admin",

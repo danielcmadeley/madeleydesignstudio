@@ -58,7 +58,7 @@ const label = (status: string) =>
               <h3 class="text-2xl font-medium">{product.name}</h3>
               <p class="text-[15px] leading-relaxed">{product.summary}</p>
               <a
-                href={product.url ?? "/forge"}
+                href={product.detailHref ?? product.url ?? "/forge"}
                 class="mt-auto pt-2 font-semibold text-brand-red no-underline after:absolute after:inset-0 hover:underline"
                 aria-label={`Read more about ${product.name}`}
               >

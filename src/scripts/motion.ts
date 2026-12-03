@@ -36,18 +36,30 @@ const once = (trigger: Element, start = "top 88%") => ({
   toggleActions: "play complete complete complete",
 })
 let context: gsap.Context | undefined
+let lifecycle: AbortController | undefined
+const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)")
+const fineHover = window.matchMedia("(hover: hover) and (pointer: fine)")
 
 function splitWords(el: HTMLElement) {
   if (el.dataset.split) return el.querySelectorAll<HTMLElement>("[data-word]")
   el.dataset.split = "true"
   const words = (el.textContent ?? "").trim().split(/\s+/)
   el.setAttribute("aria-label", words.join(" "))
-  el.innerHTML = words
-    .map(
-      (word) =>
-        `<span aria-hidden="true" class="inline-block overflow-hidden pb-[0.08em] -mb-[0.08em] align-bottom"><span data-word class="inline-block">${word}</span></span>`
-    )
-    .join(" ")
+  const fragment = document.createDocumentFragment()
+  words.forEach((word, index) => {
+    if (index) fragment.append(" ")
+    const mask = document.createElement("span")
+    mask.className =
+      "inline-block overflow-hidden pb-[0.08em] -mb-[0.08em] align-bottom"
+    mask.setAttribute("aria-hidden", "true")
+    const span = document.createElement("span")
+    span.dataset.word = ""
+    span.className = "inline-block"
+    span.textContent = word
+    mask.append(span)
+    fragment.append(mask)
+  })
+  el.replaceChildren(fragment)
   return el.querySelectorAll<HTMLElement>("[data-word]")
 }
 
@@ -83,27 +95,29 @@ function heroIn() {
     })
 }
 
-function reveals() {
+function reveals(signal: AbortSignal) {
   gsap.utils.toArray<HTMLElement>("[data-reveal]").forEach((el) => {
-    gsap.to(el, {
+    const tween = gsap.to(el, {
       opacity: 1,
       y: 0,
-      duration: 0.9,
+      duration: 0.4,
       ease: EASE,
       scrollTrigger: once(el, "top 88%"),
     })
+    el.addEventListener("focusin", () => tween.progress(1), { signal })
   })
   gsap.utils.toArray<HTMLElement>("[data-reveal-group]").forEach((group) => {
     const items = group.querySelectorAll("[data-reveal-item]")
     if (!items.length) return
-    gsap.to(items, {
+    const tween = gsap.to(items, {
       opacity: 1,
       y: 0,
-      duration: 0.8,
+      duration: 0.4,
       ease: EASE,
-      stagger: 0.1,
+      stagger: { amount: Math.min(0.2, (items.length - 1) * 0.05) },
       scrollTrigger: once(group, "top 85%"),
     })
+    group.addEventListener("focusin", () => tween.progress(1), { signal })
   })
 }
 
@@ -212,33 +226,72 @@ function counters() {
   })
 }
 
-function idleLoops() {
-  gsap.utils.toArray<HTMLElement>("[data-bob]").forEach((el, i) => {
-    gsap.to(el, {
-      y: -6,
-      duration: 0.5,
-      ease: "steps(3)",
-      repeat: -1,
-      yoyo: true,
-      delay: i * 0.2,
+function idleLoops(signal: AbortSignal) {
+  const loops = new Map<
+    Element,
+    { animation: gsap.core.Animation; visible: boolean }
+  >()
+  const sync = () => {
+    loops.forEach(({ animation, visible }) =>
+      animation.paused(document.hidden || !visible)
+    )
+  }
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(({ target, isIntersecting }) => {
+      const loop = loops.get(target)
+      if (loop) loop.visible = isIntersecting
     })
+    sync()
+  })
+  const observe = (element: Element, animation: gsap.core.Animation) => {
+    animation.pause()
+    loops.set(element, { animation, visible: false })
+    observer.observe(element)
+  }
+  document.addEventListener("visibilitychange", sync, { signal })
+  signal.addEventListener("abort", () => observer.disconnect(), { once: true })
+
+  gsap.utils.toArray<HTMLElement>("[data-bob]").forEach((el, i) => {
+    observe(
+      el,
+      gsap.to(el, {
+        y: -6,
+        duration: 0.5,
+        ease: "steps(3)",
+        repeat: -1,
+        yoyo: true,
+        delay: i * 0.2,
+      })
+    )
   })
   gsap.utils.toArray<HTMLElement>("[data-float]").forEach((el, i) => {
-    gsap.to(el, {
-      y: -10,
-      rotate: i % 2 ? 2 : -2,
-      duration: 2.6,
-      ease: "sine.inOut",
-      repeat: -1,
-      yoyo: true,
-      delay: i * 0.4,
-    })
+    observe(
+      el,
+      gsap.to(el, {
+        y: -10,
+        rotate: i % 2 ? 2 : -2,
+        duration: 2.6,
+        ease: "sine.inOut",
+        repeat: -1,
+        yoyo: true,
+        delay: i * 0.4,
+      })
+    )
   })
   gsap.utils.toArray<HTMLElement>("[data-swing]").forEach((el) => {
-    gsap.fromTo(
+    observe(
       el,
-      { rotate: -2.5 },
-      { rotate: 2.5, duration: 2.2, ease: "sine.inOut", repeat: -1, yoyo: true }
+      gsap.fromTo(
+        el,
+        { rotate: -2.5 },
+        {
+          rotate: 2.5,
+          duration: 2.2,
+          ease: "sine.inOut",
+          repeat: -1,
+          yoyo: true,
+        }
+      )
     )
   })
   document.querySelectorAll<HTMLElement>("[data-anvil]").forEach((anvil) => {
@@ -259,56 +312,78 @@ function idleLoops() {
         },
         0.02
       )
+    observe(anvil, tl)
   })
 }
 
-function magnetic() {
+function magnetic(signal: AbortSignal) {
   document.querySelectorAll<HTMLElement>("[data-magnetic]").forEach((el) => {
     const x = gsap.quickTo(el, "x", { duration: 0.4, ease: EASE })
     const y = gsap.quickTo(el, "y", { duration: 0.4, ease: EASE })
-    el.addEventListener("pointermove", (event) => {
-      const box = el.getBoundingClientRect()
-      x((event.clientX - box.left - box.width / 2) * 0.12)
-      y((event.clientY - box.top - box.height / 2) * 0.2)
-    })
-    el.addEventListener("pointerleave", () => {
-      x(0)
-      y(0)
-    })
+    el.addEventListener(
+      "pointermove",
+      (event) => {
+        if (!fineHover.matches || event.pointerType !== "mouse") return
+        const box = el.getBoundingClientRect()
+        x((event.clientX - box.left - box.width / 2) * 0.12)
+        y((event.clientY - box.top - box.height / 2) * 0.2)
+      },
+      { signal }
+    )
+    el.addEventListener(
+      "pointerleave",
+      () => {
+        x(0)
+        y(0)
+      },
+      { signal }
+    )
   })
 }
 
-function init() {
-  const root = document.documentElement
-  if (!root.classList.contains("motion")) return
+let mounted = false
+function teardown() {
+  document.documentElement.classList.remove("motion")
+  lifecycle?.abort()
   context?.revert()
+  context = undefined
+  document.querySelectorAll<HTMLElement>("[data-count]").forEach((el) => {
+    if (el.dataset.count) el.textContent = el.dataset.count
+  })
+}
+
+function init(entrances: boolean) {
+  const root = document.documentElement
+  if (reducedMotion.matches) return
+  lifecycle = new AbortController()
+  const { signal } = lifecycle
   context = gsap.context(() => {
-    heroIn()
-    reveals()
+    if (entrances && root.classList.contains("motion")) {
+      heroIn()
+      reveals(signal)
+      pixelEdges()
+      processSteps()
+      reportRows()
+      pyramid()
+      counters()
+    }
     parallax()
-    pixelEdges()
-    processSteps()
-    reportRows()
-    pyramid()
-    counters()
-    idleLoops()
-    if (window.matchMedia("(pointer: fine)").matches) magnetic()
+    idleLoops(signal)
+    magnetic(signal)
   })
   root.dataset.motionReady = "true"
-  // Images loading late shift the layout; re-measure once they have.
-  window.addEventListener("load", () => ScrollTrigger.refresh(), { once: true })
-  watchPageHeight()
+  // ScrollTrigger already refreshes on load/resize; late content can change
+  // the document height without either event.
+  watchPageHeight(signal)
 }
 
 // Entrance triggers measure their positions once. If the page height changes
 // afterwards (lazy images sizing themselves, fonts, the hero pin spacer) those
 // positions go stale and content can sit hidden on screen, so re-measure.
-let heightObserver: ResizeObserver | undefined
-function watchPageHeight() {
-  heightObserver?.disconnect()
+function watchPageHeight(signal: AbortSignal) {
   let lastHeight = document.body.scrollHeight
   let frame = 0
-  heightObserver = new ResizeObserver(() => {
+  const heightObserver = new ResizeObserver(() => {
     const height = document.body.scrollHeight
     if (Math.abs(height - lastHeight) < 2) return
     lastHeight = height
@@ -316,7 +391,30 @@ function watchPageHeight() {
     frame = requestAnimationFrame(() => ScrollTrigger.refresh())
   })
   heightObserver.observe(document.body)
+  signal.addEventListener(
+    "abort",
+    () => {
+      heightObserver.disconnect()
+      cancelAnimationFrame(frame)
+    },
+    { once: true }
+  )
 }
 
-init()
-document.addEventListener("astro:page-load", init)
+function mount() {
+  if (mounted) return
+  mounted = true
+  init(true)
+}
+
+mount()
+document.addEventListener("astro:page-load", mount)
+document.addEventListener("astro:before-swap", () => {
+  teardown()
+  mounted = false
+})
+reducedMotion.addEventListener("change", () => {
+  if (!mounted) return
+  teardown()
+  init(false)
+})

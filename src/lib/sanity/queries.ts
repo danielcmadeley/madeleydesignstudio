@@ -1,6 +1,10 @@
 const ctaLink = `{ label, url, openInNewTab }`
 const sectionIntro = `{ eyebrow, heading, body, cta${ctaLink} }`
-const labelledText = `{ label, text }`
+const labelledText = `{ _key, label, text }`
+const detailFields = `detailSlug, detail{
+  audience, exampleTitle, example[]${labelledText}, steps[]${labelledText},
+  image, imageAlt, caption, limitations, related${ctaLink}
+}`
 
 export const siteSettingsQuery = `*[_type == "siteSettings" && _id == "siteSettings"][0]{
   siteName,
@@ -33,6 +37,7 @@ export const homePageQuery = `*[_type == "homePage" && _id == "homePage"][0]{
     logoImageAlt,
     continuationImage,
     continuationImageAlt,
+    continuationTagline,
     kineticEnding,
     pillarLabel,
     pillarHeading,
@@ -47,6 +52,8 @@ export const homePageQuery = `*[_type == "homePage" && _id == "homePage"][0]{
   pyramidIntro${sectionIntro},
   servicesIntro${sectionIntro},
   services[]{
+    _key,
+    ${detailFields},
     title,
     description,
     tag,
@@ -62,7 +69,7 @@ export const homePageQuery = `*[_type == "homePage" && _id == "homePage"][0]{
   proof{
     heading,
     cta${ctaLink},
-    tabs[]${labelledText},
+    tabs[]{ _key, label, text },
     statNumber,
     statLabel,
     statBody,
@@ -74,6 +81,8 @@ export const homePageQuery = `*[_type == "homePage" && _id == "homePage"][0]{
 }`
 
 export const productsQuery = `*[_type == "product"] | order(order asc){
+  _id,
+  ${detailFields},
   name,
   status,
   category,
@@ -123,6 +132,8 @@ export const enquiryPageQuery = `*[_id == "enquiryPage"][0]{
 }`
 
 export const forgeProductsQuery = `*[_type == "product"] | order(order asc){
+  _id,
+  ${detailFields},
   name,
   status,
   category,

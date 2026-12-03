@@ -20,19 +20,19 @@ const { heroSlides, homePage, products } = Astro.props
 ---
 
 <div class="mt-header">
-  <main
+  <div
     data-hero-main
     data-hero-cycle-seconds={homePage.heroCycleSeconds}
-    class="relative grid h-[calc(100svh-var(--spacing-header))] grid-cols-3 grid-rows-[3fr_2fr] items-stretch overflow-hidden"
+    class="relative grid min-h-[calc(100svh-var(--spacing-header))] grid-cols-1 grid-rows-[auto_auto_minmax(210px,1fr)_auto] items-stretch overflow-hidden md:h-[calc(100svh-var(--spacing-header))] md:grid-cols-3 md:grid-rows-[3fr_2fr]"
   >
     <HeroTopLeft slides={heroSlides} />
     <HeroAecPanel slides={heroSlides} />
     <HeroBottomLeft products={products} />
     <HeroBottomRight />
-  </main>
+  </div>
 </div>
 
-<HeroContinuation slides={heroSlides} tagline={homePage.continuationTagline} />
+<HeroContinuation slides={heroSlides} />
 
 <script>
   import gsap from "gsap"
@@ -41,40 +41,10 @@ const { heroSlides, homePage, products } = Astro.props
   gsap.registerPlugin(ScrollTrigger)
 
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)")
+  const desktop = window.matchMedia("(min-width: 768px)")
   const fullWidthImageProgress = 0.05
-  let ctx: gsap.Context | undefined
-  let cycleTimeline: gsap.core.Timeline | undefined
-  let cycleDelay: gsap.core.Tween | undefined
-  let activeSlide = 0
-  let heroExpandProgress = 0
-  let slideCount = 0
-  let heroCycleSeconds = 6
-  let slideRequest = 0
-  let pendingSlide: number | undefined
-  let applyHeroFrame: ((progress: number) => void) | undefined
-
-  function getActiveLogo(panel: HTMLElement) {
-    return panel.querySelector<HTMLImageElement>(
-      `[data-hero-aec-logo][data-slide="${activeSlide}"]`
-    )
-  }
-
-  function setIndicator(index: number) {
-    document.querySelectorAll("[data-hero-indicator]").forEach((button, i) => {
-      button.setAttribute("aria-current", i === index ? "true" : "false")
-    })
-  }
-
-  function setSlideVisibility(slideElements: Element[], visibleIndex: number) {
-    slideElements.forEach((element, index) => {
-      gsap.set(element, { opacity: index === visibleIndex ? 1 : 0 })
-    })
-  }
-
-  // Other sections (the rotating statement) follow the active slide.
-  function announceSlide(index: number) {
-    document.dispatchEvent(new CustomEvent("hero:slide", { detail: index }))
-  }
+  let mounted: HTMLElement | null = null
+  let teardown: (() => void) | undefined
 
   function loadImage(image: HTMLImageElement) {
     if (!image.dataset.src) return
@@ -84,273 +54,373 @@ const { heroSlides, homePage, products } = Astro.props
     delete image.dataset.srcset
   }
 
-  async function goToSlide(index: number) {
-    if (!slideCount) return
-    const nextIndex = ((index % slideCount) + slideCount) % slideCount
-    if (nextIndex === pendingSlide) return
-
-    const request = ++slideRequest
-    pendingSlide = nextIndex
-
-    const headlines = gsap.utils.toArray<Element>("[data-hero-headline]")
-    const subtexts = gsap.utils.toArray<Element>("[data-hero-subtext]")
-    const continuations = gsap.utils.toArray<HTMLImageElement>(
-      "[data-hero-continuation]"
-    )
-    const logos = gsap.utils.toArray<HTMLImageElement>("[data-hero-aec-logo]")
-
-    cycleTimeline?.kill()
-    const groups = [headlines, subtexts, continuations, logos]
-    groups.forEach((elements) => setSlideVisibility(elements, activeSlide))
-    if (nextIndex === activeSlide) {
-      pendingSlide = undefined
-      return
-    }
-
-    const logo = logos[nextIndex]
-    if (heroExpandProgress >= fullWidthImageProgress) logo.sizes = "100vw"
-    loadImage(logo)
-    loadImage(continuations[nextIndex])
-    // Keep the outgoing slide visible if the next logo is still downloading.
-    await logo.decode().catch(() => {})
-    if (request !== slideRequest) return
-
-    const finish = () => {
-      activeSlide = nextIndex
-      pendingSlide = undefined
-      setIndicator(nextIndex)
-      groups.forEach((elements) => setSlideVisibility(elements, nextIndex))
-      announceSlide(nextIndex)
-      if (heroExpandProgress > 0) applyHeroFrame?.(heroExpandProgress)
-    }
-    if (reducedMotion.matches) {
-      finish()
-      return
-    }
-
-    cycleTimeline = gsap.timeline({
-      onComplete: finish,
-    })
-
-    cycleTimeline.to(
-      groups.map((elements) => elements[activeSlide]),
-      { opacity: 0, duration: 0.6, ease: "power2.inOut" },
-      0
-    )
-
-    cycleTimeline.to(
-      groups.map((elements) => elements[nextIndex]),
-      { opacity: 1, duration: 0.6, ease: "power2.inOut" },
-      0
-    )
-  }
-
-  function stopCycle() {
-    cycleDelay?.kill()
-  }
-
-  function startCycle() {
-    stopCycle()
-    if (reducedMotion.matches || slideCount < 2) return
-
-    const scheduleNext = () => {
-      cycleDelay = gsap.delayedCall(heroCycleSeconds, () => {
-        if (heroExpandProgress <= 0.001) {
-          goToSlide(activeSlide + 1)
-        }
-        scheduleNext()
-      })
-    }
-
-    scheduleNext()
-  }
-
-  document.addEventListener("click", (event) => {
-    const button = (event.target as Element | null)?.closest(
-      "button[data-hero-indicator]"
-    )
-    if (!button) return
-    void goToSlide(Number(button.getAttribute("data-hero-indicator")))
-    startCycle()
-  })
-  reducedMotion.addEventListener("change", startCycle)
-
-  function initHeroAecExpand() {
-    ctx?.revert()
-
+  function initHero() {
     const main = document.querySelector<HTMLElement>("[data-hero-main]")
-    const panel = document.querySelector<HTMLElement>("[data-hero-aec]")
-    const cell = document.querySelector<HTMLElement>("[data-hero-aec-cell]")
-    const topLeft = document.querySelector<HTMLElement>("[data-hero-top-left]")
-    const bottomLeft = document.querySelector<HTMLElement>(
-      "[data-hero-bottom-left]"
+    if (!main || main === mounted) return
+    teardown?.()
+    mounted = main
+    const select = <T extends HTMLElement>(name: string) =>
+      main.querySelector<T>(`[data-hero-${name}]`)
+    const indicators = Array.from(
+      main.querySelectorAll<HTMLButtonElement>("[data-hero-indicator]")
     )
-    const bottomRight = document.querySelector<HTMLElement>(
-      "[data-hero-bottom-right]"
+    const control = select<HTMLButtonElement>("cycle")
+    const panel = select("aec")
+    const background = select("aec-background")
+    const rule = select("aec-rule")
+    const cell = select("aec-cell")
+    const topLeft = select("top-left")
+    const bottomLeft = select("bottom-left")
+    const bottomRight = select("bottom-right")
+    const continuationSection = document.querySelector(
+      "[data-hero-continuation-section]"
     )
+    const logos = Array.from(
+      main.querySelectorAll<HTMLImageElement>("[data-hero-aec-logo]")
+    )
+    const continuations = Array.from(
+      document.querySelectorAll<HTMLImageElement>("[data-hero-continuation]")
+    )
+    const slideGroups = [
+      Array.from(main.querySelectorAll("[data-hero-headline]")),
+      Array.from(main.querySelectorAll("[data-hero-subtext]")),
+      Array.from(document.querySelectorAll("[data-hero-tagline]")),
+      logos,
+      continuations,
+    ]
 
-    if (!main || !panel || !cell || !topLeft || !bottomLeft || !bottomRight)
+    if (
+      !panel ||
+      !background ||
+      !rule ||
+      !cell ||
+      !topLeft ||
+      !bottomLeft ||
+      !bottomRight
+    )
       return
 
-    if (reducedMotion.matches) return
+    const lifecycle = new AbortController()
+    const { signal } = lifecycle
+    const transforms = [
+      panel,
+      background,
+      rule,
+      topLeft,
+      bottomLeft,
+      bottomRight,
+      ...logos,
+    ]
+    const header = document.querySelector("header")
+    const cycleSeconds = Number(main.dataset.heroCycleSeconds)
+    const interval =
+      Number.isFinite(cycleSeconds) && cycleSeconds > 0 ? cycleSeconds : 6
+    let timer: gsap.core.Tween | undefined
+    let fade: gsap.core.Timeline | undefined
+    let pin: ScrollTrigger | undefined
+    let request = 0
+    let active = 0
+    let pending: number | undefined
+    let automaticRequest = false
+    let rotation = !reducedMotion.matches
+    let visible = false
+    let progress = 0
+    let pointerRotation: boolean | undefined
 
-    ctx = gsap.context(() => {
-      const getCellMetrics = () => {
-        const mainRect = main.getBoundingClientRect()
-        const cellRect = cell.getBoundingClientRect()
-
-        return {
-          top: cellRect.top - mainRect.top,
-          left: cellRect.left - mainRect.left,
-          width: cellRect.width,
-          height: cellRect.height,
-        }
-      }
-
-      let metrics = getCellMetrics()
-      let bottomRowTop = bottomLeft.offsetTop
-
-      const getLogoAspect = (logo: HTMLImageElement) =>
+    function fullWidthScale(logo: HTMLImageElement, viewportWidth: number) {
+      const aspect =
+        logo.naturalWidth / logo.naturalHeight ||
         Number(logo.getAttribute("width")) /
           Number(logo.getAttribute("height")) ||
-        logo.naturalWidth / logo.naturalHeight ||
         200 / 60
+      const drawnWidth = Math.min(logo.offsetWidth, logo.offsetHeight * aspect)
+      return drawnWidth ? viewportWidth / drawnWidth : 1
+    }
 
-      const logoEnd = (activeLogo: HTMLImageElement) => ({
-        width: window.innerWidth,
-        height: window.innerWidth / getLogoAspect(activeLogo),
-      })
+    function measure() {
+      const width = cell!.offsetWidth
+      const height = cell!.offsetHeight
+      const viewportWidth = document.documentElement.clientWidth
+      const top = (header?.offsetHeight ?? 50) + cell!.offsetTop
+      const left = main!.getBoundingClientRect().left + cell!.offsetLeft
+      return {
+        width,
+        height,
+        expandWidth: viewportWidth - width,
+        expandHeight: window.innerHeight - height,
+        left,
+        top,
+        rowGap: bottomLeft!.offsetTop - cell!.offsetTop - height,
+        logoScales: logos.map((logo) => fullWidthScale(logo, viewportWidth)),
+      }
+    }
+    let geometry = measure()
 
-      const expanded = () => ({
-        top: -main.getBoundingClientRect().top,
-        left: -main.getBoundingClientRect().left,
-        width: window.innerWidth,
-        height: window.innerHeight,
-      })
-
-      const getPanelRect = (progress: number) => {
-        const end = expanded()
-        const top = gsap.utils.interpolate(metrics.top, end.top, progress)
-        const left = gsap.utils.interpolate(metrics.left, end.left, progress)
-        const width = gsap.utils.interpolate(metrics.width, end.width, progress)
-        const height = gsap.utils.interpolate(
-          metrics.height,
-          end.height,
-          progress
+    function applyFrame() {
+      if (!progress || !geometry.width || !geometry.height) {
+        transforms.forEach((element) =>
+          element.style.removeProperty("transform")
         )
-
-        return { top, left, width, height, bottom: top + height }
+        return
       }
-
-      const applyFrame = (progress: number) => {
-        const activeLogo = getActiveLogo(panel)
-        if (!activeLogo) return
-
-        if (progress === 0) {
-          gsap.set(panel, { clearProps: "top,left,width,height" })
-          gsap.set([topLeft, bottomLeft, bottomRight], {
-            clearProps: "transform",
-          })
-          gsap.set(panel.querySelectorAll("[data-hero-aec-logo]"), {
-            clearProps: "width,height",
-          })
-          return
+      const x = -geometry.left * progress
+      const y = -geometry.top * progress
+      const right = geometry.expandWidth * progress
+      const bottom = geometry.expandHeight * progress
+      const scaleY = 1 + bottom / geometry.height
+      const push = Math.max(0, y + bottom - geometry.rowGap)
+      panel!.style.transform = `translate3d(${x}px, ${y}px, 0)`
+      background!.style.transform = `scale(${1 + right / geometry.width}, ${scaleY})`
+      rule!.style.transform = `scaleY(${scaleY})`
+      topLeft!.style.transform = `translate3d(${x}px, 0, 0)`
+      bottomLeft!.style.transform =
+        bottomRight!.style.transform = `translate3d(0, ${push}px, 0)`
+      logos.forEach((logo, index) => {
+        if (
+          progress >= fullWidthImageProgress &&
+          (index === active || index === pending) &&
+          logo.sizes !== "100vw"
+        ) {
+          logo.sizes = "100vw"
         }
+        const scale = 1 + (geometry.logoScales[index] - 1) * progress
+        logo.style.transform = `translate3d(${right}px, ${bottom}px, 0) scale(${scale})`
+      })
+    }
 
-        const panelRect = getPanelRect(progress)
+    function scheduleCycle() {
+      timer?.kill()
+      if (
+        !rotation ||
+        !visible ||
+        document.hidden ||
+        progress > 0 ||
+        pending !== undefined ||
+        indicators.length < 2
+      )
+        return
+      timer = gsap.delayedCall(interval, () => {
+        void goToSlide((active + 1) % indicators.length, true)
+      })
+    }
 
-        gsap.set(panel, {
-          top: panelRect.top - metrics.top,
-          left: panelRect.left - metrics.left,
-          width: panelRect.width,
-          height: panelRect.height,
+    function showSlide(index: number) {
+      slideGroups.forEach((group) =>
+        group.forEach((element, i) => {
+          gsap.set(element, { opacity: i === index ? 1 : 0 })
+          if (group === continuations) return
+          if (i === index) element.removeAttribute("aria-hidden")
+          else element.setAttribute("aria-hidden", "true")
         })
+      )
+    }
 
-        gsap.set(topLeft, { x: -(metrics.left - panelRect.left) })
-        gsap.set(bottomLeft, {
-          y: Math.max(0, panelRect.bottom - bottomRowTop),
-        })
-        gsap.set(bottomRight, {
-          y: Math.max(0, panelRect.bottom - bottomRowTop),
-        })
+    function finish(index: number) {
+      active = index
+      pending = undefined
+      automaticRequest = false
+      fade = undefined
+      indicators.forEach((button, i) =>
+        button.setAttribute("aria-current", String(i === index))
+      )
+      showSlide(index)
+      scheduleCycle()
+    }
 
-        panel
-          .querySelectorAll<HTMLImageElement>("[data-hero-aec-logo]")
-          .forEach((img) => {
-            if (
-              img !== activeLogo &&
-              img.dataset.slide !== String(pendingSlide)
-            ) {
-              gsap.set(img, { clearProps: "width,height" })
-              return
-            }
-            // The responsive source only needs to cover the viewport once
-            // the reader starts expanding the hero.
-            if (progress >= fullWidthImageProgress && img.sizes !== "100vw") {
-              img.sizes = "100vw"
-            }
-            const endLogo = logoEnd(img)
-            gsap.set(img, {
-              width: gsap.utils.interpolate(
-                Math.min(200, metrics.width),
-                endLogo.width,
-                progress
-              ),
-              height: gsap.utils.interpolate(60, endLogo.height, progress),
-            })
-          })
+    async function goToSlide(index: number, automatic = false) {
+      if (!logos[index] || index === pending) return
+      const token = ++request
+      pending = index
+      automaticRequest = automatic
+      timer?.kill()
+      fade?.kill()
+      fade = undefined
+      if (index !== active) {
+        const logo = logos[index]
+        const continuation = continuations[index]
+        if (progress >= fullWidthImageProgress) logo.sizes = "100vw"
+        loadImage(logo)
+        if (continuation?.dataset.src) {
+          // The full-size illustration can be hidden in the continuation
+          // when the desktop pin already shows it. Decode even in that case.
+          continuation.loading = "eager"
+          loadImage(continuation)
+        }
+        await Promise.all([
+          logo.decode().catch(() => {}),
+          continuation?.decode().catch(() => {}),
+        ])
+        if (token !== request || signal.aborted) return
+        if (geometry.width) {
+          geometry.logoScales[index] = fullWidthScale(
+            logo,
+            geometry.width + geometry.expandWidth
+          )
+          if (progress) applyFrame()
+        }
       }
+      if (reducedMotion.matches || document.hidden) {
+        finish(index)
+        return
+      }
+      fade = gsap.timeline({ onComplete: () => finish(index) })
+      slideGroups.forEach((group) => {
+        fade!.to(
+          group,
+          {
+            opacity: (i: number) => (i === index ? 1 : 0),
+            duration: 0.2,
+            ease: "power3.out",
+          },
+          0
+        )
+      })
+    }
 
-      applyHeroFrame = applyFrame
+    function cancelAutomaticSlide() {
+      if (!automaticRequest) return
+      request++
+      fade?.kill()
+      fade = undefined
+      finish(active)
+    }
 
-      const headerHeight = document.querySelector("header")?.offsetHeight ?? 50
+    function updateControl() {
+      if (!control) return
+      control.hidden = reducedMotion.matches
+      control.setAttribute(
+        "aria-label",
+        rotation ? "Pause slide rotation" : "Play slide rotation"
+      )
+      control.dataset.playing = String(rotation)
+    }
 
-      ScrollTrigger.create({
+    function setRotation(playing: boolean) {
+      rotation = playing && !reducedMotion.matches
+      if (!rotation) cancelAutomaticSlide()
+      updateControl()
+      scheduleCycle()
+    }
+
+    function setupPin() {
+      pin = ScrollTrigger.create({
         trigger: main,
-        start: `top ${headerHeight}px`,
+        start: () => `top ${header?.offsetHeight ?? 50}px`,
         end: "+=100%",
         pin: true,
         scrub: true,
-        onRefreshInit: () => {
-          metrics = getCellMetrics()
-          bottomRowTop = bottomLeft.offsetTop
-        },
         onUpdate: (self) => {
-          // Ignore rounding at the pin boundary so the initial frame stays CSS-only.
-          const progress = self.progress <= 0.001 ? 0 : self.progress
-          if (progress === heroExpandProgress) return
-          heroExpandProgress = progress
-          applyFrame(progress)
+          const next = self.progress <= 0.001 ? 0 : self.progress
+          if (progress === next) return
+          const crossedStart = !progress || !next
+          progress = next
+          applyFrame()
+          if (crossedStart) scheduleCycle()
         },
         onRefresh: () => {
-          if (heroExpandProgress > 0) applyFrame(heroExpandProgress)
+          geometry = measure()
+          applyFrame()
         },
       })
-    }, main)
+    }
+
+    function syncPin() {
+      const shouldPin = desktop.matches && !reducedMotion.matches
+      if (shouldPin === Boolean(pin)) return
+      const anchorBefore = continuationSection?.getBoundingClientRect().top
+      const readerPastHero =
+        anchorBefore !== undefined && anchorBefore < window.innerHeight
+      if (shouldPin) {
+        setupPin()
+      } else {
+        pin?.kill()
+        pin = undefined
+        progress = 0
+        applyFrame()
+      }
+      if (readerPastHero && continuationSection) {
+        window.scrollBy({
+          top: continuationSection.getBoundingClientRect().top - anchorBefore,
+          behavior: "instant",
+        })
+      }
+      scheduleCycle()
+    }
+
+    function onPreferenceChange() {
+      if (reducedMotion.matches) {
+        rotation = false
+        cancelAutomaticSlide()
+        if (fade) fade.progress(1)
+        else showSlide(active)
+      }
+      syncPin()
+      updateControl()
+      scheduleCycle()
+    }
+
+    const observer = new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting
+      if (!visible) cancelAutomaticSlide()
+      scheduleCycle()
+    })
+    observer.observe(main)
+    select("indicators")?.removeAttribute("hidden")
+    main.addEventListener("focusin", () => setRotation(false), { signal })
+    indicators.forEach((button, index) =>
+      button.addEventListener(
+        "click",
+        () => {
+          rotation = false
+          updateControl()
+          if (automaticRequest && pending === index) automaticRequest = false
+          void goToSlide(index)
+        },
+        { signal }
+      )
+    )
+    control?.addEventListener(
+      "pointerdown",
+      () => {
+        pointerRotation = rotation
+      },
+      { signal }
+    )
+    control?.addEventListener(
+      "click",
+      (event) => {
+        setRotation(!(event.detail ? (pointerRotation ?? rotation) : rotation))
+        pointerRotation = undefined
+      },
+      { signal }
+    )
+    document.addEventListener(
+      "visibilitychange",
+      () => {
+        if (document.hidden) cancelAutomaticSlide()
+        scheduleCycle()
+      },
+      { signal }
+    )
+    reducedMotion.addEventListener("change", onPreferenceChange, { signal })
+    desktop.addEventListener("change", syncPin, { signal })
+    syncPin()
+    updateControl()
+
+    teardown = () => {
+      lifecycle.abort()
+      observer.disconnect()
+      timer?.kill()
+      fade?.kill()
+      pin?.kill()
+      progress = 0
+      applyFrame()
+      mounted = null
+      teardown = undefined
+    }
   }
 
-  let initTimeout: ReturnType<typeof setTimeout> | undefined
-
-  function scheduleInit() {
-    clearTimeout(initTimeout)
-    stopCycle()
-    cycleTimeline?.kill()
-    slideRequest++
-    pendingSlide = undefined
-    applyHeroFrame = undefined
-
-    const main = document.querySelector<HTMLElement>("[data-hero-main]")
-    slideCount = main?.querySelectorAll("[data-hero-indicator]").length ?? 0
-    heroCycleSeconds = Number(main?.dataset.heroCycleSeconds ?? 6)
-    activeSlide = 0
-    heroExpandProgress = 0
-
-    initTimeout = setTimeout(() => {
-      startCycle()
-      initHeroAecExpand()
-    }, 0)
-  }
-
-  document.addEventListener("astro:page-load", scheduleInit)
-  scheduleInit()
+  document.addEventListener("astro:page-load", initHero)
+  document.addEventListener("astro:before-swap", () => teardown?.())
+  initHero()
 </script>

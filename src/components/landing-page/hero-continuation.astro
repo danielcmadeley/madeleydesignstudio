@@ -5,20 +5,29 @@ interface Props {
   slides: Pick<
     HeroSlideView,
     | "id"
+    | "image"
     | "flippedImage"
     | "flippedImageSrcSet"
     | "flippedImageWidth"
     | "flippedImageHeight"
     | "continuationImageAlt"
+    | "continuationTagline"
   >[]
-  tagline: string
 }
 
-const { slides, tagline } = Astro.props
+const { slides } = Astro.props
+// The pin already shows the full drawing on desktop. Keep the large image
+// here for readers who have the pin disabled and for distinct CMS artwork.
+const repeatsExpandedArt = slides.every(
+  (slide) => slide.image === slide.flippedImage
+)
 ---
 
-<section class="relative border-b border-brand-red bg-sand">
-  <div class="grid">
+<section
+  data-hero-continuation-section
+  class="relative border-b border-brand-red bg-sand"
+>
+  <div class:list={["grid", repeatsExpandedArt && "md:motion-safe:hidden"]}>
     {
       slides.map((slide, index) => (
         <img
@@ -48,11 +57,22 @@ const { slides, tagline } = Astro.props
       ))
     }
   </div>
-  <div class="px-8 py-20 text-center md:px-12 md:py-28">
-    <p
-      class="mx-auto max-w-[760px] font-heading text-[clamp(1.5rem,3vw,2.5rem)] leading-tight font-medium tracking-tight text-ink"
-    >
-      {tagline}
-    </p>
+  <div
+    class="grid justify-items-center px-6 py-10 text-center md:px-12 md:py-14"
+  >
+    {
+      slides.map((slide, index) => (
+        <p
+          data-hero-tagline
+          aria-hidden={index !== 0 ? "true" : undefined}
+          class:list={[
+            "col-start-1 row-start-1 max-w-[38ch] self-center text-[clamp(1.375rem,2.7vw,2.125rem)] leading-tight font-medium tracking-tight text-balance text-ink",
+            index === 0 ? "opacity-100" : "opacity-0",
+          ]}
+        >
+          {slide.continuationTagline}
+        </p>
+      ))
+    }
   </div>
 </section>

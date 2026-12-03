@@ -15,6 +15,7 @@ export type SectionIntro = {
 }
 
 export type LabelledText = {
+  _key?: string
   label: string
   text: string
 }
@@ -46,6 +47,7 @@ export type HeroSlideContent = {
   logoImageAlt?: string
   continuationImage: SanityImageSource
   continuationImageAlt?: string
+  continuationTagline?: string
   kineticEnding: string
   pillarLabel?: string
   pillarHeading?: string
@@ -57,6 +59,9 @@ export type HeroSlideContent = {
 export type ServiceVisual = "site" | "board" | "components" | "calc" | "chat"
 
 export type ServiceContent = {
+  _key?: string
+  detailSlug?: string
+  detail?: DetailContent
   title: string
   description: string
   tag?: string
@@ -67,10 +72,22 @@ export type ServiceContent = {
   visual: ServiceVisual
 }
 
+export type DetailContent = {
+  audience: string
+  exampleTitle: string
+  example: LabelledText[]
+  steps: LabelledText[]
+  image?: SanityImageSource
+  imageAlt?: string
+  caption?: string
+  limitations?: string
+  related?: CtaLink
+}
+
 export type ProofContent = {
   heading: string
   cta?: CtaLink
-  tabs: LabelledText[]
+  tabs: (LabelledText & { _key?: string })[]
   statNumber: string
   statLabel: string
   statBody: string
@@ -100,6 +117,9 @@ export type ProductStatus =
   "in development" | "internal · alpha" | "experiment" | "released"
 
 export type ProductContent = {
+  _id: string
+  detailSlug?: string
+  detail?: DetailContent
   name: string
   status: ProductStatus
   category: string
@@ -112,6 +132,7 @@ export type ProductContent = {
 
 export type ProductView = Omit<ProductContent, "image"> & {
   image: string
+  detailHref?: string
   imageSrcSet: string
   imageWidth?: number
   imageHeight?: number
@@ -148,15 +169,17 @@ export type HeroSlideView = {
   headline: string
   subtext: string
   image: string
-  imageSrcSet: string
+  imageSrcSet?: string
   logoWidth?: number
   logoHeight?: number
+  hasLocalIllustration: boolean
   flippedImage: string
-  flippedImageSrcSet: string
+  flippedImageSrcSet?: string
   flippedImageWidth?: number
   flippedImageHeight?: number
   logoImageAlt: string
   continuationImageAlt: string
+  continuationTagline: string
   kineticEnding: string
   pillarLabel: string
   pillarHeading: string

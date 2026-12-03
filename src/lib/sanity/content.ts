@@ -1,4 +1,7 @@
 import { sanityClient } from "sanity:client"
+import { forgeEntries } from "@/lib/sanity/details"
+import { replacementHeroArt } from "@/lib/sanity/hero-art"
+import { defaultHeroTagline } from "@/lib/sanity/hero-taglines"
 import { imageDimensions, imageSrcSet, imageUrl } from "@/lib/sanity/image"
 import {
   caseStudyQuery,
@@ -134,52 +137,80 @@ const HERO_ART_QUALITY = 92
 // Product art sits in ~400px cards; 96px thumbnails in the hero card.
 const PRODUCT_WIDTHS = [320, 480, 800]
 
-export function toHeroSlides(page: HomePageContent): HeroSlideView[] {
-  return page.heroSlides.map((slide) => {
-    const logoDimensions = imageDimensions(slide.logoImage)
-    const flippedDimensions = imageDimensions(slide.continuationImage)
-
-    return {
-      id: slide.id.current,
-      verticalLabel: slide.verticalLabel,
-      headline: slide.headline,
-      subtext: slide.subtext,
-      image: imageUrl(slide.logoImage, 200, HERO_ART_QUALITY),
-      imageSrcSet: imageSrcSet(
-        slide.logoImage,
-        [200, 400, ...HERO_ART_WIDTHS],
-        HERO_ART_QUALITY
-      ),
-      logoWidth: logoDimensions?.width,
-      logoHeight: logoDimensions?.height,
-      flippedImage: imageUrl(slide.continuationImage, 1280, HERO_ART_QUALITY),
-      flippedImageSrcSet: imageSrcSet(
+export function toHeroSlides(page: HomePageContent): Promise<HeroSlideView[]> {
+  return Promise.all(
+    page.heroSlides.map(async (slide) => {
+      const logoUrl = imageUrl(slide.logoImage, 200, HERO_ART_QUALITY)
+      const continuationUrl = imageUrl(
         slide.continuationImage,
-        HERO_ART_WIDTHS,
+        1280,
         HERO_ART_QUALITY
-      ),
-      flippedImageWidth: flippedDimensions?.width,
-      flippedImageHeight: flippedDimensions?.height,
-      logoImageAlt: slide.logoImageAlt ?? `${slide.verticalLabel} logo`,
-      continuationImageAlt:
-        slide.continuationImageAlt ??
-        `${slide.verticalLabel} continuation graphic`,
-      kineticEnding: slide.kineticEnding,
-      pillarLabel: slide.pillarLabel ?? slide.verticalLabel,
-      pillarHeading: slide.pillarHeading ?? slide.headline,
-      pillarBody: slide.pillarBody,
-      pillarPrimaryCta: slide.pillarPrimaryCta,
-      pillarSecondaryCta: slide.pillarSecondaryCta,
-    }
-  })
+      )
+      const [logoArt, continuationArt] = await Promise.all([
+        replacementHeroArt(logoUrl),
+        replacementHeroArt(continuationUrl),
+      ])
+      const logoDimensions = logoArt ?? imageDimensions(slide.logoImage)
+      const flippedDimensions =
+        continuationArt ?? imageDimensions(slide.continuationImage)
+
+      return {
+        id: slide.id.current,
+        verticalLabel: slide.verticalLabel,
+        headline: slide.headline,
+        subtext: slide.subtext,
+        image: logoArt?.src ?? logoUrl,
+        imageSrcSet: logoArt
+          ? logoArt.srcSet
+          : imageSrcSet(
+              slide.logoImage,
+              [200, 400, ...HERO_ART_WIDTHS],
+              HERO_ART_QUALITY
+            ),
+        logoWidth: logoDimensions?.width,
+        logoHeight: logoDimensions?.height,
+        hasLocalIllustration: Boolean(logoArt),
+        flippedImage: continuationArt?.src ?? continuationUrl,
+        flippedImageSrcSet: continuationArt
+          ? continuationArt.srcSet
+          : imageSrcSet(
+              slide.continuationImage,
+              HERO_ART_WIDTHS,
+              HERO_ART_QUALITY
+            ),
+        flippedImageWidth: flippedDimensions?.width,
+        flippedImageHeight: flippedDimensions?.height,
+        logoImageAlt: logoArt
+          ? ""
+          : (slide.logoImageAlt ?? `${slide.verticalLabel} logo`),
+        continuationImageAlt:
+          slide.continuationImageAlt ??
+          `${slide.verticalLabel} continuation graphic`,
+        continuationTagline:
+          slide.continuationTagline?.trim() ||
+          defaultHeroTagline(slide.id.current) ||
+          page.continuationTagline,
+        kineticEnding: slide.kineticEnding,
+        pillarLabel: slide.pillarLabel ?? slide.verticalLabel,
+        pillarHeading: slide.pillarHeading ?? slide.headline,
+        pillarBody: slide.pillarBody,
+        pillarPrimaryCta: slide.pillarPrimaryCta,
+        pillarSecondaryCta: slide.pillarSecondaryCta,
+      }
+    })
+  )
 }
 
 export function toProductViews(products: ProductContent[]): ProductView[] {
+  const detailLinks = new Map(
+    forgeEntries(products).map(({ item, slug }) => [item._id, `/forge/${slug}`])
+  )
   return products.map((product) => {
     const dimensions = imageDimensions(product.image)
 
     return {
       ...product,
+      detailHref: detailLinks.get(product._id),
       image: imageUrl(product.image, 800),
       imageSrcSet: imageSrcSet(product.image, PRODUCT_WIDTHS),
       imageWidth: dimensions?.width,

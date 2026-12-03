@@ -3,6 +3,7 @@ import Chip from "@/components/universal/chip.astro"
 import InlineIconHeading from "@/components/universal/inline-icon-heading.astro"
 import PixelIcon from "@/components/universal/pixel-icon.astro"
 import ServicePanel from "@/components/landing-page/service-panel.astro"
+import { studioEntries } from "@/lib/sanity/details"
 import type {
   Principle,
   SectionIntro,
@@ -16,6 +17,9 @@ interface Props {
 }
 
 const { intro, services, principles } = Astro.props
+const detailLinks = new Map(
+  studioEntries(services).map(({ item, slug }) => [item, `/studio/${slug}`])
+)
 // Pairs fill the 2-up grid; an odd service out takes the full width.
 const fullWidthIndex = services.length % 2 === 1 ? services.length - 1 : -1
 ---
@@ -65,6 +69,11 @@ const fullWidthIndex = services.length % 2 === 1 ? services.length - 1 : -1
     >
       {
         services.map((service, index) => {
+          const detailHref = detailLinks.get(service)
+          const cta =
+            detailHref && (!service.cta || service.cta.url === "/studio")
+              ? { label: service.cta?.label ?? "Explore", url: detailHref }
+              : service.cta
           const wide = index === fullWidthIndex
           return (
             <article
@@ -96,10 +105,10 @@ const fullWidthIndex = services.length % 2 === 1 ? services.length - 1 : -1
                   <h3 class="text-[clamp(1.75rem,2.6vw,2.5rem)] leading-tight font-medium">
                     {service.title}
                   </h3>
-                  {service.cta && !wide && (
+                  {cta && !wide && (
                     <Chip
-                      label={service.cta.label}
-                      href={service.cta.url}
+                      label={cta.label}
+                      href={cta.url}
                       size="sm"
                       class="mt-2 shrink-0"
                     />
@@ -120,14 +129,10 @@ const fullWidthIndex = services.length % 2 === 1 ? services.length - 1 : -1
                     </li>
                   ))}
                 </ul>
-                {wide && (service.cta || service.secondaryCta) && (
+                {wide && (cta || service.secondaryCta) && (
                   <div class="mt-auto flex flex-col gap-3 pt-8">
-                    {service.cta && (
-                      <Chip
-                        label={service.cta.label}
-                        href={service.cta.url}
-                        variant="dark"
-                      />
+                    {cta && (
+                      <Chip label={cta.label} href={cta.url} variant="dark" />
                     )}
                     {service.secondaryCta && (
                       <Chip
@@ -180,17 +185,17 @@ const fullWidthIndex = services.length % 2 === 1 ? services.length - 1 : -1
       <span class="h-[60px] bg-peach"></span>
       <span class="h-[60px] bg-brand-red"></span>
     </div>
-    <PixelIcon
-      name="hook"
-      width={40}
-      class="pointer-events-none absolute top-[50px] right-[10px] hidden w-[40px] md:block"
-    />
     <div
-      class="pointer-events-none absolute top-[62%] right-0 hidden w-[60px] flex-col md:flex"
+      data-services-crane
+      class="pointer-events-none absolute inset-y-0 right-0 z-10 hidden w-[60px] overflow-clip pt-12 pb-4 md:block"
       aria-hidden="true"
     >
-      <span class="h-[60px] bg-brand-red"></span>
-      <span class="h-[60px] bg-[#E45151]"></span>
+      <div
+        data-services-hook
+        class="relative mx-auto w-10 before:absolute before:bottom-[calc(100%-4px)] before:left-1/2 before:h-[100lvh] before:w-px before:-translate-x-1/2 before:bg-ink/55 motion-safe:sticky motion-safe:top-[calc(var(--spacing-header)+24px)]"
+      >
+        <PixelIcon name="hook" width={40} class="h-auto w-full" />
+      </div>
     </div>
   </div>
 </section>

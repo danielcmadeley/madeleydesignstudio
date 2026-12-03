@@ -1,0 +1,94 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 480" width="1440" height="480" font-family="system-ui, sans-serif">
+  <defs>
+    <filter id="shadow" x="-15%" y="-25%" width="130%" height="155%" color-interpolation-filters="sRGB">
+      <feDropShadow dx="0" dy="11" stdDeviation="16" flood-color="#584333" flood-opacity=".18"/>
+    </filter>
+    <clipPath id="window"><rect x="279" y="34" width="1073" height="406" rx="12"/></clipPath>
+  </defs>
+  <path d="M69 80h1302M69 402h1302M108 54v385m1212-385v385" stroke="#b78c70" opacity=".38"/>
+  <rect x="279" y="34" width="1073" height="406" rx="12" fill="#fffaf0" filter="url(#shadow)"/>
+
+  <g clip-path="url(#window)">
+    <rect x="279" y="34" width="1073" height="406" fill="#fffaf0"/>
+    <path d="M279 34h1073v33H279z" fill="#f8eacd"/>
+    <circle cx="298" cy="50" r="4" fill="#ba0000"/>
+    <circle cx="311" cy="50" r="4" fill="#e2be9c"/>
+    <circle cx="324" cy="50" r="4" fill="#e2be9c"/>
+    <rect x="645" y="42" width="340" height="17" rx="5" fill="#fffaf0"/>
+    <text x="815" y="54" text-anchor="middle" font-size="10" fill="#655344">Workshop / Requests</text>
+
+    <path d="M279 67h178v373H279z" fill="#2a2523"/>
+    <rect x="295" y="84" width="25" height="25" rx="5" fill="#ba0000"/>
+    <path d="m300 100 7-9 8 9m-12 0h9" stroke="#fff" stroke-width="1.5" fill="none"/>
+    <text x="330" y="101" fill="#f8eacd" font-size="14" font-weight="650">Workshop</text>
+    <rect x="291" y="132" width="153" height="32" rx="5" fill="#47342d"/>
+    <g font-size="13">
+      <text x="327" y="152" fill="#fff">Requests</text>
+      <text x="327" y="193" fill="#e3d2b6">Projects</text>
+      <text x="327" y="234" fill="#e3d2b6">Schedule</text>
+      <text x="327" y="275" fill="#e3d2b6">Activity</text>
+      <text x="310" y="410" fill="#e3d2b6">Design team</text>
+    </g>
+    <path d="M305 141h11v12h-11zm0 42h11v10h-11zm0 41h11v10h-11zm0 41h11m-11 4h8m-8 4h10" fill="none" stroke="#ecaf91" stroke-width="1.2"/>
+    <path d="M291 379h153" stroke="#695247"/>
+
+    <text x="481" y="115" font-size="26" font-weight="700" fill="#242a36">Requests</text>
+    <rect x="822" y="92" width="124" height="31" rx="5" fill="#ba0000"/>
+    <text x="884" y="112" text-anchor="middle" font-size="12" font-weight="600" fill="#fff">+ New request</text>
+    <text x="481" y="150" font-size="12" font-weight="650" fill="#a4332b">Open</text>
+    <text x="536" y="150" font-size="12" fill="#505b6c">Completed</text>
+    <path d="M481 160h465" stroke="#e2be9c"/>
+    <path d="M481 160h35" stroke="#a4332b" stroke-width="2"/>
+
+    <rect x="481" y="177" width="465" height="32" rx="4" fill="#f8eacd"/>
+    <rect x="481" y="210" width="465" height="39" rx="2" fill="#fae7db"/>
+    <path d="M482 211v37" stroke="#ac3d30" stroke-width="2"/>
+    <path d="M481 250h465m-465 40h465m-465 40h465m-465 40h465" stroke="#ead6be"/>
+    <g fill="#455166" font-size="11" font-weight="650">
+      <text x="493" y="197">REQUEST</text><text x="764" y="197">STATUS</text><text x="885" y="197">DUE</text>
+    </g>
+    <g fill="#273342" font-size="13">
+      <text x="493" y="234">South workshop</text><text x="885" y="234">18 Jun</text>
+      <text x="493" y="274">Site survey pack</text><text x="885" y="274">20 Jun</text>
+      <text x="493" y="314">Drawing register</text><text x="885" y="314">23 Jun</text>
+      <text x="493" y="354">Handover notes</text><text x="885" y="354">25 Jun</text>
+    </g>
+    <g font-size="11" font-weight="600">
+      <rect x="759" y="220" width="75" height="20" rx="4" fill="#f2ded2"/><text x="771" y="234" fill="#8f3526">In review</text>
+      <rect x="759" y="260" width="75" height="20" rx="4" fill="#dce9d2"/><text x="771" y="274" fill="#354932">Assigned</text>
+      <rect x="759" y="300" width="75" height="20" rx="4" fill="#f2e7d9"/><text x="771" y="314" fill="#5b5148">Received</text>
+      <rect x="759" y="340" width="75" height="20" rx="4" fill="#f2e7d9"/><text x="771" y="354" fill="#5b5148">Received</text>
+    </g>
+    <text x="481" y="405" font-size="12" fill="#515c6b">Showing all 4 open requests</text>
+
+    <path d="M968 67v373" stroke="#e2be9c"/>
+    <text x="990" y="104" fill="#596575" font-family="monospace" font-size="12">WO-024</text>
+    <text x="990" y="132" fill="#242a36" font-size="20" font-weight="650">South workshop</text>
+    <path d="M990 151h339m-339 88h339" stroke="#ead6be"/>
+    <g font-size="12">
+      <text x="990" y="179" fill="#596575">Owner</text><text x="1080" y="179" fill="#273342">Design team</text>
+      <text x="990" y="211" fill="#596575">Due date</text><text x="1080" y="211" fill="#273342">18 June</text>
+      <text x="990" y="268" font-size="14" font-weight="650" fill="#242a36">Activity</text>
+      <path d="M995 297v83" stroke="#e2be9c"/>
+      <g fill="#ab3c30"><circle cx="995" cy="300" r="4"/><circle cx="995" cy="340" r="3"/><circle cx="995" cy="380" r="3"/></g>
+      <g fill="#273342">
+        <text x="1008" y="304">Sent for review</text><text x="1215" y="304" fill="#596575">Today, 11:42</text>
+        <text x="1008" y="344">Owner assigned</text><text x="1215" y="344" fill="#596575">Today, 10:18</text>
+        <text x="1008" y="384">Request received</text><text x="1215" y="384" fill="#596575">Today, 09:05</text>
+      </g>
+    </g>
+  </g>
+  <rect x="279" y="34" width="1073" height="406" rx="12" fill="none" stroke="#b89d86"/>
+
+  <g transform="translate(88 105)">
+    <text fill="#704d3c" font-size="11" font-family="monospace" letter-spacing="1.5">WORKFLOW STUDY</text>
+    <path d="M0 24h20" stroke="#a4332b" stroke-width="2"/>
+    <g fill="#352e2b" font-size="17" font-weight="650">
+      <text y="60">One request,</text>
+      <text y="83">from intake</text>
+      <text y="106">to review.</text>
+    </g>
+    <path d="M0 123h133" stroke="#b89d86"/>
+    <text y="151" fill="#655344" font-size="12">Illustrative desktop UI</text>
+  </g>
+</svg>

@@ -10,6 +10,7 @@ interface Props {
     | "logoImageAlt"
     | "logoWidth"
     | "logoHeight"
+    | "hasLocalIllustration"
   >[]
 }
 
@@ -18,20 +19,33 @@ const { slides } = Astro.props
 
 <div
   data-hero-aec-cell
-  class="relative z-10 col-span-1 col-start-3 row-start-1 min-h-0"
+  class="relative z-10 row-start-2 min-h-0 border-t border-brand-red md:col-start-3 md:row-start-1 md:border-t-0"
 >
   <section
     data-hero-aec
-    class="absolute inset-0 border-l border-brand-red bg-sand px-6 py-10 will-change-[top,left,width,height] md:px-8 md:py-14"
+    class="relative min-h-28 px-6 py-5 md:absolute md:inset-0 md:px-8 md:py-14"
   >
-    <div class="grid max-w-[80%]">
+    <div
+      data-hero-aec-background
+      class="absolute inset-0 origin-top-left bg-sand"
+      aria-hidden="true"
+    >
+    </div>
+    <div
+      data-hero-aec-rule
+      class="absolute inset-y-0 left-0 hidden w-px origin-top bg-brand-red md:block"
+      aria-hidden="true"
+    >
+    </div>
+    <div class="relative grid w-[70%] min-w-0 md:w-full md:max-w-[80%]">
       {
         slides.map((slide, index) => (
           <p
             data-hero-subtext
             data-slide={index}
+            aria-hidden={index !== 0 ? "true" : undefined}
             class:list={[
-              "col-start-1 row-start-1 text-3xl leading-snug font-medium text-ink-deep",
+              "col-start-1 row-start-1 text-lg leading-snug font-medium text-ink-deep md:text-[clamp(1.25rem,2.2vw,1.875rem)]",
               index === 0 ? "opacity-100" : "opacity-0",
             ]}
           >
@@ -49,13 +63,21 @@ const { slides } = Astro.props
           srcset={index === 0 ? slide.imageSrcSet : undefined}
           data-src={index === 0 ? undefined : slide.image}
           data-srcset={index === 0 ? undefined : slide.imageSrcSet}
-          sizes="(max-width: 600px) 33vw, 200px"
+          sizes={
+            slide.hasLocalIllustration
+              ? "(max-width: 767px) 28vw, (max-width: 1380px) 33vw, 460px"
+              : "(max-width: 600px) 33vw, 200px"
+          }
           width={slide.logoWidth}
           height={slide.logoHeight}
           alt={slide.logoImageAlt ?? ""}
+          aria-hidden={index !== 0 ? "true" : undefined}
           decoding="async"
           class:list={[
-            "absolute right-0 bottom-0 h-[60px] w-[min(200px,100%)] object-contain object-bottom-right will-change-[width,height]",
+            "absolute right-0 bottom-0 h-12 w-[28%] origin-bottom-right object-contain object-bottom-right",
+            slide.hasLocalIllustration
+              ? "md:h-[min(36%,154px)] md:w-[min(100%,460px)]"
+              : "md:h-[60px] md:w-[min(200px,100%)]",
             index === 0 ? "opacity-100" : "opacity-0",
           ]}
         />

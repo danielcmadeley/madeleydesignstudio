@@ -1,0 +1,55 @@
+---
+import type { GetStaticPaths } from "astro"
+import sitesArt from "@/assets/hero/sites.webp"
+import softwareArt from "@/assets/hero/software.svg"
+import structuresArt from "@/assets/hero/structures.webp"
+import DetailPage from "@/components/universal/detail-page.astro"
+import { getHomePage, getSiteSettings } from "@/lib/sanity/content"
+import { studioEntries } from "@/lib/sanity/details"
+
+export const getStaticPaths = (async () => {
+  const [home, siteSettings] = await Promise.all([
+    getHomePage(),
+    getSiteSettings(),
+  ])
+  return studioEntries(home.services).map(({ slug, item, copy }) => ({
+    params: { slug },
+    props: { item, copy, siteSettings },
+  }))
+}) satisfies GetStaticPaths
+
+const { item, copy, siteSettings } = Astro.props
+const examples = {
+  "marketing-sites": {
+    image: sitesArt,
+    alt: "A furniture product page shown in a desktop browser and on a phone.",
+    caption:
+      "Site study: one edited product page, laid out for desktop and mobile.",
+  },
+  "software-development": {
+    image: softwareArt,
+    alt: "A request queue with an open workshop job and its activity history.",
+    caption:
+      "Workflow study: the queue and the selected request’s review history.",
+  },
+  "aec-software": {
+    image: structuresArt,
+    alt: "A steel frame alongside its structural grid and a connection detail.",
+    caption:
+      "Structures study: model geometry and a connection detail provide context for the calculation record.",
+  },
+}
+const localExample =
+  item._key && Object.hasOwn(examples, item._key)
+    ? examples[item._key as keyof typeof examples]
+    : undefined
+---
+
+<DetailPage
+  siteSettings={siteSettings}
+  title={item.title}
+  summary={item.description}
+  copy={copy}
+  serviceDeliverables={item.deliverables}
+  localExample={localExample}
+/>
