@@ -181,11 +181,12 @@ export function toHeroSlides(page: HomePageContent): Promise<HeroSlideView[]> {
         flippedImageWidth: flippedDimensions?.width,
         flippedImageHeight: flippedDimensions?.height,
         logoImageAlt: logoArt
-          ? ""
+          ? (logoArt.alt ?? "")
           : (slide.logoImageAlt ?? `${slide.verticalLabel} logo`),
-        continuationImageAlt:
-          slide.continuationImageAlt ??
-          `${slide.verticalLabel} continuation graphic`,
+        continuationImageAlt: continuationArt?.alt
+          ? continuationArt.alt
+          : (slide.continuationImageAlt ??
+            `${slide.verticalLabel} continuation graphic`),
         continuationTagline:
           slide.continuationTagline?.trim() ||
           defaultHeroTagline(slide.id.current) ||

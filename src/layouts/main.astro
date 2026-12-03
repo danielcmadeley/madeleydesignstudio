@@ -5,6 +5,7 @@ import CtaBand from "@/components/universal/cta-band.astro"
 import GoDeeper from "@/components/universal/go-deeper.astro"
 import Header from "@/components/universal/header.astro"
 import { imageUrl } from "@/lib/sanity/image"
+import { BRAND_NAME, pageTitle, truncateDescription } from "@/lib/seo"
 import type { SiteSettingsContent } from "@/lib/sanity/types"
 
 interface Props {
@@ -26,15 +27,17 @@ const {
   ctaBand = false,
 } = Astro.props
 
-const pageTitle = title
-  ? `${title} — ${siteSettings.defaultTitle}`
-  : siteSettings.defaultTitle
-const pageDescription = description ?? siteSettings.defaultDescription
+const resolvedTitle = pageTitle(title)
+const fullDescription = description ?? siteSettings.defaultDescription ?? ""
+const pageDescription = fullDescription
+  ? truncateDescription(fullDescription)
+  : ""
 const canonicalUrl = new URL(Astro.url.pathname, Astro.site)
 const defaultSocialImage = siteSettings.ogImage
   ? imageUrl(siteSettings.ogImage, 1200)
   : new URL("/og-image.png", Astro.site).href
 const socialImage = ogImage ?? defaultSocialImage
+const logoUrl = new URL("/logo.png", Astro.site).href
 
 const structuredData = {
   "@context": "https://schema.org",
@@ -42,15 +45,15 @@ const structuredData = {
     {
       "@type": "Organization",
       "@id": new URL("/#organization", Astro.site).href,
-      name: "Madeley Design Studio",
+      name: BRAND_NAME,
       url: Astro.site?.href,
-      logo: defaultSocialImage,
+      logo: logoUrl,
       email: "hello@madeleydesignstudio.com",
     },
     {
       "@type": "WebSite",
       "@id": new URL("/#website", Astro.site).href,
-      name: siteSettings.siteName,
+      name: BRAND_NAME,
       url: Astro.site?.href,
       publisher: { "@id": new URL("/#organization", Astro.site).href },
     },
@@ -81,20 +84,20 @@ const structuredData = {
         }, 3000)
       }
     </script>
-    <title>{pageTitle}</title>
+    <title>{resolvedTitle}</title>
     {pageDescription && <meta name="description" content={pageDescription} />}
     <meta property="og:type" content="website" />
-    <meta property="og:site_name" content={siteSettings.siteName} />
-    <meta property="og:title" content={pageTitle} />
+    <meta property="og:site_name" content={BRAND_NAME} />
+    <meta property="og:title" content={resolvedTitle} />
     {
-      pageDescription && (
-        <meta property="og:description" content={pageDescription} />
+      fullDescription && (
+        <meta property="og:description" content={fullDescription} />
       )
     }
     <meta property="og:url" content={canonicalUrl} />
     <meta property="og:image" content={socialImage} />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content={pageTitle} />
+    <meta name="twitter:title" content={resolvedTitle} />
     {
       pageDescription && (
         <meta name="twitter:description" content={pageDescription} />

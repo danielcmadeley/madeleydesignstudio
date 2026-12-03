@@ -35,16 +35,30 @@ Started 2026-07-05. Targets: LCP < 2.5s, CLS < 0.1, INP < 200ms, Lighthouse 95+.
 - [x] JSON-LD structured data (Organization + WebSite) on every page
 - [x] Placeholder OG image at `public/og-image.png` (1200×630, brand colors)
 
+### Title & brand (2026-12-03)
+- [x] Titles now use the human-readable brand "Madeley Design Studio" instead of
+      the lowercase wordmark `madeleydesignstudio.` — see `src/lib/seo.ts`
+- [x] Homepage title is descriptive: "Madeley Design Studio — Software, sites
+      and AI tools for the AEC industry"
+- [x] Detail pages read "Service — Madeley Design Studio" (no repeated
+      "— Studio —" segment)
+- [x] `og:site_name` and the JSON-LD `WebSite.name` corrected to the brand name
+- [x] Organization JSON-LD `logo` points at a new `public/logo.png` (white castle
+      mark on brand red), no longer at the share image
+- [x] Meta descriptions truncated to ~158 characters without cutting words
+- [x] Designed share image (`og-image.png`, Gabarito wordmark + tagline) replaced
+      the Arial placeholder
+- [x] Hero illustration alts are now descriptive (steel frame / furniture site /
+      request queue) instead of empty or "X logo"
+- [x] 404 page is `noindex` and excluded from the sitemap; `/admin` gets an
+      `X-Robots-Tag: noindex` header
+
 ### Delivery
 - [x] `prefetch: { prefetchAll: true }` — links prefetch for instant navigation
 - [x] Hashed `/_astro/*` assets get immutable Cache-Control (adapter injects `_headers`)
 
 ## ⏳ Remaining — needs a human / external account
 
-- [ ] **Populate Sanity SEO content**: run `bun run seed:sanity` (needs
-      `SANITY_API_WRITE_TOKEN`) or fill in "Default meta description" and
-      "Social share image" in the Studio at `/admin`. Until then the home page
-      has no meta description.
 - [ ] **Google Search Console**: verify madeleydesignstudio.com, submit
       `https://madeleydesignstudio.com/sitemap-index.xml`, monitor Core Web Vitals
       and indexing reports.
@@ -52,9 +66,6 @@ Started 2026-07-05. Targets: LCP < 2.5s, CLS < 0.1, INP < 200ms, Lighthouse 95+.
       (Speed → Optimization); confirm HTTP/3 is on.
 - [ ] **Analytics**: enable Cloudflare Web Analytics (free, ~1KB beacon) rather
       than GA4 to avoid a Core Web Vitals hit.
-- [ ] **Designed OG image**: `public/og-image.png` is a generated placeholder
-      (Arial). Replace with a designed 1200×630 export using the Outfit
-      wordmark, or upload one to the new Sanity `ogImage` field.
 - [ ] **Bing Webmaster Tools**: optional, imports from Search Console in one click.
 
 ## 📋 Backlog — future code work
@@ -63,16 +74,12 @@ Started 2026-07-05. Targets: LCP < 2.5s, CLS < 0.1, INP < 200ms, Lighthouse 95+.
       doesn't exist (404s hurt crawl quality). Create the page or remove the link.
 - [ ] Real content + unique H1/meta for the thin placeholder pages
       (company/forge/studio) — thin content ranks poorly.
-- [ ] `X-Robots-Tag: noindex` header for `/admin` (robots.txt disallow only
-      stops crawling, not indexing of the URL itself).
 - [ ] Preload the primary Outfit woff2 in the layout head if font swap flash
       becomes noticeable.
 - [ ] Audit `client:` directives as React islands get added — prefer
       `client:visible` below the fold; keep heavy deps (recharts, swiper) off
       the marketing pages.
 - [ ] Lighthouse CI (or a PageSpeed check) in the deploy workflow once CI exists.
-- [ ] Alt text: hero/continuation images have Sanity-driven alt fields — keep
-      them descriptive as real content lands.
 
 ## Verification log
 
