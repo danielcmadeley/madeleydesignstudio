@@ -297,6 +297,25 @@ function init() {
   root.dataset.motionReady = "true"
   // Images loading late shift the layout; re-measure once they have.
   window.addEventListener("load", () => ScrollTrigger.refresh(), { once: true })
+  watchPageHeight()
+}
+
+// Entrance triggers measure their positions once. If the page height changes
+// afterwards (lazy images sizing themselves, fonts, the hero pin spacer) those
+// positions go stale and content can sit hidden on screen, so re-measure.
+let heightObserver: ResizeObserver | undefined
+function watchPageHeight() {
+  heightObserver?.disconnect()
+  let lastHeight = document.body.scrollHeight
+  let frame = 0
+  heightObserver = new ResizeObserver(() => {
+    const height = document.body.scrollHeight
+    if (Math.abs(height - lastHeight) < 2) return
+    lastHeight = height
+    cancelAnimationFrame(frame)
+    frame = requestAnimationFrame(() => ScrollTrigger.refresh())
+  })
+  heightObserver.observe(document.body)
 }
 
 init()

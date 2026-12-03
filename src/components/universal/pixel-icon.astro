@@ -23,6 +23,6 @@ const { name, width, alt = "", class: className, style, eager } = Astro.props
   aria-hidden={alt ? undefined : "true"}
   loading={eager ? "eager" : "lazy"}
   decoding="async"
-  class:list={["pointer-events-none h-auto select-none", className]}
+  class:list={["pointer-events-none select-none", className]}
   style={style}
 />
