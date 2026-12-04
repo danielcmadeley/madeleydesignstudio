@@ -14,6 +14,20 @@ interface Props {
 const { footer, siteName, tone = "light" } = Astro.props
 const name = siteName.replace(/\.$/, "")
 const stripes = ["#ECAF91", "#E45151", "#BA0000", "#8A0000"]
+const legal = footer.legal
+// Companies Act small print: only shown once the name and number are set.
+const companyLine =
+  legal?.companyName && legal.companyNumber
+    ? [
+        legal.companyName,
+        `Registered in ${legal.registeredIn ?? "England and Wales"}, company no. ${legal.companyNumber}`,
+        legal.registeredOffice &&
+          `Registered office: ${legal.registeredOffice}`,
+        legal.vatNumber && `VAT no. ${legal.vatNumber}`,
+      ]
+        .filter(Boolean)
+        .join(" · ")
+    : undefined
 ---
 
 <footer
@@ -97,11 +111,30 @@ const stripes = ["#ECAF91", "#E45151", "#BA0000", "#8A0000"]
             {name}.
           </p>
         </div>
-        <p class="pb-3 font-mono text-[12px] text-cream">
-          © {new Date().getFullYear()}
-          {name}
-        </p>
+        <div class="flex items-center gap-5 pb-3 font-mono text-[12px]">
+          {
+            legal?.privacyLink && (
+              <a
+                href={legal.privacyLink.url}
+                class="text-cream underline underline-offset-4 hover:no-underline"
+              >
+                {legal.privacyLink.label}
+              </a>
+            )
+          }
+          <p class="text-cream">
+            © {new Date().getFullYear()}
+            {legal?.companyName ?? name}
+          </p>
+        </div>
       </div>
+      {
+        companyLine && (
+          <p class="relative mt-6 max-w-[900px] border-t border-cream/30 pt-4 font-mono text-[11px] leading-relaxed text-cream/85">
+            {companyLine}
+          </p>
+        )
+      }
     </div>
     <PixelIcon
       name="robot"

@@ -5,7 +5,7 @@ import CtaBand from "@/components/universal/cta-band.astro"
 import GoDeeper from "@/components/universal/go-deeper.astro"
 import Header from "@/components/universal/header.astro"
 import gabaritoLatin from "@fontsource-variable/gabarito/files/gabarito-latin-wght-normal.woff2?url"
-import { imageUrl } from "@/lib/sanity/image"
+import { OG_IMAGE_SIZE, ogImageUrl } from "@/lib/sanity/image"
 import { BRAND_NAME, pageTitle, truncateDescription } from "@/lib/seo"
 import type { SiteSettingsContent } from "@/lib/sanity/types"
 
@@ -15,6 +15,8 @@ interface Props {
   description?: string
   ogImage?: string
   noindex?: boolean
+  /** "article" for journal posts and case studies. */
+  ogType?: "website" | "article"
   /** Show the red call-to-action band above Go deeper (inner pages). */
   ctaBand?: boolean
   /** "forge" turns the whole page dark — the Forge is the studio's R&D lab. */
@@ -27,6 +29,7 @@ const {
   description,
   ogImage,
   noindex = false,
+  ogType = "website",
   ctaBand = false,
   theme = "studio",
 } = Astro.props
@@ -43,11 +46,38 @@ const canonicalPath =
   Astro.url.pathname.replace(/(?:\/?index)?\.html$/, "").replace(/\/$/, "") ||
   "/"
 const canonicalUrl = new URL(canonicalPath, Astro.site)
-const defaultSocialImage = siteSettings.ogImage
-  ? imageUrl(siteSettings.ogImage, 1200)
-  : new URL("/og-image.png", Astro.site).href
-const socialImage = ogImage ?? defaultSocialImage
+const socialImage =
+  ogImage ??
+  ogImageUrl(siteSettings.ogImage) ??
+  new URL("/og-image.png", Astro.site).href
 const logoUrl = new URL("/logo.png", Astro.site).href
+
+// Breadcrumbs for nested pages. Only sections with an index page are listed,
+// so every crumb resolves (there is no /work index).
+const sectionLabels: Record<string, string> = {
+  studio: "Studio",
+  forge: "The Forge",
+  journal: "Journal",
+}
+const segments = canonicalPath.split("/").filter(Boolean)
+const breadcrumb =
+  segments.length > 1 && title
+    ? {
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          { name: "Home", path: "/" },
+          ...(sectionLabels[segments[0]]
+            ? [{ name: sectionLabels[segments[0]], path: `/${segments[0]}` }]
+            : []),
+          { name: title, path: canonicalPath },
+        ].map((crumb, index) => ({
+          "@type": "ListItem",
+          position: index + 1,
+          name: crumb.name,
+          item: new URL(crumb.path, Astro.site).href,
+        })),
+      }
+    : undefined
 
 const structuredData = {
   "@context": "https://schema.org",
@@ -66,12 +96,14 @@ const structuredData = {
       name: BRAND_NAME,
       url: Astro.site?.href,
       publisher: { "@id": new URL("/#organization", Astro.site).href },
+      inLanguage: "en-GB",
     },
+    ...(breadcrumb && !noindex ? [breadcrumb] : []),
   ],
 }
 ---
 
-<html lang="en" data-theme={forge ? "forge" : undefined}>
+<html lang="en-GB" data-theme={forge ? "forge" : undefined}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width" />
@@ -83,7 +115,10 @@ const structuredData = {
       type="font/woff2"
       crossorigin
     />
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
     {
       noindex ? (
         <meta name="robots" content="noindex" />
@@ -104,7 +139,8 @@ const structuredData = {
     </script>
     <title>{resolvedTitle}</title>
     {pageDescription && <meta name="description" content={pageDescription} />}
-    <meta property="og:type" content="website" />
+    <meta property="og:type" content={ogType} />
+    <meta property="og:locale" content="en_GB" />
     <meta property="og:site_name" content={BRAND_NAME} />
     <meta property="og:title" content={resolvedTitle} />
     {
@@ -114,6 +150,9 @@ const structuredData = {
     }
     <meta property="og:url" content={canonicalUrl} />
     <meta property="og:image" content={socialImage} />
+    <meta property="og:image:width" content={String(OG_IMAGE_SIZE.width)} />
+    <meta property="og:image:height" content={String(OG_IMAGE_SIZE.height)} />
+    <meta property="og:image:alt" content={resolvedTitle} />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={resolvedTitle} />
     {

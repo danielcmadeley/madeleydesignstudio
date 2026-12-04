@@ -1,6 +1,7 @@
 import type { APIRoute } from "astro"
 import { RESEND_API_KEY } from "astro:env/server"
 import { Resend } from "resend"
+import EnquiryConfirmationEmail from "@/emails/enquiry-confirmation-email"
 import InquiryEmail from "@/emails/inquiry-email"
 
 export const prerender = false
@@ -8,6 +9,7 @@ export const prerender = false
 const TO_EMAIL = "daniel@madeleydesignstudio.com"
 // From-address domain must stay verified in Resend (resend.com/domains).
 const FROM_EMAIL = "madeleydesignstudio <daniel@madeleydesignstudio.com>"
+const BOOKING_URL = "https://cal.com/madeleydesignstudio"
 
 // The chip options are edited in Sanity (Get your software page), so the
 // API checks shape and length rather than a fixed list.
@@ -115,6 +117,24 @@ export const POST: APIRoute = async ({ request }) => {
       500
     )
   }
+
+  // Receipt for the sender. Best effort: the enquiry has already reached the
+  // studio, so a failure here is logged rather than shown as an error.
+  const receipt = await resend.emails.send({
+    from: FROM_EMAIL,
+    to: [email],
+    replyTo: TO_EMAIL,
+    subject: "We've got your enquiry — madeleydesignstudio",
+    react: EnquiryConfirmationEmail({
+      name,
+      needs,
+      budget,
+      timeline,
+      message,
+      bookingUrl: BOOKING_URL,
+    }),
+  })
+  if (receipt.error) console.error("Resend receipt error:", receipt.error)
 
   return jsonResponse({ ok: true }, 200)
 }

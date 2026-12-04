@@ -12,6 +12,7 @@ import {
   forgeProductsQuery,
   homePageQuery,
   journalPageQuery,
+  privacyPageQuery,
   postQuery,
   postSlugsQuery,
   postsQuery,
@@ -28,6 +29,7 @@ import type {
   HeroSlideView,
   HomePageContent,
   JournalPageContent,
+  PrivacyPageContent,
   PostCard,
   PostContent,
   ProductContent,
@@ -88,6 +90,9 @@ export const getCompanyPage = () =>
 export const getEnquiryPage = () =>
   getSingleton<EnquiryPageContent>(enquiryPageQuery, "Get your software page")
 
+// Optional: /privacy is only built once this document is published.
+export const findPrivacyPage = () =>
+  sanityClient.fetch<PrivacyPageContent | null>(privacyPageQuery)
 export const getJournalPage = () =>
   getSingleton<JournalPageContent>(journalPageQuery, "Journal page")
 

@@ -12,7 +12,7 @@ import {
   getSiteSettings,
 } from "@/lib/sanity/content"
 import { formatMonth as month } from "@/lib/dates"
-import { imageSrcSet, imageUrl } from "@/lib/sanity/image"
+import { imageDimensions, imageSrcSet, imageUrl } from "@/lib/sanity/image"
 import { forgeEntries } from "@/lib/sanity/details"
 
 const [siteSettings, page, products, posts] = await Promise.all([
@@ -70,6 +70,7 @@ const pathExamples: Record<string, { id: string; label: string }> = {
                   src={imageUrl(product.image, 480)}
                   srcset={imageSrcSet(product.image, [240, 360, 480, 720])}
                   sizes="(min-width: 1024px) 18vw, (min-width: 640px) 36vw, 80vw"
+                  {...imageDimensions(product.image)}
                   alt={product.imageAlt ?? ""}
                   loading="lazy"
                   decoding="async"

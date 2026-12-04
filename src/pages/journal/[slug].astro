@@ -10,7 +10,12 @@ import {
   getPostSlugs,
   getSiteSettings,
 } from "@/lib/sanity/content"
-import { imageDimensions, imageSrcSet, imageUrl } from "@/lib/sanity/image"
+import {
+  imageDimensions,
+  imageSrcSet,
+  imageUrl,
+  ogImageUrl,
+} from "@/lib/sanity/image"
 
 export async function getStaticPaths() {
   const slugs = await getPostSlugs()
@@ -35,7 +40,8 @@ const url = new URL(Astro.url.pathname, Astro.site).href
   siteSettings={siteSettings}
   title={post.title}
   description={post.excerpt}
-  ogImage={imageUrl(post.image, 1200)}
+  ogImage={ogImageUrl(post.image)}
+  ogType="article"
 >
   <article class="mt-header bg-cream">
     <header class="mx-auto max-w-[1000px] px-6 pt-16 md:pt-24">

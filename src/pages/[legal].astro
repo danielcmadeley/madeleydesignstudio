@@ -1,0 +1,76 @@
+---
+import Layout from "@/layouts/main.astro"
+import PageHero from "@/components/universal/page-hero.astro"
+import PortableText from "@/components/universal/portable-text.astro"
+import { formatDate } from "@/lib/dates"
+import { findPrivacyPage, getSiteSettings } from "@/lib/sanity/content"
+import type { PrivacyPageContent } from "@/lib/sanity/types"
+
+// A route param (rather than privacy.astro) so the page is simply skipped
+// until the Privacy notice is published in Sanity, instead of failing the
+// build. Nothing links here until the footer's privacy link is set.
+export async function getStaticPaths() {
+  const page = await findPrivacyPage()
+  return page ? [{ params: { legal: "privacy" }, props: { page } }] : []
+}
+
+const { page } = Astro.props as { page: PrivacyPageContent }
+const siteSettings = await getSiteSettings()
+const { hero, lastUpdated, body } = page
+const { email, legal } = siteSettings.footer
+
+// The data controller's details come from the footer's legal fields, so the
+// company name, number and address are entered once in Sanity.
+const controller = [
+  { label: "Data controller", value: legal?.companyName },
+  {
+    label: "Company number",
+    value: legal?.companyNumber
+      ? `${legal.companyNumber}${legal.registeredIn ? ` (registered in ${legal.registeredIn})` : ""}`
+      : undefined,
+  },
+  { label: "Registered office", value: legal?.registeredOffice },
+].filter((row): row is { label: string; value: string } => Boolean(row.value))
+---
+
+<Layout
+  siteSettings={siteSettings}
+  title={hero.heading}
+  description={hero.body ?? hero.heading}
+>
+  <PageHero hero={hero} compact />
+
+  <section class="bg-cream pb-20 md:pb-28">
+    <div class="mx-auto max-w-[1716px] px-6 md:px-[60px]">
+      <div class="max-w-[760px] border-t border-brand-red pt-8">
+        <p class="font-mono text-[12px] text-brand-red">
+          Last updated <time datetime={lastUpdated}
+            >{formatDate(lastUpdated)}</time
+          >
+        </p>
+
+        <dl
+          class="mt-8 mb-12 grid gap-x-8 gap-y-4 border border-hairline bg-sand p-6 sm:grid-cols-[max-content_minmax(0,1fr)]"
+        >
+          {
+            controller.map((row) => (
+              <>
+                <dt class="text-sm font-semibold">{row.label}</dt>
+                <dd class="text-sm">{row.value}</dd>
+              </>
+            ))
+          }
+          <dt class="text-sm font-semibold">Contact</dt>
+          <dd class="text-sm">
+            <a
+              href={`mailto:${email}`}
+              class="text-brand-red underline underline-offset-4">{email}</a
+            >
+          </dd>
+        </dl>
+
+        <PortableText blocks={body} />
+      </div>
+    </div>
+  </section>
+</Layout>

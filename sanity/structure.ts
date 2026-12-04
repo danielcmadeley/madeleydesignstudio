@@ -19,6 +19,7 @@ export const structure: StructureResolver = (S) =>
           ["companyPage", "Company page"],
           ["enquiryPage", "Get your software page"],
           ["journalPage", "Journal page"],
+          ["privacyPage", "Privacy notice"],
         ] as const
       ).map(([type, title]) =>
         S.listItem()

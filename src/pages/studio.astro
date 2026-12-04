@@ -9,7 +9,7 @@ import {
   getSiteSettings,
   getStudioPage,
 } from "@/lib/sanity/content"
-import { imageSrcSet, imageUrl } from "@/lib/sanity/image"
+import { imageDimensions, imageSrcSet, imageUrl } from "@/lib/sanity/image"
 import { studioEntries } from "@/lib/sanity/details"
 
 const [siteSettings, page, home] = await Promise.all([
@@ -157,6 +157,7 @@ const processExamples: Record<string, { key: string; label: string }> = {
                   src={imageUrl(item.image, 1000)}
                   srcset={imageSrcSet(item.image, [480, 800, 1000, 1400])}
                   sizes="(min-width: 768px) 50vw, 100vw"
+                  {...imageDimensions(item.image)}
                   alt={item.imageAlt ?? ""}
                   loading="lazy"
                   decoding="async"

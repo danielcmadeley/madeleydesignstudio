@@ -120,6 +120,56 @@ export const siteSettings = defineType({
           type: "string",
           validation: (Rule) => Rule.required(),
         }),
+        defineField({
+          name: "legal",
+          title: "Legal details",
+          description:
+            "Shown in the small print at the foot of every page. The company line appears once the registered name and number are filled in.",
+          type: "object",
+          fields: [
+            defineField({
+              name: "companyName",
+              title: "Registered company name",
+              type: "string",
+              description:
+                "Exactly as on Companies House, e.g. Madeley Design Studio Ltd",
+            }),
+            defineField({
+              name: "companyNumber",
+              title: "Company number",
+              type: "string",
+              validation: (Rule) =>
+                Rule.regex(/^[A-Z0-9]{8}$/, {
+                  name: "Companies House number",
+                }).warning(
+                  "Companies House numbers are 8 characters, e.g. 12345678"
+                ),
+            }),
+            defineField({
+              name: "registeredIn",
+              title: "Registered in",
+              type: "string",
+              initialValue: "England and Wales",
+            }),
+            defineField({
+              name: "registeredOffice",
+              title: "Registered office address",
+              type: "string",
+              description: "One line, comma-separated",
+            }),
+            defineField({
+              name: "vatNumber",
+              title: "VAT number",
+              type: "string",
+              description: "Leave empty if not VAT registered",
+            }),
+            defineField({
+              name: "privacyLink",
+              title: "Privacy notice link",
+              type: "ctaLink",
+            }),
+          ],
+        }),
       ],
     }),
   ],

@@ -1,4 +1,4 @@
-import { defineField, defineType } from "sanity"
+import { defineArrayMember, defineField, defineType } from "sanity"
 
 // Singleton documents for the inner pages. Each field is one section of the
 // Figma page, in order.
@@ -217,4 +217,45 @@ export const journalPage = defineType({
     }),
   ],
   preview: { prepare: () => ({ title: "Journal page" }) },
+})
+
+export const privacyPage = defineType({
+  name: "privacyPage",
+  title: "Privacy notice",
+  type: "document",
+  fields: [
+    defineField({
+      name: "hero",
+      title: "Hero",
+      type: "pageHero",
+      validation: (Rule) => Rule.required(),
+    }),
+    defineField({
+      name: "lastUpdated",
+      title: "Last updated",
+      type: "date",
+      validation: (Rule) => Rule.required(),
+    }),
+    defineField({
+      name: "body",
+      title: "Body",
+      type: "array",
+      of: [
+        defineArrayMember({
+          type: "block",
+          styles: [
+            { title: "Normal", value: "normal" },
+            { title: "Heading", value: "h2" },
+            { title: "Subheading", value: "h3" },
+          ],
+          lists: [
+            { title: "Bullet", value: "bullet" },
+            { title: "Numbered", value: "number" },
+          ],
+        }),
+      ],
+      validation: (Rule) => Rule.required(),
+    }),
+  ],
+  preview: { prepare: () => ({ title: "Privacy notice" }) },
 })

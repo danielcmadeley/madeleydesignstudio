@@ -160,6 +160,14 @@ export type SiteSettingsContent = {
     cta: CtaLink
     columns: FooterColumn[]
     tagline: string
+    legal?: {
+      companyName?: string
+      companyNumber?: string
+      registeredIn?: string
+      registeredOffice?: string
+      vatNumber?: string
+      privacyLink?: CtaLink
+    }
   }
 }
 
@@ -293,6 +301,12 @@ export type CaseStudyContent = {
   quoteAttribution?: string
   quoteImage?: SanityImageSource
   next?: { title: string; url: string; image?: SanityImageSource }
+}
+
+export type PrivacyPageContent = {
+  hero: PageHeroContent
+  lastUpdated: string
+  body: PortableBlock[]
 }
 
 export type JournalPageContent = {

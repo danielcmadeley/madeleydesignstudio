@@ -16,6 +16,7 @@ import {
   enquiryPage,
   forgePage,
   journalPage,
+  privacyPage,
   studioPage,
 } from "./pages"
 import { post } from "./post"
@@ -42,6 +43,7 @@ export const schemaTypes = [
   companyPage,
   enquiryPage,
   journalPage,
+  privacyPage,
   post,
   caseStudy,
 ]

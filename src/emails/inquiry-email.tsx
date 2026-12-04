@@ -13,6 +13,7 @@ import {
   Section,
   Text,
 } from "@react-email/components"
+import { fontStack, gabaritoFont } from "./brand"
 
 export interface InquiryEmailProps {
   name: string
@@ -31,7 +32,7 @@ const colors = {
   white: "#FFFFFF",
 }
 
-const heading = "'Outfit', Helvetica, Arial, sans-serif"
+const heading = fontStack
 
 const eyebrowStyle = {
   margin: "0 0 8px",
@@ -69,16 +70,7 @@ export default function InquiryEmail({
   return (
     <Html lang="en">
       <Head>
-        <Font
-          fontFamily="Outfit"
-          fallbackFontFamily={["Helvetica", "Arial", "sans-serif"]}
-          webFont={{
-            url: "https://fonts.gstatic.com/s/outfit/v11/QGYyz_MVcBeNP4NjuGObqx1XmO1I4TC0C4G-EiAou6Y.woff2",
-            format: "woff2",
-          }}
-          fontWeight={400}
-          fontStyle="normal"
-        />
+        <Font {...gabaritoFont} />
       </Head>
       <Preview>
         {`${name} — ${needs.join(", ")} enquiry via madeleydesignstudio.com`}

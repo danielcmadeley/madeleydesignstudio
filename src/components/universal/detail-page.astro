@@ -7,7 +7,12 @@ import Chip from "@/components/universal/chip.astro"
 import PageHero from "@/components/universal/page-hero.astro"
 import PixelEdge from "@/components/universal/pixel-edge.astro"
 import SectionIntro from "@/components/universal/section-intro.astro"
-import { imageDimensions, imageSrcSet, imageUrl } from "@/lib/sanity/image"
+import {
+  imageDimensions,
+  imageSrcSet,
+  imageUrl,
+  ogImageUrl,
+} from "@/lib/sanity/image"
 import type {
   DetailContent,
   ForgeProductContent,
@@ -68,7 +73,7 @@ const c = dark
   siteSettings={siteSettings}
   title={title}
   description={summary}
-  ogImage={imageUrl(illustration ?? product?.image, 1200) || undefined}
+  ogImage={ogImageUrl(illustration ?? product?.image)}
   theme={dark ? "forge" : "studio"}
 >
   <PageHero

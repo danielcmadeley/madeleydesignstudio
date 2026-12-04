@@ -22,7 +22,11 @@ export const siteSettingsQuery = `*[_type == "siteSettings" && _id == "siteSetti
     email,
     cta${ctaLink},
     columns[]{ title, links[]${ctaLink} },
-    tagline
+    tagline,
+    legal{
+      companyName, companyNumber, registeredIn, registeredOffice, vatNumber,
+      privacyLink${ctaLink}
+    }
   }
 }`
 
@@ -189,6 +193,12 @@ export const caseStudyQuery = `*[_type == "caseStudy" && slug.current == $slug][
 }`
 
 export const caseStudySlugsQuery = `*[_type == "caseStudy" && defined(slug.current)].slug.current`
+
+export const privacyPageQuery = `*[_id == "privacyPage"][0]{
+  hero${pageHero},
+  lastUpdated,
+  body
+}`
 
 export const journalPageQuery = `*[_id == "journalPage"][0]{
   hero${pageHero},

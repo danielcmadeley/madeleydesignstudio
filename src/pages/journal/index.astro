@@ -26,6 +26,7 @@ const { hero, emptyState } = page
   siteSettings={siteSettings}
   title="Journal"
   description={hero.body ?? hero.heading}
+  noindex={posts.length === 0}
 >
   <section class="mt-header bg-cream pt-16 pb-20 md:pt-24 md:pb-28">
     <div class="mx-auto max-w-[1716px] px-6 md:px-[60px]">

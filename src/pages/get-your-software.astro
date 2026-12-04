@@ -173,6 +173,20 @@ const chipGroups = [
               We use these details to reply to your enquiry.
             </p>
           </div>
+          {
+            siteSettings.footer.legal?.privacyLink && (
+              <p class="-mt-2 text-sm text-mute">
+                How we handle your details:{" "}
+                <a
+                  href={siteSettings.footer.legal.privacyLink.url}
+                  class="text-brand-red underline underline-offset-4"
+                >
+                  {siteSettings.footer.legal.privacyLink.label.toLowerCase()}
+                </a>
+                .
+              </p>
+            )
+          }
           <noscript>
             <p class="text-sm">
               This form needs JavaScript. You can still

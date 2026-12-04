@@ -38,6 +38,25 @@ export function imageSrcSet(
     .join(", ")
 }
 
+// Social share cards are 1200×630. Photos are cropped to fit; transparent
+// PNG illustrations are padded on cream instead (the builder would otherwise
+// crop the top and bottom off square art). JPEG so every crawler reads it.
+export const OG_IMAGE_SIZE = { width: 1200, height: 630 }
+
+export function ogImageUrl(source: SanityImageSource | null | undefined) {
+  if (!source) return undefined
+  const base = urlFor(source)
+  const illustration = /\.png(\?|$)/.test(base.url())
+  return (
+    illustration ? base.ignoreImageParams().fit("fill").bg("f8eacd") : base
+  )
+    .width(OG_IMAGE_SIZE.width)
+    .height(OG_IMAGE_SIZE.height)
+    .format("jpg")
+    .quality(85)
+    .url()
+}
+
 // Sanity asset filenames encode intrinsic size, e.g. …-2912x1632.png
 export function imageDimensions(
   source: SanityImageSource | null | undefined

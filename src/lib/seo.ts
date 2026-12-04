@@ -3,7 +3,7 @@
 // and share cards match the wordmark.
 export const BRAND_NAME = "madeleydesignstudio"
 
-export const HOMEPAGE_TITLE = `${BRAND_NAME} — Software, sites and AI tools for the AEC industry`
+export const HOMEPAGE_TITLE = `${BRAND_NAME} — AEC software, websites and AI tools`
 
 // Build a page title. Homepage (no page title) leads with the brand; every other
 // page puts its specific title first so it reads clearly in a truncated tab.

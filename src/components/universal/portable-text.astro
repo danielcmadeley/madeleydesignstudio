@@ -9,8 +9,9 @@ import { imageDimensions, imageSrcSet, imageUrl } from "@/lib/sanity/image"
 import type { PortableBlock } from "@/lib/sanity/types"
 import type { SanityImageSource } from "@sanity/image-url"
 
-// A small renderer for the Journal post body: paragraphs, h2/h3, pull
-// quotes, bold/italic/code/link marks, code blocks and figures.
+// A small renderer for Journal posts and the privacy notice: paragraphs,
+// h2/h3, pull quotes, bullet and numbered lists, bold/italic/code/link marks,
+// code blocks and figures.
 interface Props {
   blocks: PortableBlock[]
 }
@@ -41,11 +42,40 @@ function spansHtml(block: PortableBlock) {
     })
     .join("")
 }
+
+// Consecutive list items arrive as separate blocks; group them into one list.
+type ListGroup = { _type: "list"; kind: string; items: PortableBlock[] }
+const nodes: (PortableBlock | ListGroup)[] = []
+for (const block of blocks) {
+  const kind = block._type === "block" ? (block.listItem as string) : undefined
+  const last = nodes.at(-1)
+  if (!kind) nodes.push(block)
+  else if (last?._type === "list" && (last as ListGroup).kind === kind)
+    (last as ListGroup).items.push(block)
+  else nodes.push({ _type: "list", kind, items: [block] })
+}
 ---
 
 <div class="prose-post">
   {
-    blocks.map((block) => {
+    nodes.map((node) => {
+      if (node._type === "list") {
+        const { kind, items } = node as ListGroup
+        const List = kind === "number" ? "ol" : "ul"
+        return (
+          <List
+            class:list={[
+              "mb-6 flex flex-col gap-2 pl-6 text-lg leading-relaxed marker:text-brand-red",
+              kind === "number" ? "list-decimal" : "list-disc",
+            ]}
+          >
+            {items.map((item) => (
+              <li class="pl-1" set:html={spansHtml(item)} />
+            ))}
+          </List>
+        )
+      }
+      const block = node as PortableBlock
       if (block._type === "code") {
         return (
           <pre
