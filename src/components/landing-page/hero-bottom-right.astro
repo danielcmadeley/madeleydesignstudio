@@ -205,7 +205,9 @@ const boardFaces = faces(board)
   .assembly {
     position: relative;
     display: grid;
-    grid-row-start: 3;
+    /* Phones: the band closes the first screen under the headline. */
+    grid-row-start: 2;
+    height: var(--hero-band);
     min-height: 0;
     overflow: hidden;
     place-items: center;
@@ -305,6 +307,7 @@ const boardFaces = faces(board)
     .assembly {
       grid-column: span 2 / span 2;
       grid-row-start: 2;
+      height: auto;
     }
   }
 

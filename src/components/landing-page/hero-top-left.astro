@@ -1,6 +1,7 @@
 ---
 import HeroCrane from "@/components/landing-page/hero-crane.astro"
 import Chip from "@/components/universal/chip.astro"
+import Icon from "@/components/universal/icon.astro"
 import PixelIcon from "@/components/universal/pixel-icon.astro"
 import type { HeroSlideView } from "@/lib/sanity/types"
 
@@ -16,7 +17,7 @@ const { slides } = Astro.props
 
 <section
   data-hero-top-left
-  class="relative row-start-1 flex min-h-0 flex-col px-5 pt-8 pb-7 sm:px-6 md:col-span-2 md:px-12 md:py-14"
+  class="relative row-start-1 flex min-h-0 flex-col px-5 pt-10 max-md:min-h-[calc(100svh-var(--spacing-header)-var(--hero-band))] sm:px-6 sm:pb-7 md:col-span-2 md:px-12 md:py-14"
 >
   <HeroCrane />
   <div
@@ -35,7 +36,7 @@ const { slides } = Astro.props
             data-slide={index}
             aria-hidden={index !== 0 ? "true" : undefined}
             class:list={[
-              "col-start-1 row-start-1 max-w-2xl font-heading text-[clamp(2rem,3.5vw,3.25rem)] leading-[1.08] font-bold tracking-tight text-ink lg:max-w-[min(42rem,68%)]",
+              "col-start-1 row-start-1 max-w-2xl font-heading text-[clamp(2.125rem,9.6vw,2.75rem)] leading-[1.04] font-bold tracking-[-0.025em] text-balance text-ink md:text-[clamp(2rem,3.5vw,3.25rem)] md:leading-[1.08] md:tracking-tight md:text-wrap lg:max-w-[min(42rem,68%)]",
               index === 0 ? "opacity-100" : "opacity-0",
             ]}
           >
@@ -44,96 +45,137 @@ const { slides } = Astro.props
         ))
       }
     </h1>
-    <div class="mt-6 grid md:mt-8">
+    <div class="grid max-sm:order-last sm:mt-6 md:mt-8">
       {
-        slides.map((slide, index) => (
-          <div
-            data-hero-cta
-            data-slide={index}
-            aria-hidden={index !== 0 ? "true" : undefined}
-            inert={index !== 0}
-            class:list={[
-              "col-start-1 row-start-1 flex flex-col gap-2.5 sm:flex-row sm:flex-wrap sm:items-center sm:gap-3",
-              index === 0 ? "opacity-100" : "opacity-0",
-            ]}
-          >
-            <Chip
-              label={slide.pillarPrimaryCta.label}
-              href={slide.pillarPrimaryCta.url}
-              target={
-                slide.pillarPrimaryCta.openInNewTab ? "_blank" : undefined
-              }
-              variant="red"
-              fullWidthMobile
-            />
-            {slide.pillarSecondaryCta && (
-              <Chip
-                label={slide.pillarSecondaryCta.label}
-                href={slide.pillarSecondaryCta.url}
-                target={
-                  slide.pillarSecondaryCta.openInNewTab ? "_blank" : undefined
-                }
-                fullWidthMobile
-              />
-            )}
-          </div>
-        ))
+        slides.map((slide, index) => {
+          const primary = slide.pillarPrimaryCta
+          const secondary = slide.pillarSecondaryCta
+          const targetOf = (cta: { openInNewTab?: boolean }) =>
+            cta.openInNewTab ? "_blank" : undefined
+          return (
+            <div
+              data-hero-cta
+              data-slide={index}
+              aria-hidden={index !== 0 ? "true" : undefined}
+              inert={index !== 0}
+              class:list={[
+                "col-start-1 row-start-1",
+                index === 0 ? "opacity-100" : "opacity-0",
+              ]}
+            >
+              {/* Phones: edge-to-edge rows that read as cells of the hero grid. */}
+              <div class="-mx-5 flex flex-col sm:hidden">
+                <a
+                  href={primary.url}
+                  target={targetOf(primary)}
+                  rel={primary.openInNewTab ? "noreferrer noopener" : undefined}
+                  class="flex min-h-14 items-center justify-between gap-4 border-t border-brand-red bg-brand-red px-5 text-[17px] font-medium text-cream no-underline transition-colors duration-160 ease-motion-out focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-cream active:bg-brand-red-deep"
+                >
+                  {primary.label}
+                  <Icon name="chevron-right" class="h-3 w-auto shrink-0" />
+                </a>
+                {secondary && (
+                  <a
+                    href={secondary.url}
+                    target={targetOf(secondary)}
+                    rel={
+                      secondary.openInNewTab ? "noreferrer noopener" : undefined
+                    }
+                    class="flex min-h-14 items-center justify-between gap-4 border-t border-brand-red px-5 text-[17px] font-medium text-ink no-underline transition-colors duration-160 ease-motion-out focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-brand-red active:bg-sand"
+                  >
+                    {secondary.label}
+                    <Icon
+                      name="chevron-right"
+                      class="h-3 w-auto shrink-0 text-brand-red"
+                    />
+                  </a>
+                )}
+              </div>
+              <div class="hidden sm:flex sm:flex-wrap sm:items-center sm:gap-3">
+                <Chip
+                  label={primary.label}
+                  href={primary.url}
+                  target={targetOf(primary)}
+                  variant="red"
+                />
+                {secondary && (
+                  <Chip
+                    label={secondary.label}
+                    href={secondary.url}
+                    target={targetOf(secondary)}
+                  />
+                )}
+              </div>
+            </div>
+          )
+        })
       }
     </div>
-    <div
-      class="mt-5 -ml-1.5 flex w-fit items-center md:mt-8"
-      data-hero-indicators
-      role="group"
-      aria-label="Hero slides"
-      hidden
-    >
-      {
-        slides.map((slide, index) => (
-          <button
-            type="button"
-            data-hero-indicator={index}
-            aria-label={`Show ${slide.pillarLabel} slide`}
-            aria-current={index === 0 ? "true" : "false"}
-            class="group grid size-6 shrink-0 place-items-center rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-red"
-          >
-            <span
-              aria-hidden="true"
-              class="h-1.5 w-3.5 scale-x-[0.43] rounded-full bg-brand-red/60 group-aria-[current=true]:scale-x-100 group-aria-[current=true]:bg-brand-red motion-safe:transition-[scale,background-color] motion-safe:duration-160 motion-safe:ease-motion-out"
-            />
-          </button>
-        ))
-      }
-      {
-        slides.length > 1 && (
-          <button
-            type="button"
-            data-hero-cycle
-            data-playing="true"
-            aria-label="Pause slide rotation"
-            class="group relative ml-1 grid size-6 shrink-0 place-items-center rounded-full text-brand-red before:absolute before:-left-0.5 before:h-2.5 before:w-px before:bg-peach focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-red"
-          >
-            <svg
-              viewBox="0 0 16 16"
-              class="size-3"
-              fill="none"
-              aria-hidden="true"
+    <div class="mt-8 flex items-end justify-between sm:mt-5 md:mt-8">
+      <div
+        class="-ml-1.5 flex w-fit items-center max-sm:mb-3"
+        data-hero-indicators
+        role="group"
+        aria-label="Hero slides"
+        hidden
+      >
+        {
+          slides.map((slide, index) => (
+            <button
+              type="button"
+              data-hero-indicator={index}
+              aria-label={`Show ${slide.pillarLabel} slide`}
+              aria-current={index === 0 ? "true" : "false"}
+              class="group grid size-6 shrink-0 place-items-center rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-red"
             >
-              <path
-                class="group-data-[playing=false]:hidden"
-                d="M6 4v8m4-8v8"
-                stroke="currentColor"
-                stroke-width="1.5"
-                stroke-linecap="round"
+              <span
+                aria-hidden="true"
+                class="h-1.5 w-3.5 scale-x-[0.43] rounded-full bg-brand-red/60 group-aria-[current=true]:scale-x-100 group-aria-[current=true]:bg-brand-red motion-safe:transition-[scale,background-color] motion-safe:duration-160 motion-safe:ease-motion-out"
               />
-              <path
-                class="hidden group-data-[playing=false]:block"
-                d="m6 4 6 4-6 4z"
-                fill="currentColor"
-              />
-            </svg>
-          </button>
-        )
-      }
+            </button>
+          ))
+        }
+        {
+          slides.length > 1 && (
+            <button
+              type="button"
+              data-hero-cycle
+              data-playing="true"
+              aria-label="Pause slide rotation"
+              class="group relative ml-1 grid size-6 shrink-0 place-items-center rounded-full text-brand-red before:absolute before:-left-0.5 before:h-2.5 before:w-px before:bg-peach focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-red"
+            >
+              <svg
+                viewBox="0 0 16 16"
+                class="size-3"
+                fill="none"
+                aria-hidden="true"
+              >
+                <path
+                  class="group-data-[playing=false]:hidden"
+                  d="M6 4v8m4-8v8"
+                  stroke="currentColor"
+                  stroke-width="1.5"
+                  stroke-linecap="round"
+                />
+                <path
+                  class="hidden group-data-[playing=false]:block"
+                  d="m6 4 6 4-6 4z"
+                  fill="currentColor"
+                />
+              </svg>
+            </button>
+          )
+        }
+      </div>
+      <div class="flex items-end sm:hidden" aria-hidden="true">
+        <PixelIcon
+          name="brick"
+          width={28}
+          eager
+          class="-mr-1.5 mb-2 w-[20px]"
+        />
+        <PixelIcon name="robot" width={40} eager class="w-[30px]" />
+      </div>
     </div>
   </div>
 </section>

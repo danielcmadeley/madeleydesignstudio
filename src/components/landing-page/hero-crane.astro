@@ -9,7 +9,7 @@ const hook = await getImage({ src: hookSource, width: 48, format: "webp" })
 
 <svg
   data-hero-crane
-  class="crane pointer-events-none absolute top-0 left-[80%] hidden -translate-x-1/2 lg:block"
+  class="crane pointer-events-none hidden shrink-0 self-end max-md:-mt-10 max-md:mr-[6%] max-md:block lg:absolute lg:top-0 lg:left-[80%] lg:block lg:-translate-x-1/2"
   viewBox="0 0 144 248"
   preserveAspectRatio="xMidYMin meet"
   aria-hidden="true"
@@ -50,11 +50,20 @@ const hook = await getImage({ src: hookSource, width: 48, format: "webp" })
     height: min(58%, 248px);
   }
 
+  /* Phones: in flow above the headline, so it can never cover the text. */
+  @media (max-width: 767px) {
+    .crane {
+      width: 92px;
+      height: 158px;
+    }
+  }
+
   .sling {
     opacity: 0;
   }
 
-  @media (min-width: 1024px) and (min-height: 540px) and (prefers-reduced-motion: no-preference) {
+  @media (max-width: 767px) and (prefers-reduced-motion: no-preference),
+    (min-width: 1024px) and (min-height: 540px) and (prefers-reduced-motion: no-preference) {
     .cable,
     .hoist,
     .payload,

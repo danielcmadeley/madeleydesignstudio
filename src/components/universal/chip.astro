@@ -7,8 +7,6 @@ interface Props {
   variant?: "light" | "dark" | "outline-light" | "outline-red" | "red"
   size?: "sm" | "md"
   arrow?: boolean
-  /** Full width with the arrow pushed to the edge below `sm`. */
-  fullWidthMobile?: boolean
   class?: string
 }
 
@@ -19,7 +17,6 @@ const {
   variant = "light",
   size = "md",
   arrow = Boolean(href),
-  fullWidthMobile = false,
   class: className,
 } = Astro.props
 
@@ -46,14 +43,8 @@ const Tag = href ? "a" : "span"
   rel={target === "_blank" ? "noreferrer noopener" : undefined}
   class:list={[
     "group inline-flex items-center gap-2 rounded-[4px] border font-medium whitespace-nowrap no-underline transition-colors",
-    fullWidthMobile
-      ? "w-full justify-between sm:w-fit sm:justify-start"
-      : "w-fit",
-    size === "sm"
-      ? "px-2.5 py-1 text-[13px]"
-      : fullWidthMobile
-        ? "px-4 py-3.5 text-base sm:py-2.5 sm:text-[15px]"
-        : "px-4 py-2.5 text-[15px]",
+    "w-fit",
+    size === "sm" ? "px-2.5 py-1 text-[13px]" : "px-4 py-2.5 text-[15px]",
     variants[variant],
     className,
   ]}
