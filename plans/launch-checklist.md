@@ -33,15 +33,10 @@ Audit run 2026-12-04 against the production build and the live site.
 
 ## Must do before launch (blockers)
 
-- [ ] **Privacy notice.** Built (5 Dec): `/privacy` page, a Sanity "Privacy notice"
-      singleton with list support, and links from the footer and under the
-      form. Retention is 12 months. **To finish:** log the Sanity CLI in
-      (`bunx sanity login`), deploy the schema, create and publish the content,
-      then deploy the site. Have someone read the wording before launch.
-      **7 Dec:** the wording is drafted in Sanity as an unpublished draft
-      (Privacy notice, 12-month retention). To finish: read and publish it in
-      /admin, set Site settings → Footer → Legal details → Privacy link to
-      `/privacy`, then rebuild and deploy.
+- [x] **Privacy notice.** Live 7 Dec at /privacy: published in Sanity,
+      linked from the footer on every page and under the enquiry form, and in
+      the sitemap. Retention is 12 months. The details box at the top shows
+      only the contact email until the company details below are filled in.
 - [ ] **ICO data-protection fee.** Not registered yet. Most UK businesses that
       handle personal data must pay it (ico.org.uk/fee). Add the registration
       number to the notice afterwards.
