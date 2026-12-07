@@ -37,37 +37,34 @@ Audit run 2026-12-04 against the production build and the live site.
       linked from the footer on every page and under the enquiry form, and in
       the sitemap. Retention is 12 months. The details box at the top shows
       only the contact email until the company details below are filled in.
-- [ ] **ICO data-protection fee.** Not registered yet. Most UK businesses that
-      handle personal data must pay it (ico.org.uk/fee). Add the registration
-      number to the notice afterwards.
-- [ ] **Company details.** Built: Sanity → Site settings → Footer → Legal
-      details. Fill in the registered name, company number and registered
-      office. The footer line and the privacy notice's controller box appear
-      once the name and number are set.
-- [x] **`www.madeleydesignstudio.com`.** Done (4 Dec): the
-      `workers/www-redirect` Worker sends every `www` URL to the apex with a
-      301 and keeps the path and query.
-- [ ] **Email DNS for Google Workspace.** SPF added 7 Dec: apex TXT
-      `v=spf1 include:_spf.google.com ~all` (Resend keeps its own SPF on `send.`).
-      Still to do: turn on DKIM in Google Admin → Apps → Gmail → Authenticate
-      email. Resend's own records on
-      `send.` are fine. Once both are in place, tighten DMARC from `p=none`.
+- [ ] **ICO data-protection fee.** Deferred (7 Dec): not registered yet, parked
+      for now. Most UK businesses that handle personal data must pay it
+      (ico.org.uk/fee). Add the registration number to the privacy notice
+      afterwards.
+- [x] **Company details.** Set 7 Dec from Companies House (16256592):
+      Madeleydesignstudio Ltd, registered in England and Wales, registered
+      office 16c Witney Road, Long Hanborough, Witney, OX29 8BJ. Shown in the
+      footer, on /privacy and in both emails (src/emails/brand.ts mirrors it).
+- [x] **Email DNS for Google Workspace.** 7 Dec: apex SPF
+      `v=spf1 include:_spf.google.com ~all` and Google DKIM at
+      `google._domainkey` (2048-bit) are live. Resend keeps its own records on
+      `send.`. Next: once DKIM shows "Authenticating" in Google Admin and mail
+      has passed cleanly for a week or two, tighten DMARC from `p=none` to
+      `p=quarantine`.
 - [x] **Journal.** Hidden 7 Dec: removed the Journal card from Go deeper and
       the Journal link from the footer's Company column in Sanity. The page
       stays at /journal (noindex). When the first post ships, re-add both in
       Site settings (card: icon `blueprint`, kicker "From the Journal", CTA
       "Read the journal", body "Notes on engineering, software and the tools
       in between.").
-- [ ] **End-to-end form test.** Submit one real enquiry on production and check
-      it arrives, and that replying goes to the sender.
-- [ ] **Cal.com.** Check that the "Book a call" event type exists and the
-      calendar is connected.
-- [ ] **Uncommitted files.** Decide what happens to the uncommitted
-      `src/components/ui/*` and `company.astro` changes.
-
-- [ ] **Enquiry receipt email.** Built (5 Dec): people now get a
-      "We've got your enquiry" email in the site's design. Check it on a phone
-      when you do the end-to-end form test.
+- [x] **End-to-end form test.** Confirmed working 7 Dec.
+- [x] **Cal.com.** Confirmed working 7 Dec.
+- [x] **Uncommitted files.** Working tree clean (7 Dec).
+- [ ] **Emails redesigned** (7 Dec) to DESIGN.md: masthead cells, one
+      statement, sand detail cell, the Forge pipeline for next steps, a Go
+      deeper-style "Prefer to talk?" card, the red footer card with registered
+      details, drawn PNG arrows (public/email/). Send one more real enquiry
+      after deploying to check both on a phone.
 
 ## On launch day
 
