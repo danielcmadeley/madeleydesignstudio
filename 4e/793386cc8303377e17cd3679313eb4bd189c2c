@@ -1,0 +1,21 @@
+plans/launch-checklist.md
+  s_7b3af1b8a8f5c8::t_e9fcb6f9ea96de 73-75
+src/layouts/main.astro
+  s_7b3af1b8a8f5c8::t_deeb12f397b41a 169-181
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "4e793386cc8303377e17cd3679313eb4bd189c2c",
+  "prompts": {},
+  "sessions": {
+    "s_7b3af1b8a8f5c8": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "aa878e73-6aad-4aa3-ad08-41730f0642a1",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "danielcmadeley <daniel@madeleydesignstudio.org>"
+    }
+  }
+}
