@@ -1,14 +1,29 @@
 ---
 import PixelIcon from "@/components/universal/pixel-icon.astro"
-import type { SiteSettingsContent } from "@/lib/sanity/types"
+import type { LinkCard, SiteSettingsContent } from "@/lib/sanity/types"
 
 interface Props {
   goDeeper: SiteSettingsContent["goDeeper"]
 }
 
 const { goDeeper } = Astro.props
-const path = Astro.url.pathname.replace(/\/$/, "") || "/"
+// Prerendered pages report their file path (e.g. /studio.html) at build
+// time, so normalise to the clean URL the cards link to.
+const path =
+  Astro.url.pathname.replace(/(\/index)?\.html$/, "").replace(/\/$/, "") || "/"
 const cards = goDeeper.cards.filter((card) => card.url !== path).slice(0, 3)
+
+// The first card is featured on a light panel. With one card left over the
+// two split 50/50 (the second on a dark panel); otherwise the rest stack.
+const [featured, ...rest] = cards
+const split = rest.length === 1
+const features: { card: LinkCard; light: boolean }[] = featured
+  ? [
+      { card: featured, light: true },
+      ...(split ? [{ card: rest[0], light: false }] : []),
+    ]
+  : []
+const stacked = split ? [] : rest
 ---
 
 <section class="bg-charcoal text-cream" aria-labelledby="go-deeper-heading">
@@ -22,65 +37,131 @@ const cards = goDeeper.cards.filter((card) => card.url !== path).slice(0, 3)
       {goDeeper.heading}
     </h2>
 
-    <ul
-      class="mt-16 grid gap-12 border-cream/15 md:mt-20 md:grid-cols-3 md:gap-0 md:border-r"
-    >
+    <div class="mt-12 grid gap-6 md:mt-16 lg:min-h-[520px] lg:grid-cols-2">
       {
-        cards.map((card) => (
-          <li class="relative border border-cream/15 md:border-r-0">
-            <a
-              href={card.url}
-              class="group relative flex h-full flex-col px-6 pt-14 pb-6 no-underline outline-none focus-visible:bg-white/[0.04] md:px-8 md:pt-16 md:pb-8 fine-motion:hover:bg-white/[0.03]"
+        features.map(({ card, light }) => (
+          <a
+            href={card.url}
+            class:list={[
+              "group flex flex-col gap-10 p-8 no-underline outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-peach sm:flex-row sm:items-center md:p-12",
+              light
+                ? "bg-sand text-code"
+                : "border border-cream/10 bg-code text-cream motion-safe:transition-colors fine-motion:hover:border-cream/30",
+            ]}
+          >
+            <span
+              aria-hidden="true"
+              class:list={[
+                "grid aspect-square w-full max-w-[260px] shrink-0 place-items-center lg:max-w-[300px]",
+                !light && "bg-sand",
+              ]}
             >
-              {/* A red rule draws across the cell's top edge on hover. */}
-              <span
-                aria-hidden="true"
-                class="absolute inset-x-0 -top-px h-0.5 origin-left scale-x-0 bg-brand-red group-focus-visible:scale-x-100 motion-safe:transition-transform motion-safe:duration-300 motion-safe:ease-motion-out fine-motion:group-hover:scale-x-100"
+              <PixelIcon
+                name={card.icon}
+                width={260}
+                class:list={[
+                  "h-auto [image-rendering:pixelated]",
+                  light ? "w-full" : "w-5/6",
+                ]}
               />
-              {/* Pixel art sits on the cell's top rule, as punctuation. */}
+            </span>
+            <span class="flex flex-col gap-4">
               <span
-                aria-hidden="true"
-                class="absolute top-0 left-6 grid size-14 -translate-y-1/2 place-items-center bg-sand ring-1 ring-cream/15 md:left-8 md:size-16"
+                class:list={[
+                  "font-mono text-xs",
+                  light ? "text-brand-red" : "text-peach",
+                ]}
               >
-                <PixelIcon
-                  name={card.icon}
-                  width={48}
-                  class="h-10 w-auto [image-rendering:pixelated] md:h-12"
-                />
+                {card.url}
               </span>
-
-              <span class="text-[clamp(1.75rem,2.4vw,2.25rem)] leading-tight font-medium">
+              <span class="text-[clamp(2.5rem,4vw,4rem)] leading-none font-bold tracking-tight">
                 {card.title}
               </span>
-              <span class="mt-3 max-w-[38ch] text-base leading-relaxed text-cream/70">
+              <span
+                class:list={[
+                  "max-w-[38ch] text-lg leading-relaxed",
+                  light ? "text-code/75" : "text-cream/70",
+                ]}
+              >
                 {card.body}
               </span>
-
-              <span class="mt-auto flex items-end justify-between pt-8 md:pt-10">
-                <span class="font-mono text-xs text-cream/70 transition-colors group-hover:text-cream">
-                  {card.url}
-                </span>
-                <span
-                  aria-hidden="true"
-                  class="grid size-10 place-items-center border border-cream/25 text-cream group-focus-visible:border-brand-red group-focus-visible:bg-brand-red motion-safe:transition-colors motion-safe:duration-200 fine-motion:group-hover:border-brand-red fine-motion:group-hover:bg-brand-red"
+              <span
+                aria-hidden="true"
+                class:list={[
+                  "mt-4 inline-flex items-center gap-2.5 text-lg font-medium",
+                  !light && "text-peach",
+                ]}
+              >
+                Explore
+                <svg
+                  viewBox="0 0 20 10"
+                  class="w-4 motion-safe:transition-transform motion-safe:duration-200 motion-safe:ease-motion-out fine-motion:group-hover:translate-x-1"
+                  fill="none"
                 >
-                  <svg
-                    viewBox="0 0 20 10"
-                    class="w-4 motion-safe:transition-transform motion-safe:duration-200 motion-safe:ease-motion-out fine-motion:group-hover:translate-x-0.5"
-                    fill="none"
-                  >
-                    <path
-                      d="M0 5h18m-4-4 4 4-4 4"
-                      stroke="currentColor"
-                      stroke-width="1.5"
-                    />
-                  </svg>
-                </span>
+                  <path
+                    d="M0 5h18m-4-4 4 4-4 4"
+                    stroke="currentColor"
+                    stroke-width="1.5"
+                  />
+                </svg>
               </span>
-            </a>
-          </li>
+            </span>
+          </a>
         ))
       }
-    </ul>
+
+      {
+        stacked.length > 0 && (
+          <ul class="m-0 grid list-none gap-6 p-0">
+            {stacked.map((card) => (
+              <li class="flex">
+                <a
+                  href={card.url}
+                  class="group flex grow items-center gap-4 border border-cream/10 bg-code p-5 no-underline outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-peach motion-safe:transition-colors sm:gap-6 sm:p-6 md:gap-8 md:p-8 fine-motion:hover:border-cream/30"
+                >
+                  <span
+                    aria-hidden="true"
+                    class="grid shrink-0 place-items-center bg-sand p-2 sm:p-3"
+                  >
+                    <PixelIcon
+                      name={card.icon}
+                      width={96}
+                      class="size-12 object-contain [image-rendering:pixelated] sm:size-16 md:size-24"
+                    />
+                  </span>
+                  <span class="flex min-w-0 grow flex-col gap-2">
+                    <span class="text-[clamp(1.5rem,2.2vw,2rem)] leading-tight font-medium">
+                      {card.title}
+                    </span>
+                    <span class="max-w-[38ch] leading-relaxed text-cream/70">
+                      {card.body}
+                    </span>
+                    <span class="font-mono text-xs text-cream/70 transition-colors group-hover:text-cream">
+                      {card.url}
+                    </span>
+                  </span>
+                  <span
+                    aria-hidden="true"
+                    class="hidden size-10 shrink-0 place-items-center border border-cream/25 text-cream group-focus-visible:border-brand-red group-focus-visible:bg-brand-red motion-safe:transition-colors motion-safe:duration-200 sm:grid fine-motion:group-hover:border-brand-red fine-motion:group-hover:bg-brand-red"
+                  >
+                    <svg
+                      viewBox="0 0 20 10"
+                      class="w-4 motion-safe:transition-transform motion-safe:duration-200 motion-safe:ease-motion-out fine-motion:group-hover:translate-x-0.5"
+                      fill="none"
+                    >
+                      <path
+                        d="M0 5h18m-4-4 4 4-4 4"
+                        stroke="currentColor"
+                        stroke-width="1.5"
+                      />
+                    </svg>
+                  </span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        )
+      }
+    </div>
   </div>
 </section>

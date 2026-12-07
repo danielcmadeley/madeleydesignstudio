@@ -8,6 +8,9 @@ interface Props {
 }
 
 const { intro, steps } = Astro.props
+
+// The bar fills up stage by stage; the final stage is the brand red.
+const barTones = ["bg-peach/25", "bg-peach/50", "bg-peach/80"]
 ---
 
 <section
@@ -15,62 +18,56 @@ const { intro, steps } = Astro.props
   aria-labelledby="forge-heading"
 >
   <div
-    class="mx-auto max-w-[1716px] px-6 pt-20 pb-20 md:px-[60px] md:pt-28 md:pb-24"
+    class="mx-auto flex max-w-[1716px] flex-col items-center px-6 pt-20 pb-20 md:px-[60px] md:pt-24 md:pb-28"
   >
-    <div
-      class="grid items-end gap-14 md:grid-cols-[minmax(0,1fr)_minmax(0,22rem)] lg:grid-cols-[minmax(0,1fr)_minmax(0,28rem)]"
-    >
-      <div>
-        <h2
-          data-reveal
-          id="forge-heading"
-          class="text-[clamp(3rem,7vw,6rem)] leading-[0.95] font-bold tracking-[-0.03em]"
-        >
-          {intro.heading}
-        </h2>
-        {
-          intro.body && (
-            <p class="mt-8 max-w-[60ch] text-lg leading-relaxed text-cream/80">
-              {intro.body}
-            </p>
-          )
-        }
-      </div>
+    <ForgeAnvil class="w-full max-w-[18rem] md:max-w-[22rem]" />
 
-      <ForgeAnvil class="mx-auto w-full max-w-[22rem] md:mx-0 md:max-w-none" />
-    </div>
+    <h2
+      data-reveal
+      id="forge-heading"
+      class="mt-10 text-center text-[clamp(3.5rem,9vw,8.75rem)] leading-[0.95] font-bold tracking-[-0.03em]"
+    >
+      {intro.heading}
+    </h2>
+    {
+      intro.body && (
+        <p class="mt-10 max-w-[60ch] text-center text-lg leading-relaxed text-cream/80 md:text-xl">
+          {intro.body}
+        </p>
+      )
+    }
 
     <ol
       data-reveal-group
       aria-label="How a Forge project grows"
-      class="mt-20 grid md:mt-24 md:grid-cols-4"
+      class="mt-14 grid w-full gap-x-1.5 gap-y-8 md:mt-16 md:grid-cols-4"
     >
       {
         steps.map((step, index) => {
           const last = index === steps.length - 1
           return (
-            <li
-              data-reveal-item
-              class="relative border-l border-cream/20 pb-10 pl-8 last:border-transparent last:pb-0 md:border-t md:border-l-0 md:pt-9 md:pr-8 md:pb-0 md:pl-0 md:last:border-cream/20"
-            >
+            <li data-reveal-item class="flex flex-col gap-1.5">
               <span
                 aria-hidden="true"
                 class:list={[
-                  "absolute top-0 -left-[7px] size-3.5 border-2 md:-top-[7px] md:left-0",
+                  "mb-3.5 block h-2",
                   last
-                    ? "border-brand-red bg-brand-red"
-                    : "border-peach bg-charcoal",
+                    ? "bg-brand-red"
+                    : (barTones[index] ?? barTones[barTones.length - 1]),
                 ]}
               />
+              <p class="font-mono text-[11px] tracking-[0.08em] text-cream/50 uppercase">
+                Stage {index + 1}
+              </p>
               <p
                 class:list={[
-                  "-mt-1 text-lg leading-tight font-medium md:mt-0",
+                  "text-xl leading-tight font-medium",
                   last ? "text-cream" : "text-peach",
                 ]}
               >
                 {step.label}
               </p>
-              <p class="mt-2 max-w-[30ch] leading-relaxed text-cream/70">
+              <p class="max-w-[30ch] leading-relaxed text-cream/70">
                 {step.text}
               </p>
             </li>
