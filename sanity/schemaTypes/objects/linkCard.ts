@@ -26,6 +26,20 @@ export const linkCard = defineType({
       validation: (Rule) => Rule.required(),
     }),
     defineField({ ...pixelIconField, validation: (Rule) => Rule.required() }),
+    defineField({
+      name: "kicker",
+      title: "Kicker",
+      type: "string",
+      description:
+        "Small label above the title when this card is featured, e.g. “Start here”. Falls back to the URL.",
+    }),
+    defineField({
+      name: "cta",
+      title: "Call to action",
+      type: "string",
+      description:
+        "Link text when this card is featured, e.g. “Meet the studio”. Falls back to “Explore”.",
+    }),
   ],
   preview: { select: { title: "title", subtitle: "url" } },
 })

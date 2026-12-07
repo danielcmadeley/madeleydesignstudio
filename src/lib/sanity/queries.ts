@@ -15,7 +15,7 @@ export const siteSettingsQuery = `*[_type == "siteSettings" && _id == "siteSetti
   ctaBand{ heading, body, cta${ctaLink} },
   goDeeper{
     heading,
-    cards[]{ title, body, url, icon }
+    cards[]{ title, body, url, icon, kicker, cta }
   },
   footer{
     heading,

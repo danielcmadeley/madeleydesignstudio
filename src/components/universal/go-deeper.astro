@@ -69,10 +69,11 @@ const stacked = split ? [] : rest
               <span
                 class:list={[
                   "font-mono text-xs",
+                  card.kicker && "tracking-[0.08em] uppercase",
                   light ? "text-brand-red" : "text-peach",
                 ]}
               >
-                {card.url}
+                {card.kicker ?? card.url}
               </span>
               <span class="text-[clamp(2.5rem,4vw,4rem)] leading-none font-bold tracking-tight">
                 {card.title}
@@ -92,7 +93,7 @@ const stacked = split ? [] : rest
                   !light && "text-peach",
                 ]}
               >
-                Explore
+                {card.cta ?? "Explore"}
                 <svg
                   viewBox="0 0 20 10"
                   class="w-4 motion-safe:transition-transform motion-safe:duration-200 motion-safe:ease-motion-out fine-motion:group-hover:translate-x-1"

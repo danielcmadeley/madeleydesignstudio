@@ -31,6 +31,10 @@ export type LinkCard = {
   body: string
   url: string
   icon: PixelIconName
+  /** Label above the title when featured; falls back to the URL. */
+  kicker?: string
+  /** Link text when featured; falls back to "Explore". */
+  cta?: string
 }
 
 export type FooterColumn = {
