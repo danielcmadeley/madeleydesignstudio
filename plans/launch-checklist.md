@@ -38,6 +38,10 @@ Audit run 2026-12-04 against the production build and the live site.
       form. Retention is 12 months. **To finish:** log the Sanity CLI in
       (`bunx sanity login`), deploy the schema, create and publish the content,
       then deploy the site. Have someone read the wording before launch.
+      **7 Dec:** the wording is drafted in Sanity as an unpublished draft
+      (Privacy notice, 12-month retention). To finish: read and publish it in
+      /admin, set Site settings → Footer → Legal details → Privacy link to
+      `/privacy`, then rebuild and deploy.
 - [ ] **ICO data-protection fee.** Not registered yet. Most UK businesses that
       handle personal data must pay it (ico.org.uk/fee). Add the registration
       number to the notice afterwards.
@@ -48,14 +52,17 @@ Audit run 2026-12-04 against the production build and the live site.
 - [x] **`www.madeleydesignstudio.com`.** Done (4 Dec): the
       `workers/www-redirect` Worker sends every `www` URL to the apex with a
       301 and keeps the path and query.
-- [ ] **Email DNS for Google Workspace.** The apex domain has no SPF record and
-      no Google DKIM, so mail sent from Gmail is more likely to land in spam.
-      Add TXT `v=spf1 include:_spf.google.com ~all`, and turn on DKIM in Google
-      Admin → Apps → Gmail → Authenticate email. Resend's own records on
+- [ ] **Email DNS for Google Workspace.** SPF added 7 Dec: apex TXT
+      `v=spf1 include:_spf.google.com ~all` (Resend keeps its own SPF on `send.`).
+      Still to do: turn on DKIM in Google Admin → Apps → Gmail → Authenticate
+      email. Resend's own records on
       `send.` are fine. Once both are in place, tighten DMARC from `p=none`.
-- [ ] **Journal.** It's promoted in Go deeper and the footer but shows
-      "Nothing published yet". Publish one or two posts, or remove those links
-      in Sanity until the first post is ready.
+- [x] **Journal.** Hidden 7 Dec: removed the Journal card from Go deeper and
+      the Journal link from the footer's Company column in Sanity. The page
+      stays at /journal (noindex). When the first post ships, re-add both in
+      Site settings (card: icon `blueprint`, kicker "From the Journal", CTA
+      "Read the journal", body "Notes on engineering, software and the tools
+      in between.").
 - [ ] **End-to-end form test.** Submit one real enquiry on production and check
       it arrives, and that replying goes to the sender.
 - [ ] **Cal.com.** Check that the "Book a call" event type exists and the
