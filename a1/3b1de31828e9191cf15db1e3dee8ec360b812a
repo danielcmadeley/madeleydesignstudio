@@ -1,0 +1,38 @@
+plans/launch-checklist.md
+  s_7b3af1b8a8f5c8::t_d36c223f76a885 40-47,60-67
+  s_7b3af1b8a8f5c8::t_c987266d32e379 48-53
+src/emails/enquiry-confirmation-email.tsx
+  s_7b3af1b8a8f5c8::t_3d55c0c46964bd 1-2,4-11,50-54,57-59,61-74,76-77,81-97,99-104,107-109,111-115,118-120,122-125,128-132,134-138,141-144,151-152,155-168,170-172,174-177,180-185,187-190,195-199
+  s_7b3af1b8a8f5c8::t_48eb45358ae79c 153-154
+  s_7b3af1b8a8f5c8::t_2d6668626fe7c0 78,139-140
+  s_7b3af1b8a8f5c8::t_d36c223f76a885 60,146-148,191-194
+src/emails/brand.ts
+  s_7b3af1b8a8f5c8::t_9b30cc08e16438 61-69
+  s_7b3af1b8a8f5c8::t_e0e54d876180ef 12-13,19-34,41-42,60
+src/emails/inquiry-email.tsx
+  s_7b3af1b8a8f5c8::t_7a99761c67717a 1-2,4-14,35-51,53-57,59-83,92-93
+src/emails/parts.tsx
+  s_7b3af1b8a8f5c8::t_c68522b7add1f2 111
+  s_7b3af1b8a8f5c8::t_cc9a29455e8735 60-61,63-68
+  s_7b3af1b8a8f5c8::t_8a845ba7bb813b 91,99-100,105,125,134
+  s_7b3af1b8a8f5c8::t_2f0ee3de03d070 356-358
+  s_7b3af1b8a8f5c8::t_87ff53f2d5ca50 1-20,22-43,47-59,62,69-90,92-98,101-104,106-110,112-124,126-133,135-217,219,225,234-259,271-318,324-355,359-403
+  s_7b3af1b8a8f5c8::t_9b30cc08e16438 21,44-46
+  s_7b3af1b8a8f5c8::t_d36c223f76a885 218,220-224,226-233,260-270,319-323
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "a13b1de31828e9191cf15db1e3dee8ec360b812a",
+  "prompts": {},
+  "sessions": {
+    "s_7b3af1b8a8f5c8": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "aa878e73-6aad-4aa3-ad08-41730f0642a1",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "danielcmadeley <daniel@madeleydesignstudio.org>"
+    }
+  }
+}
