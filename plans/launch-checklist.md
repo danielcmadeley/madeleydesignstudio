@@ -70,8 +70,9 @@ Audit run 2026-12-04 against the production build and the live site.
 
 - [ ] Google Search Console: verify the domain and submit
       `https://madeleydesignstudio.com/sitemap-index.xml`
-- [ ] Enable Cloudflare Web Analytics (cookieless, so no consent banner needed)
-- [ ] Cloudflare → Speed: enable Early Hints. Confirm HTTP/3 is on
+- [x] Cloudflare Web Analytics (7 Dec): beacon added in src/layouts/main.astro
+      (automatic setup doesn't inject on Workers). Cookieless; EU visitors included
+- [x] Cloudflare → Speed: Early Hints, HTTP/3 and 0-RTT are on (checked 7 Dec)
 - [ ] Share the homepage in a LinkedIn/Slack preview and check the card
 
 ## Soon after launch

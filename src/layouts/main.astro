@@ -166,6 +166,19 @@ const structuredData = {
       type="application/ld+json"
       set:html={JSON.stringify(structuredData).replaceAll("<", "\\u003c")}
     />
+    {
+      /* Cloudflare Web Analytics: cookieless, no personal data. Added by hand
+         because the dashboard's automatic setup only injects on Pages, not
+         on a Worker's static assets. Production builds only. */
+      import.meta.env.PROD && (
+        <script
+          is:inline
+          defer
+          src="https://static.cloudflareinsights.com/beacon.min.js"
+          data-cf-beacon='{"token": "dc512a8a05c5448992d6e6fa5072b19e"}'
+        />
+      )
+    }
   </head>
   <body class:list={[forge && "bg-charcoal text-cream"]}>
     <a
