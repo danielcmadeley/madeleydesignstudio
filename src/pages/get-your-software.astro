@@ -1,40 +1,60 @@
 ---
 import Icon from "@/components/universal/icon.astro"
+import PricingBand from "@/components/enquiry/pricing-band.astro"
 import Layout from "@/layouts/main.astro"
 import { getEnquiryPage, getSiteSettings } from "@/lib/sanity/content"
 import { imageDimensions, imageSrcSet, imageUrl } from "@/lib/sanity/image"
+import { budgetOptions, formatShort, SIZE_LABELS } from "@/lib/pricing"
+import { countryOptions } from "@/lib/countries"
 
 const [siteSettings, page] = await Promise.all([
   getSiteSettings(),
   getEnquiryPage(),
 ])
-const { hero, talk } = page
+const { hero, talk, flow, pricing } = page
+if (!flow || !pricing?.projectTypes?.length) {
+  throw new Error(
+    "Get your software page is missing its conversation or pricing in Sanity."
+  )
+}
 const email = siteSettings.footer.email
 const art = hero.image ? imageDimensions(hero.image) : undefined
+const privacy = siteSettings.footer.legal?.privacyLink
+const callUrl = talk.cta?.url ?? "https://cal.com/madeleydesignstudio"
 
+// Without JavaScript every question shows at once, so its texts are the
+// defaults for the most common answers (custom software, in pounds).
+const defaultType =
+  pricing.projectTypes.find((t) => t.label === "Custom software") ??
+  pricing.projectTypes[0]
+const NOT_SURE = "Not sure yet"
+
+const strip = (text?: string) =>
+  (text ?? "")
+    .replace(/\{(name|type|estimate)\}[.,]?\s*/g, "")
+    .replace(/^[,.\s]+/, "")
+    .trim()
+
+const stepClasses = "step flex flex-col gap-5 py-10 first:pt-0"
+const questionClasses =
+  "max-w-[880px] text-[clamp(2.25rem,4.6vw,3.75rem)] leading-[1.02] font-bold tracking-[-0.03em] focus:outline-none"
+const leadClasses = "text-lg leading-relaxed text-mute md:text-xl"
+const helperClasses = "max-w-[640px] text-lg leading-relaxed"
 const inputClasses =
-  "w-full rounded-[3px] border border-hairline bg-sand px-4 py-3 text-ink transition-colors placeholder:text-ink/75 focus:border-brand-red focus:outline-2 focus:outline-offset-2 focus:outline-brand-red"
+  "w-full rounded-[3px] border border-hairline bg-sand px-4 py-3 text-lg text-ink transition-colors placeholder:text-ink/60 focus:border-brand-red focus:outline-2 focus:outline-offset-2 focus:outline-brand-red"
 const labelClasses = "mb-2 block text-sm font-medium"
-const chipGroups = [
-  {
-    name: "needs",
-    legend: "What do you need?",
-    options: page.needs,
-    multiple: true,
-  },
-  {
-    name: "budget",
-    legend: "Rough budget",
-    options: page.budgets,
-    multiple: false,
-  },
-  {
-    name: "timeline",
-    legend: "When would you like to start?",
-    options: page.timelines,
-    multiple: false,
-  },
-]
+const answerClasses =
+  "inline-flex cursor-pointer items-center rounded-full border border-ink/60 px-5 py-3 text-lg peer-checked:border-brand-red peer-checked:bg-brand-red peer-checked:text-cream peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-brand-red hover:border-brand-red hover:text-brand-red peer-checked:hover:text-cream fine-motion:transition-[scale,color,background-color] fine-motion:duration-160 fine-motion:ease-motion-out fine-motion:active:scale-[0.97]"
+const continueClasses =
+  "group inline-flex w-fit items-center gap-3 bg-brand-red px-6 py-3.5 font-medium text-cream transition-colors hover:bg-brand-red-deep"
+
+const clientData = {
+  flow,
+  pricing,
+  timelines: page.timelines,
+  notSure: NOT_SURE,
+  callUrl,
+}
 ---
 
 <Layout
@@ -42,38 +62,114 @@ const chipGroups = [
   title="Get your software"
   description={hero.body ?? hero.heading}
 >
-  <section class="mt-header bg-cream pt-16 pb-24 md:pt-24 md:pb-32">
+  <section
+    id="enquiry"
+    class="mt-header grid min-h-[calc(100svh-50px)] bg-cream lg:grid-cols-[minmax(0,1fr)_minmax(420px,560px)]"
+  >
     <div
-      class="mx-auto grid max-w-[1716px] gap-14 px-6 md:px-[60px] lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] lg:gap-16"
+      class="flex min-w-0 flex-col px-6 pt-10 pb-28 md:px-[60px] md:pt-14 lg:pb-12"
     >
-      <div>
-        <h1
-          data-hero-title
-          class="max-w-[820px] text-[clamp(2.5rem,6vw,5rem)] leading-[0.98] font-bold tracking-tight"
-        >
-          {hero.heading}
-        </h1>
-        {
-          hero.body && (
-            <p
-              data-hero-line
-              class="mt-6 max-w-[620px] text-lg leading-relaxed"
-            >
-              {hero.body}
-            </p>
-          )
-        }
+      <h1 class="sr-only">{hero.heading}</h1>
 
-        <form
-          id="inquiry-form"
-          method="post"
-          action="/api/get-your-software"
-          class="mt-12 flex max-w-[960px] flex-col gap-7"
-          novalidate
+      <ol
+        data-progress
+        aria-hidden="true"
+        class="hidden h-3.5 max-w-[520px] items-center justify-between bg-[linear-gradient(var(--color-hairline),var(--color-hairline))] bg-[length:100%_1px] bg-center bg-no-repeat"
+      >
+      </ol>
+
+      <form
+        id="enquiry-form"
+        method="post"
+        action="/api/get-your-software"
+        enctype="multipart/form-data"
+        class="flex flex-1 flex-col"
+      >
+        <div
+          data-steps
+          class="flex flex-1 flex-col justify-center pt-10 md:pt-12"
         >
-          <div class="grid gap-6 sm:grid-cols-2">
-            <div>
-              <label for="name" class={labelClasses}>Your name</label>
+          <section
+            class={stepClasses}
+            data-step="hello"
+            aria-labelledby="q-hello"
+            hidden
+          >
+            <h2 id="q-hello" tabindex="-1" class={questionClasses}>
+              {flow.hello.question}
+            </h2>
+            {flow.hello.body && <p class={helperClasses}>{flow.hello.body}</p>}
+            <div class="mt-4 grid max-w-[900px] md:grid-cols-3">
+              <button
+                type="button"
+                data-route="project"
+                class="group relative flex flex-col gap-2.5 border border-hairline bg-sand p-6 text-left transition-colors before:absolute before:inset-x-0 before:top-0 before:h-[3px] before:bg-brand-red focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-red"
+              >
+                <span
+                  class="flex items-center justify-between gap-4 text-2xl font-medium text-brand-red"
+                >
+                  Start a project
+                  <Icon
+                    name="arrow-right"
+                    class="w-5 transition-transform duration-200 ease-motion-out fine-motion:group-hover:translate-x-0.5"
+                  />
+                </span>
+                <span class="text-[15px] leading-normal">
+                  Tell us what you need and get a rough price.
+                </span>
+              </button>
+              <button
+                type="button"
+                data-route="question"
+                class="group flex flex-col gap-2.5 border border-hairline p-6 text-left transition-colors hover:bg-sand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-red max-md:border-t-0 md:border-l-0"
+              >
+                <span
+                  class="flex items-center justify-between gap-4 text-2xl font-medium"
+                >
+                  Just a question
+                  <Icon
+                    name="arrow-right"
+                    class="w-5 transition-transform duration-200 ease-motion-out fine-motion:group-hover:translate-x-0.5"
+                  />
+                </span>
+                <span class="text-[15px] leading-normal">
+                  Send a short message instead.
+                </span>
+              </button>
+              <a
+                href={callUrl}
+                target="_blank"
+                rel="noreferrer noopener"
+                class="group flex flex-col gap-2.5 border border-hairline p-6 text-ink no-underline transition-colors hover:bg-sand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-red max-md:border-t-0 md:border-l-0"
+              >
+                <span
+                  class="flex items-center justify-between gap-4 text-2xl font-medium"
+                >
+                  Book a call
+                  <Icon
+                    name="arrow-right"
+                    class="w-5 transition-transform duration-200 ease-motion-out fine-motion:group-hover:translate-x-0.5"
+                  />
+                </span>
+                <span class="text-[15px] leading-normal">
+                  Pick a time for a free 30-minute call.
+                </span>
+              </a>
+            </div>
+            <input type="hidden" name="route" value="project" />
+          </section>
+
+          <section
+            class={stepClasses}
+            data-step="name"
+            aria-labelledby="q-name"
+          >
+            <p data-lead class={leadClasses} hidden></p>
+            <h2 id="q-name" tabindex="-1" class={questionClasses}>
+              {flow.name.question}
+            </h2>
+            <div class="max-w-[560px]">
+              <label for="name" class="sr-only">Your name</label>
               <input
                 id="name"
                 name="name"
@@ -85,7 +181,411 @@ const chipGroups = [
                 class={inputClasses}
               />
             </div>
-            <div>
+            <button type="button" data-next class={continueClasses} hidden>
+              Continue <Icon name="arrow-right" class="w-4" />
+            </button>
+          </section>
+
+          <section
+            class={stepClasses}
+            data-step="company"
+            data-routes="project"
+            aria-labelledby="q-company"
+          >
+            <p data-lead class={leadClasses} hidden></p>
+            <h2 id="q-company" tabindex="-1" class={questionClasses}>
+              {flow.company.question}
+            </h2>
+            {
+              flow.company.body && (
+                <p class={helperClasses}>{flow.company.body}</p>
+              )
+            }
+            <div class="grid max-w-[760px] gap-5 sm:grid-cols-2">
+              <div>
+                <label for="company" class={labelClasses}
+                  >Company or practice</label
+                >
+                <input
+                  id="company"
+                  name="company"
+                  type="text"
+                  maxlength="200"
+                  autocomplete="organization"
+                  placeholder="Optional"
+                  class={inputClasses}
+                />
+              </div>
+              <div>
+                <label for="country" class={labelClasses}
+                  >Where you're based</label
+                >
+                <select
+                  id="country"
+                  name="country"
+                  autocomplete="country"
+                  class={inputClasses}
+                >
+                  <option value="">Choose a country</option>
+                  {
+                    countryOptions.map((c) => (
+                      <option value={c.code}>{c.name}</option>
+                    ))
+                  }
+                </select>
+              </div>
+            </div>
+            <button type="button" data-next class={continueClasses} hidden>
+              Continue <Icon name="arrow-right" class="w-4" />
+            </button>
+          </section>
+
+          <section
+            class={stepClasses}
+            data-step="type"
+            data-routes="project"
+            data-auto
+            aria-labelledby="q-type"
+          >
+            <p data-lead class={leadClasses} hidden></p>
+            <h2 id="q-type" tabindex="-1" class={questionClasses}>
+              {flow.type.question}
+            </h2>
+            <div
+              class="flex max-w-[900px] flex-wrap gap-2.5"
+              role="radiogroup"
+              aria-labelledby="q-type"
+            >
+              {
+                [...pricing.projectTypes.map((t) => t.label), NOT_SURE].map(
+                  (label) => (
+                    <label>
+                      <input
+                        type="radio"
+                        name="type"
+                        value={label}
+                        class="peer sr-only"
+                      />
+                      <span class={answerClasses}>{label}</span>
+                    </label>
+                  )
+                )
+              }
+            </div>
+          </section>
+
+          <section
+            class={stepClasses}
+            data-step="size"
+            data-routes="project"
+            data-auto
+            aria-labelledby="q-size"
+          >
+            <p data-lead class={leadClasses} hidden></p>
+            <h2 id="q-size" tabindex="-1" class={questionClasses}>
+              {flow.size.question}
+            </h2>
+            {flow.size.body && <p class={helperClasses}>{flow.size.body}</p>}
+            <div
+              class="grid max-w-[900px] md:grid-cols-3"
+              role="radiogroup"
+              aria-labelledby="q-size"
+            >
+              {
+                defaultType.sizes.map((size, index) => (
+                  <label
+                    class:list={[
+                      "cursor-pointer",
+                      index > 0 && "max-md:-mt-px md:-ml-px",
+                    ]}
+                  >
+                    <input
+                      type="radio"
+                      name="size"
+                      value={size.key}
+                      class="peer sr-only"
+                    />
+                    <span class="relative flex h-full flex-col gap-1.5 border border-hairline bg-sand px-5 pt-[18px] pb-5 transition-colors peer-checked:bg-cream peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-brand-red peer-checked:before:absolute peer-checked:before:inset-x-0 peer-checked:before:-top-px peer-checked:before:h-[3px] peer-checked:before:bg-brand-red hover:bg-cream peer-checked:[&_[data-size-title]]:text-brand-red">
+                      <span class="flex items-baseline justify-between gap-2">
+                        <span data-size-title class="text-xl font-medium">
+                          {SIZE_LABELS[size.key]}
+                        </span>
+                        <span
+                          data-size-weeks={size.key}
+                          class="font-mono text-xs text-mute"
+                        >
+                          {size.weeksMin}–{size.weeksMax} wks
+                        </span>
+                      </span>
+                      <span
+                        data-size-desc={size.key}
+                        class="text-sm leading-normal"
+                      >
+                        {size.description}
+                      </span>
+                    </span>
+                  </label>
+                ))
+              }
+            </div>
+            <label class="w-fit cursor-pointer">
+              <input
+                type="radio"
+                name="size"
+                value="unsure"
+                class="peer sr-only"
+              />
+              <span
+                class="text-base underline underline-offset-4 peer-checked:text-brand-red peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-brand-red"
+              >
+                Not sure
+              </span>
+            </label>
+          </section>
+
+          <section
+            class={stepClasses}
+            data-step="extras"
+            data-routes="project"
+            aria-labelledby="q-extras"
+          >
+            <p data-lead class={leadClasses} hidden></p>
+            <h2 id="q-extras" tabindex="-1" class={questionClasses}>
+              {flow.extras.question}
+            </h2>
+            {
+              flow.extras.body && (
+                <p class={helperClasses}>{flow.extras.body}</p>
+              )
+            }
+            <div class="max-w-[720px] border-b border-peach">
+              {
+                pricing.extras.map((extra) => (
+                  <label class="flex cursor-pointer items-center gap-3.5 border-t border-peach py-3.5">
+                    <input
+                      type="checkbox"
+                      name="extras"
+                      value={extra._key}
+                      class="size-[18px] shrink-0 cursor-pointer appearance-none rounded-[3px] border border-ink/60 bg-cream bg-center bg-no-repeat checked:border-brand-red checked:bg-brand-red checked:bg-[url('data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2012%2012%22%3E%3Cpath%20d=%22M2.5%206.2L5%208.5L9.5%203.5%22%20stroke=%22%23f8eacd%22%20stroke-width=%221.8%22%20fill=%22none%22/%3E%3C/svg%3E')] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-red"
+                    />
+                    <span class="flex-1 text-base">{extra.label}</span>
+                    <span
+                      data-extra-price={extra._key}
+                      class="font-mono text-[13px] text-mute"
+                    >
+                      +{formatShort(extra.min.gbp, "gbp")}–
+                      {formatShort(extra.max.gbp, "gbp")}
+                    </span>
+                  </label>
+                ))
+              }
+            </div>
+            <button type="button" data-next class={continueClasses} hidden>
+              Continue <Icon name="arrow-right" class="w-4" />
+            </button>
+          </section>
+
+          <section
+            class={stepClasses}
+            data-step="budget"
+            data-routes="project"
+            data-auto
+            aria-labelledby="q-budget"
+          >
+            <p data-lead class={leadClasses} hidden></p>
+            <h2 id="q-budget" tabindex="-1" class={questionClasses}>
+              {flow.budget.question}
+            </h2>
+            {
+              flow.budget.body && (
+                <p class={helperClasses}>{flow.budget.body}</p>
+              )
+            }
+            <div
+              data-budget-options
+              class="flex max-w-[900px] flex-wrap gap-2.5"
+              role="radiogroup"
+              aria-labelledby="q-budget"
+            >
+              {
+                [
+                  ...budgetOptions(defaultType.budgetBands, "gbp"),
+                  "Help me scope it",
+                ].map((label) => (
+                  <label>
+                    <input
+                      type="radio"
+                      name="budget"
+                      value={label}
+                      class="peer sr-only"
+                    />
+                    <span class={answerClasses}>{label}</span>
+                  </label>
+                ))
+              }
+            </div>
+            <p data-currency-note class="text-sm text-mute" hidden></p>
+          </section>
+
+          <section
+            class={stepClasses}
+            data-step="timing"
+            data-routes="project"
+            data-auto
+            aria-labelledby="q-timing"
+          >
+            <p data-lead class={leadClasses} hidden></p>
+            <h2 id="q-timing" tabindex="-1" class={questionClasses}>
+              {flow.timing.question}
+            </h2>
+            <div
+              class="flex max-w-[900px] flex-wrap gap-2.5"
+              role="radiogroup"
+              aria-labelledby="q-timing"
+            >
+              {
+                page.timelines.map((label) => (
+                  <label>
+                    <input
+                      type="radio"
+                      name="timeline"
+                      value={label}
+                      class="peer sr-only"
+                    />
+                    <span class={answerClasses}>{label}</span>
+                  </label>
+                ))
+              }
+            </div>
+            <div class="flex flex-wrap items-center gap-3">
+              <label for="startMonth" class="text-base">Or pick a month:</label>
+              <input
+                id="startMonth"
+                name="startMonth"
+                type="month"
+                class="rounded-[3px] border border-hairline bg-sand px-3 py-2 text-base focus:border-brand-red focus:outline-2 focus:outline-offset-2 focus:outline-brand-red"
+              />
+              <button
+                type="button"
+                data-next
+                class="text-base text-brand-red underline underline-offset-4"
+                hidden
+              >
+                Use this month
+              </button>
+            </div>
+          </section>
+
+          <section
+            class={stepClasses}
+            data-step="brief"
+            data-routes="project"
+            aria-labelledby="q-brief"
+          >
+            <p data-lead class={leadClasses} hidden></p>
+            <h2 id="q-brief" tabindex="-1" class={questionClasses}>
+              {flow.brief.question}
+            </h2>
+            {flow.brief.body && <p class={helperClasses}>{flow.brief.body}</p>}
+            <div
+              class="grid max-w-[1000px] gap-8 xl:grid-cols-[minmax(0,1fr)_300px]"
+            >
+              <div class="flex flex-col gap-3">
+                <label for="message" class="sr-only"
+                  >{flow.brief.question}</label
+                >
+                <textarea
+                  id="message"
+                  name="message"
+                  rows="6"
+                  maxlength="5000"
+                  placeholder="The spreadsheet, the workaround, the thing that keeps breaking…"
+                  class={inputClasses}></textarea>
+                <div
+                  data-drop
+                  class="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 rounded-[3px] border border-dashed border-ink/60 px-4 py-3.5 transition-colors data-[over]:border-brand-red data-[over]:bg-sand"
+                >
+                  <label for="files" class="cursor-pointer text-[15px]">
+                    <span class="underline underline-offset-4">Add files</span> or
+                    drop them here
+                  </label>
+                  <span class="text-[13px] text-mute">
+                    PDF, Word, Excel or images · up to 3, 10 MB each
+                  </span>
+                  <input
+                    id="files"
+                    name="files"
+                    type="file"
+                    multiple
+                    accept=".pdf,.doc,.docx,.xls,.xlsx,.csv,.png,.jpg,.jpeg,.webp,application/pdf,image/*"
+                    class="w-full text-sm file:mr-3 file:rounded-[3px] file:border file:border-hairline file:bg-sand file:px-3 file:py-1.5"
+                  />
+                </div>
+                <ul data-file-list class="border-b border-peach empty:hidden">
+                </ul>
+                <p data-file-error class="text-sm text-brand-red" role="alert">
+                </p>
+              </div>
+              {
+                flow.briefTips?.length ? (
+                  <aside class="h-fit border border-hairline bg-sand px-6 pt-5 pb-6">
+                    <h3 class="text-lg font-medium">
+                      What makes a good brief?
+                    </h3>
+                    <ul class="mt-3 space-y-2">
+                      {flow.briefTips.map((tip) => (
+                        <li class="flex gap-2.5 text-sm leading-normal before:mt-[7px] before:size-1.5 before:shrink-0 before:bg-brand-red">
+                          {tip}
+                        </li>
+                      ))}
+                    </ul>
+                  </aside>
+                ) : null
+              }
+            </div>
+            <button type="button" data-next class={continueClasses} hidden>
+              Continue <Icon name="arrow-right" class="w-4" />
+            </button>
+          </section>
+
+          <section
+            class={stepClasses}
+            data-step="question"
+            data-routes="question"
+            aria-labelledby="q-question"
+            hidden
+          >
+            <p data-lead class={leadClasses} hidden></p>
+            <h2 id="q-question" tabindex="-1" class={questionClasses}>
+              {flow.question.question}
+            </h2>
+            <div class="max-w-[720px]">
+              <label for="questionText" class="sr-only"
+                >{flow.question.question}</label
+              >
+              <textarea
+                id="questionText"
+                name="question"
+                rows="5"
+                maxlength="5000"
+                class={inputClasses}></textarea>
+            </div>
+            <button type="button" data-next class={continueClasses}>
+              Continue <Icon name="arrow-right" class="w-4" />
+            </button>
+          </section>
+
+          <section
+            class={stepClasses}
+            data-step="email"
+            aria-labelledby="q-email"
+          >
+            <p data-lead class={leadClasses} hidden></p>
+            <h2 id="q-email" tabindex="-1" class={questionClasses}>
+              {flow.email.question}
+            </h2>
+            {flow.email.body && <p class={helperClasses}>{flow.email.body}</p>}
+            <div class="max-w-[560px]">
               <label for="email" class={labelClasses}>Email</label>
               <input
                 id="email"
@@ -98,260 +598,250 @@ const chipGroups = [
                 class={inputClasses}
               />
             </div>
-          </div>
-          <div>
-            <label for="company" class={labelClasses}>Company or practice</label
-            >
             <input
-              id="company"
-              name="company"
               type="text"
-              autocomplete="organization"
-              placeholder="Optional"
-              class={inputClasses}
+              name="website"
+              tabindex="-1"
+              autocomplete="off"
+              aria-hidden="true"
+              class="hidden"
             />
-          </div>
-
-          {
-            chipGroups.map((group) => (
-              <fieldset>
-                <legend class={labelClasses}>{group.legend}</legend>
-                <div class="flex flex-wrap gap-2">
-                  {group.options.map((option) => (
-                    <label class="cursor-pointer">
-                      <input
-                        type={group.multiple ? "checkbox" : "radio"}
-                        name={group.name}
-                        value={option}
-                        class="peer sr-only"
-                      />
-                      <span class="inline-block rounded-full border border-ink/60 px-4 py-2 text-sm peer-checked:border-brand-red peer-checked:bg-brand-red peer-checked:text-cream peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-brand-red hover:border-brand-red hover:text-brand-red peer-checked:hover:text-cream fine-motion:transition-[scale] fine-motion:duration-160 fine-motion:ease-motion-out fine-motion:active:scale-[0.97]">
-                        {option}
-                      </span>
-                    </label>
-                  ))}
-                </div>
-              </fieldset>
-            ))
-          }
-
-          <div>
-            <label for="message" class={labelClasses}
-              >What are you working around today?</label
-            >
-            <textarea
-              id="message"
-              name="message"
-              rows="6"
-              maxlength="5000"
-              placeholder="The spreadsheet, the workaround, the thing that keeps breaking…"
-              class={inputClasses}></textarea>
-          </div>
-
-          <input
-            type="text"
-            name="website"
-            tabindex="-1"
-            autocomplete="off"
-            aria-hidden="true"
-            class="hidden"
-          />
-
-          <div class="flex flex-wrap items-center gap-5">
-            <button
-              type="submit"
-              disabled
-              class="group inline-flex items-center gap-3 bg-brand-red px-6 py-3.5 font-medium text-cream transition-colors hover:bg-brand-red-deep disabled:opacity-60"
-            >
-              <span data-label>Send enquiry</span>
-              <Icon
-                name="arrow-right"
-                class="w-4 transition-transform duration-160 ease-motion-out fine-motion:group-hover:translate-x-1"
-              />
-            </button>
-            <p id="inquiry-status" class="text-sm" role="status">
-              We use these details to reply to your enquiry.
-            </p>
-          </div>
-          {
-            siteSettings.footer.legal?.privacyLink && (
-              <p class="-mt-2 text-sm text-mute">
-                How we handle your details:{" "}
-                <a
-                  href={siteSettings.footer.legal.privacyLink.url}
-                  class="text-brand-red underline underline-offset-4"
-                >
-                  {siteSettings.footer.legal.privacyLink.label.toLowerCase()}
-                </a>
-                .
-              </p>
-            )
-          }
-          <noscript>
-            <p class="text-sm">
-              This form needs JavaScript. You can still
-              <a
-                href={`mailto:${email}`}
-                class="text-brand-red underline underline-offset-4"
-                >email your enquiry</a
-              >.
-            </p>
-          </noscript>
-        </form>
-      </div>
-
-      <aside class="flex flex-col gap-10 lg:pt-2">
-        {
-          hero.image && (
-            <div data-float class="mx-auto w-[240px] md:w-[300px]">
-              <img
-                src={imageUrl(hero.image, 600)}
-                srcset={imageSrcSet(hero.image, [300, 600, 829])}
-                sizes="300px"
-                width={art?.width}
-                height={art?.height}
-                alt={hero.imageAlt ?? ""}
-                fetchpriority="high"
-                class="h-auto w-full"
-              />
-            </div>
-          )
-        }
-        <div data-reveal class="rounded-[10px] bg-brand-red p-8 text-cream">
-          <h2 class="text-3xl font-bold">{talk.heading}</h2>
-          {
-            talk.body && (
-              <p class="mt-4 leading-relaxed text-cream/90">{talk.body}</p>
-            )
-          }
-          {
-            talk.cta && (
-              <a
-                href={talk.cta.url}
-                target={talk.cta.openInNewTab ? "_blank" : undefined}
-                rel={talk.cta.openInNewTab ? "noreferrer noopener" : undefined}
-                class="group mt-6 inline-flex items-center gap-3 bg-cream px-5 py-3 text-sm font-medium text-brand-red no-underline transition-colors hover:bg-white"
+            <div class="flex flex-wrap items-center gap-5">
+              <button
+                type="submit"
+                class="group inline-flex items-center gap-3 bg-brand-red px-6 py-3.5 font-medium text-cream transition-colors hover:bg-brand-red-deep disabled:opacity-60"
               >
-                {talk.cta.label}
+                <span data-label>Send enquiry</span>
                 <Icon
                   name="arrow-right"
                   class="w-4 transition-transform duration-160 ease-motion-out fine-motion:group-hover:translate-x-1"
                 />
-              </a>
-            )
-          }
-          <p class="mt-5 text-sm">
-            or email <a href={`mailto:${email}`} class="text-cream">{email}</a>
-          </p>
+              </button>
+              {
+                privacy && (
+                  <a
+                    href={privacy.url}
+                    class="text-sm text-mute underline underline-offset-4"
+                  >
+                    How we handle your details
+                  </a>
+                )
+              }
+            </div>
+            <p id="enquiry-status" class="text-sm" role="status"></p>
+          </section>
         </div>
 
-        <div data-reveal-group>
-          <h2
-            data-reveal-item
-            class="mb-5 text-[12px] font-semibold tracking-[0.1em] text-brand-red uppercase"
+        <div data-flow-footer class="mt-8 hidden flex-wrap items-center gap-6">
+          <button
+            type="button"
+            data-back
+            class="group inline-flex items-center gap-2.5 text-[15px]"
           >
-            What happens next
-          </h2>
-          <ol class="space-y-5">
-            {
-              page.nextSteps.map((step, index) => (
-                <li
-                  data-reveal-item
-                  class="grid grid-cols-[36px_minmax(0,1fr)] gap-4"
-                >
-                  <span class="flex size-8 items-center justify-center rounded-full border-2 border-brand-red text-sm font-bold text-brand-red">
-                    {index + 1}
-                  </span>
-                  <div>
-                    <h3 class="font-bold">{step.label}</h3>
-                    <p class="mt-1 text-sm leading-relaxed">{step.text}</p>
-                  </div>
-                </li>
-              ))
-            }
-          </ol>
+            <Icon
+              name="arrow-left"
+              class="w-5 transition-transform duration-200 ease-motion-out fine-motion:group-hover:-translate-x-0.5"
+            />
+            Back
+          </button>
+          <a
+            href={callUrl}
+            target="_blank"
+            rel="noreferrer noopener"
+            class="text-[15px] text-brand-red underline underline-offset-4"
+          >
+            Prefer to talk? Book a free 30-minute call.
+          </a>
         </div>
-      </aside>
+      </form>
+
+      <section
+        data-sent
+        class="flex flex-1 flex-col justify-center gap-5"
+        aria-labelledby="q-sent"
+        hidden
+      >
+        <h2 id="q-sent" tabindex="-1" class={questionClasses}>
+          {strip(flow.sent.question)}
+        </h2>
+        {flow.sent.body && <p class={helperClasses}>{flow.sent.body}</p>}
+        <ol class="mt-6 grid max-w-[900px] md:grid-cols-3">
+          {
+            page.nextSteps.map((step, index) => (
+              <li class="relative flex flex-col gap-2 border-t border-hairline pt-7 pr-6 pb-4">
+                <span
+                  aria-hidden="true"
+                  class:list={[
+                    "absolute -top-1.5 left-0 size-3",
+                    index === page.nextSteps.length - 1
+                      ? "bg-brand-red"
+                      : "border-2 border-peach bg-cream",
+                  ]}
+                />
+                <h3 class="text-xl leading-tight font-medium">{step.label}</h3>
+                <p class="text-[15px] leading-normal">{step.text}</p>
+              </li>
+            ))
+          }
+        </ol>
+        <div class="flex flex-wrap items-center gap-5 pt-2">
+          <a
+            href={callUrl}
+            target="_blank"
+            rel="noreferrer noopener"
+            class="group inline-flex items-center gap-3 bg-brand-red px-6 py-3.5 font-medium text-cream no-underline transition-colors hover:bg-brand-red-deep"
+          >
+            Book a call now <Icon name="arrow-right" class="w-4" />
+          </a>
+          <button
+            type="button"
+            data-restart
+            class="text-[15px] underline underline-offset-4"
+          >
+            Start another enquiry
+          </button>
+        </div>
+      </section>
     </div>
+
+    <aside
+      id="enquiry-summary"
+      class="flex flex-col border-hairline bg-sand px-6 py-10 max-lg:border-t md:px-12 lg:border-l"
+      aria-labelledby="summary-title"
+    >
+      {
+        hero.image && (
+          <img
+            src={imageUrl(hero.image, 240)}
+            srcset={imageSrcSet(hero.image, [120, 240, 360])}
+            sizes="110px"
+            width={art?.width}
+            height={art?.height}
+            alt={hero.imageAlt ?? ""}
+            fetchpriority="high"
+            class="h-auto w-[110px]"
+          />
+        )
+      }
+      <div class="mt-5 flex items-center justify-between gap-4 pb-4">
+        <h2 id="summary-title" class="text-[28px] leading-tight font-medium">
+          <span data-summary-title>Your project</span>
+        </h2>
+        <div
+          data-currency-switch
+          class="hidden rounded-[4px] border border-hairline"
+          role="group"
+          aria-label="Currency"
+        >
+          {
+            (["gbp", "usd", "eur"] as const).map((c) => (
+              <button
+                type="button"
+                data-currency={c}
+                aria-pressed={c === "gbp" ? "true" : "false"}
+                class="px-2.5 py-1 font-mono text-xs uppercase aria-pressed:bg-ink aria-pressed:text-cream"
+              >
+                {c}
+              </button>
+            ))
+          }
+        </div>
+      </div>
+      <p data-summary-empty class="text-base leading-relaxed text-mute">
+        Your answers build up here, with a rough price as soon as we know enough
+        to give one.
+      </p>
+      <dl data-summary class="border-b border-peach empty:hidden"></dl>
+      <div
+        data-estimate
+        class="mt-7 bg-charcoal px-6 py-5 text-cream"
+        aria-live="polite"
+        hidden
+      >
+        <p class="text-sm text-cream/70">Rough estimate</p>
+        <p
+          data-estimate-total
+          class="mt-2 text-5xl leading-none font-bold tracking-[-0.03em]"
+        >
+        </p>
+        <p
+          data-estimate-weeks
+          class="mt-2.5 font-mono text-[13px] text-cream/70"
+        >
+        </p>
+      </div>
+      {
+        pricing.estimateNote && (
+          <p data-estimate-note class="mt-2 text-[13px] text-mute" hidden>
+            {pricing.estimateNote}
+          </p>
+        )
+      }
+      <div class="mt-auto pt-10">
+        <p class="text-sm text-mute">
+          Prefer email? <a
+            href={`mailto:${email}`}
+            class="text-brand-red underline underline-offset-4">{email}</a
+          >
+        </p>
+      </div>
+    </aside>
   </section>
+
+  <div
+    data-mobile-estimate
+    class="fixed inset-x-0 bottom-0 z-40 flex items-center justify-between gap-3 bg-charcoal px-6 pt-3.5 pb-[max(1rem,env(safe-area-inset-bottom))] text-cream lg:hidden"
+    hidden
+  >
+    <div>
+      <p class="text-xs text-cream/70">Rough estimate</p>
+      <p
+        data-mobile-total
+        class="text-[26px] leading-tight font-bold tracking-[-0.02em]"
+      >
+      </p>
+    </div>
+    <a
+      href="#enquiry-summary"
+      class="text-sm text-cream underline underline-offset-4">Summary</a
+    >
+  </div>
+
+  <PricingBand pricing={pricing} />
+
+  <script
+    is:inline
+    type="application/json"
+    id="enquiry-data"
+    set:html={JSON.stringify(clientData).replaceAll("<", "\\u003c")}
+  />
 </Layout>
 
-<script>
-  function initEnquiry() {
-    const form = document.getElementById(
-      "inquiry-form"
-    ) as HTMLFormElement | null
-    if (!form || form.dataset.ready) return
-    form.dataset.ready = "true"
-    const status = document.getElementById("inquiry-status") as HTMLElement
-    const button = form.querySelector("button") as HTMLButtonElement
-    const label = button.querySelector("[data-label]") as HTMLElement
-    button.disabled = false
-
-    const say = (text: string, tone: "muted" | "error" | "ok") => {
-      status.textContent = text
-      status.className =
-        "text-sm " +
-        (tone === "error"
-          ? "text-brand-red"
-          : tone === "ok"
-            ? "font-medium text-ink"
-            : "text-ink/70")
-    }
-
-    form.addEventListener("submit", async (event) => {
-      event.preventDefault()
-      if (!form.reportValidity()) return
-
-      const data = new FormData(form)
-      if (data.getAll("needs").length === 0) {
-        say("Please pick at least one thing you need.", "error")
-        form.querySelector<HTMLInputElement>('input[name="needs"]')?.focus()
-        return
-      }
-
-      button.disabled = true
-      label.textContent = "Sending…"
-      say("Sending your enquiry…", "muted")
-
-      try {
-        const response = await fetch(form.action, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            name: data.get("name"),
-            email: data.get("email"),
-            company: data.get("company"),
-            needs: data.getAll("needs"),
-            budget: data.get("budget") ?? "",
-            timeline: data.get("timeline") ?? "",
-            message: data.get("message"),
-            website: data.get("website"),
-          }),
-        })
-        if (!response.ok) {
-          const body = (await response.json().catch(() => null)) as {
-            error?: string
-          } | null
-          throw new Error(
-            body?.error ?? "Something went wrong. Please try again."
-          )
-        }
-        form.reset()
-        say("Thanks — it's with us. We'll reply within two working days.", "ok")
-      } catch (error) {
-        say(
-          error instanceof Error
-            ? error.message
-            : "Something went wrong. Please try again.",
-          "error"
-        )
-      } finally {
-        button.disabled = false
-        label.textContent = "Send enquiry"
-      }
-    })
+<style>
+  /* Before the script takes over (and if it never does), every question is
+     shown as one long form. Once enhanced, only the current one shows. */
+  [data-enhanced] .step:not([data-current]) {
+    display: none;
   }
-  initEnquiry()
-  document.addEventListener("astro:page-load", initEnquiry)
+  [data-enhanced] [data-steps] {
+    justify-content: center;
+  }
+  .step[data-current] {
+    padding-block: 0;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .step[data-current] {
+      animation: step-in 200ms cubic-bezier(0.23, 1, 0.32, 1);
+    }
+  }
+  @keyframes step-in {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+  }
+</style>
+
+<script>
+  import "@/scripts/enquiry"
 </script>

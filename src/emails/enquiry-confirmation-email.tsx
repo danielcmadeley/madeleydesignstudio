@@ -16,10 +16,17 @@ import {
 
 export interface EnquiryConfirmationEmailProps {
   name: string
+  company?: string
   needs: string[]
+  size?: string
+  extras?: string
   budget: string
   timeline: string
   message: string
+  country?: string
+  estimate?: string
+  route?: "project" | "question"
+  fileNames?: string[]
   bookingUrl: string
 }
 
@@ -40,17 +47,34 @@ const steps = [
 
 export default function EnquiryConfirmationEmail({
   name,
+  company = "",
   needs,
+  size = "",
+  extras = "",
   budget,
   timeline,
   message,
+  country = "",
+  estimate = "",
+  route = "project",
+  fileNames = [],
   bookingUrl,
 }: EnquiryConfirmationEmailProps) {
   const firstName = name.split(/\s+/)[0] || name
+  const question = route === "question"
   const rows = [
-    { label: "What you need", value: needs.join(", ") },
-    { label: "Rough budget", value: budget },
+    { label: "Company", value: company },
+    { label: "Based in", value: country },
+    { label: "Building", value: needs.join(", ") },
+    { label: "Size", value: size },
+    { label: "Extras", value: extras },
+    { label: "Rough estimate", value: estimate, mono: true },
+    { label: "Your budget", value: budget, mono: true },
     { label: "When to start", value: timeline },
+    {
+      label: fileNames.length === 1 ? "File" : "Files",
+      value: fileNames.join(", "),
+    },
   ].filter((row) => row.value)
 
   return (
@@ -65,7 +89,23 @@ export default function EnquiryConfirmationEmail({
 
       <DetailCell title="What you sent" rows={rows}>
         {message ? (
-          <Quote label="What you're working around" text={message} />
+          <Quote
+            label={question ? "Your question" : "What you're working around"}
+            text={message}
+          />
+        ) : null}
+        {estimate ? (
+          <Text
+            style={{
+              margin: "4px 0 16px",
+              fontSize: "13px",
+              lineHeight: "1.5",
+              color: colors.mute,
+            }}
+          >
+            The estimate is a range, not a quote. No VAT is added. A short Shape
+            sprint turns it into a fixed price.
+          </Text>
         ) : null}
       </DetailCell>
 
@@ -202,8 +242,14 @@ export default function EnquiryConfirmationEmail({
 
 EnquiryConfirmationEmail.PreviewProps = {
   name: "Jane Smith",
-  needs: ["AEC tools", "AI tools"],
-  budget: "£10k–£30k",
+  company: "Smith & Co",
+  needs: ["Custom software"],
+  size: "Medium",
+  extras: "integrations, sign-in and roles",
+  estimate: "£27k–£55k · 10–15 weeks",
+  country: "United Kingdom",
+  fileNames: ["analysis-workflow.xlsx"],
+  budget: "£20k–£50k",
   timeline: "In 1–3 months",
   message:
     "We run a structural engineering practice and keep working around our analysis tooling.\n\nLooking for something that plugs into our existing workflow.",

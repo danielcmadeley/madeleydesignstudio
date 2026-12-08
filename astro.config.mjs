@@ -44,7 +44,10 @@ export default defineConfig({
   integrations: [
     react(),
     sitemap({
-      filter: (page) => !page.includes("/admin") && !/\/404\/?$/.test(page),
+      filter: (page) =>
+        !page.includes("/admin") &&
+        !page.includes("/get-your-software/sent") &&
+        !/\/404\/?$/.test(page),
     }),
     sanity({
       projectId: process.env.PUBLIC_SANITY_PROJECT_ID ?? "a0grmhhc",

@@ -25,7 +25,7 @@ There are no tests.
 
 ## Architecture
 
-**Rendering model:** Astro's default static output — pages are prerendered at build time and served as Cloudflare Worker assets (`wrangler.jsonc` binds `dist/` as ASSETS). Only `src/pages/api/get-your-software.ts` opts into server rendering (`export const prerender = false`) via the `@astrojs/cloudflare` adapter.
+**Rendering model:** Astro's default static output — pages are prerendered at build time and served as Cloudflare Worker assets (`wrangler.jsonc` binds `dist/` as ASSETS). Only the routes in `src/pages/api/` opt into server rendering (`export const prerender = false`) via the `@astrojs/cloudflare` adapter. Bindings and secrets come from `import { env } from "cloudflare:workers"`; local secrets go in `.dev.vars` (git-ignored).
 
 **Content flow (Sanity):** All page copy lives in Sanity, not in components.
 - `src/lib/sanity/queries.ts` — GROQ queries (singleton docs `siteSettings` and `homePage`)
@@ -35,7 +35,7 @@ There are no tests.
 
 Pages fetch via `content.ts` and pass typed props down: page → `src/layouts/main.astro` (takes `siteSettings`) → components. When adding content fields: schema → query → type → transform → component.
 
-**Enquiry form:** `/get-your-software` posts to `POST /api/get-your-software`, which validates, renders `src/emails/inquiry-email.tsx` (React Email) and sends via Resend. `RESEND_API_KEY` is a typed server secret declared in the `env.schema` block of `astro.config.mjs` and imported from `astro:env/server`. The from-address domain must stay verified in Resend.
+**Enquiry form:** `/get-your-software` is a one-question-per-screen conversation (`src/scripts/enquiry.ts`) over a plain multipart form that still works without JavaScript. Questions, prices, project types and extras come from the `enquiryPage` doc in Sanity (`flow` and `pricing`); `src/lib/pricing.ts` holds the estimate and currency logic shared by page, script and the static "What it costs" band. Prices are fixed GBP/USD/EUR lists; the currency follows `/api/region` (Cloudflare IP country) unless the visitor picks one. It posts to `POST /api/get-your-software`, which validates, stores attached files in the private R2 bucket `BRIEFS` (served only via signed, expiring links from `/api/brief`, secret `BRIEF_LINK_SECRET`), renders `src/emails/inquiry-email.tsx` (React Email) and sends via Resend; a no-JS post redirects to `/get-your-software/sent`. `RESEND_API_KEY` is a typed server secret declared in the `env.schema` block of `astro.config.mjs` and imported from `astro:env/server`. The from-address domain must stay verified in Resend.
 
 **Components:**
 - `src/components/ui/` — shadcn components (style `base-mira`, Phosphor icons); add with `bunx shadcn@latest add <name>`

@@ -126,13 +126,32 @@ export const companyPageQuery = `*[_id == "companyPage"][0]{
   careers${sectionIntro}
 }`
 
+const flowStep = `{ lead, question, body }`
+const money = `{ gbp, usd, eur }`
+
 export const enquiryPageQuery = `*[_id == "enquiryPage"][0]{
   hero${pageHero},
   needs,
   budgets,
   timelines,
   talk${sectionIntro},
-  nextSteps[]${labelledText}
+  nextSteps[]${labelledText},
+  flow{
+    hello${flowStep}, name${flowStep}, company${flowStep}, type${flowStep},
+    size${flowStep}, extras${flowStep}, budget${flowStep}, timing${flowStep},
+    brief${flowStep}, email${flowStep}, question${flowStep}, sent${flowStep},
+    briefTips
+  },
+  pricing{
+    heading, body, tableNote, estimateNote, dayRate${money},
+    stages[]{ _key, title, duration, from, price${money}, unit, body },
+    projectTypes[]{
+      _key, label, budgetBands,
+      sizes[]{ key, description, weeksMin, weeksMax, min${money}, max${money}, openEnded }
+    },
+    extras[]{ _key, label, short, min${money}, max${money}, weeks },
+    smallPrint[]${labelledText}
+  }
 }`
 
 export const forgeProductsQuery = `*[_type == "product"] | order(order asc){

@@ -5,6 +5,14 @@ import { heroSlide } from "./objects/heroSlide"
 import { labelledText } from "./objects/labelledText"
 import { linkCard } from "./objects/linkCard"
 import { pageHero } from "./objects/pageHero"
+import {
+  flowStep,
+  money,
+  pricingExtra,
+  pricingStage,
+  projectSize,
+  projectType,
+} from "./objects/pricing"
 import { workItem } from "./objects/workItem"
 import { principle } from "./objects/principle"
 import { sectionIntro } from "./objects/sectionIntro"
@@ -28,6 +36,12 @@ export const schemaTypes = [
   pageDetail,
   sectionIntro,
   labelledText,
+  money,
+  pricingStage,
+  projectSize,
+  projectType,
+  pricingExtra,
+  flowStep,
   principle,
   linkCard,
   footerColumn,

@@ -1,0 +1,58 @@
+---
+// Where the enquiry form lands when it was posted without JavaScript.
+import Icon from "@/components/universal/icon.astro"
+import Layout from "@/layouts/main.astro"
+import { getEnquiryPage, getSiteSettings } from "@/lib/sanity/content"
+
+const [siteSettings, page] = await Promise.all([
+  getSiteSettings(),
+  getEnquiryPage(),
+])
+const sent = page.flow?.sent
+const heading = (sent?.question ?? "Thanks. It's with us.")
+  .replace(/,?\s*\{name\}/g, "")
+  .trim()
+const callUrl = page.talk.cta?.url ?? "https://cal.com/madeleydesignstudio"
+---
+
+<Layout siteSettings={siteSettings} title="Enquiry sent" noindex>
+  <section
+    class="mt-header flex min-h-[calc(100svh-50px)] flex-col justify-center gap-5 bg-cream px-6 py-16 md:px-[60px]"
+  >
+    <h1
+      class="max-w-[880px] text-[clamp(2.25rem,4.6vw,3.75rem)] leading-[1.02] font-bold tracking-[-0.03em]"
+    >
+      {heading}
+    </h1>
+    {
+      sent?.body && (
+        <p class="max-w-[640px] text-lg leading-relaxed">{sent.body}</p>
+      )
+    }
+    <ol class="mt-6 grid max-w-[900px] md:grid-cols-3">
+      {
+        page.nextSteps.map((step, index) => (
+          <li class="relative flex flex-col gap-2 border-t border-hairline pt-7 pr-6 pb-4">
+            <span
+              aria-hidden="true"
+              class:list={[
+                "absolute -top-1.5 left-0 size-3",
+                index === page.nextSteps.length - 1
+                  ? "bg-brand-red"
+                  : "border-2 border-peach bg-cream",
+              ]}
+            />
+            <h2 class="text-xl leading-tight font-medium">{step.label}</h2>
+            <p class="text-[15px] leading-normal">{step.text}</p>
+          </li>
+        ))
+      }
+    </ol>
+    <a
+      href={callUrl}
+      class="group inline-flex w-fit items-center gap-3 bg-brand-red px-6 py-3.5 font-medium text-cream no-underline transition-colors hover:bg-brand-red-deep"
+    >
+      Book a call now <Icon name="arrow-right" class="w-4" />
+    </a>
+  </section>
+</Layout>

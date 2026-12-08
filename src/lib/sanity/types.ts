@@ -1,3 +1,4 @@
+import type { Pricing } from "@/lib/pricing"
 import type { SanityImageSource } from "@sanity/image-url"
 import type { PixelIconName } from "@/lib/pixel-icons"
 
@@ -244,6 +245,28 @@ export type CompanyPageContent = {
   careers: SectionIntro
 }
 
+export type FlowStep = {
+  lead?: string
+  question: string
+  body?: string
+}
+
+export type EnquiryFlow = Record<
+  | "hello"
+  | "name"
+  | "company"
+  | "type"
+  | "size"
+  | "extras"
+  | "budget"
+  | "timing"
+  | "brief"
+  | "email"
+  | "question"
+  | "sent",
+  FlowStep
+> & { briefTips?: string[] }
+
 export type EnquiryPageContent = {
   hero: PageHeroContent
   needs: string[]
@@ -251,6 +274,8 @@ export type EnquiryPageContent = {
   timelines: string[]
   talk: SectionIntro
   nextSteps: LabelledText[]
+  flow: EnquiryFlow
+  pricing: Pricing
 }
 
 export type ForgeProductContent = ProductContent & {

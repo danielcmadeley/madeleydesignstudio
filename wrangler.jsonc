@@ -1,23 +1,34 @@
 {
-  "name": "madeleydesignstudio",
-  "main": "@astrojs/cloudflare/entrypoints/server",
-  "compatibility_date": "2026-07-04",
-  "compatibility_flags": ["nodejs_compat"],
-  "assets": {
-    "directory": "./dist",
-    "binding": "ASSETS",
-    "not_found_handling": "404-page"
-  },
-  "kv_namespaces": [
-    {
-      "binding": "SESSION",
-      "id": "012e71d6bca8486cb7ee8ba862eb5482"
-    }
-  ],
-  "observability": {
-    "logs": {
-      "enabled": true,
-      "invocation_logs": true
-    }
-  }
+	"name": "madeleydesignstudio",
+	"main": "@astrojs/cloudflare/entrypoints/server",
+	"compatibility_date": "2026-07-04",
+	"compatibility_flags": [
+		"nodejs_compat"
+	],
+	"assets": {
+		"directory": "./dist",
+		"binding": "ASSETS",
+		"not_found_handling": "404-page"
+	},
+	"kv_namespaces": [
+		{
+			"binding": "SESSION",
+			"id": "012e71d6bca8486cb7ee8ba862eb5482"
+		}
+	],
+	// Files attached to enquiries. Private: served only through signed,
+	// expiring links from /api/brief. A lifecycle rule deletes them after
+	// 365 days (the privacy notice's retention period).
+	"r2_buckets": [
+		{
+			"binding": "BRIEFS",
+			"bucket_name": "madeleydesignstudio-briefs"
+		}
+	],
+	"observability": {
+		"logs": {
+			"enabled": true,
+			"invocation_logs": true
+		}
+	}
 }

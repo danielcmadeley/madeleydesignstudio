@@ -1,0 +1,184 @@
+---
+import type { Money, Pricing } from "@/lib/pricing"
+import { formatMoney, formatRange, SIZE_LABELS } from "@/lib/pricing"
+
+// "What it costs." Static prices in pounds; the enquiry script swaps every
+// [data-money] for the visitor's currency.
+interface Props {
+  pricing: Pricing
+}
+const { pricing } = Astro.props
+
+const money = (m: Money) => JSON.stringify(m)
+const range = (min: Money, max: Money, openEnded?: boolean) =>
+  JSON.stringify({ min, max, openEnded: Boolean(openEnded) })
+const [noteBefore, noteAfter] = (pricing.tableNote ?? "").split("{dayRate}")
+---
+
+<section
+  class="border-t border-hairline bg-cream py-20 md:py-28"
+  aria-labelledby="pricing-title"
+>
+  <div
+    class="mx-auto flex max-w-[1716px] flex-col gap-14 px-6 md:gap-16 md:px-[60px]"
+  >
+    <div class="flex flex-col justify-between gap-6 md:flex-row md:items-end">
+      <h2
+        id="pricing-title"
+        class="text-[clamp(2rem,3.5vw,3rem)] leading-[1.1] font-bold tracking-[-0.025em]"
+      >
+        {pricing.heading ?? "What it costs."}
+      </h2>
+      <div class="flex max-w-[560px] flex-col gap-4 md:items-end">
+        {pricing.body && <p class="text-lg leading-relaxed">{pricing.body}</p>}
+        <div
+          data-currency-switch
+          class="hidden w-fit rounded-[4px] border border-hairline"
+          role="group"
+          aria-label="Currency"
+        >
+          {
+            (["gbp", "usd", "eur"] as const).map((c) => (
+              <button
+                type="button"
+                data-currency={c}
+                aria-pressed={c === "gbp" ? "true" : "false"}
+                class="px-2.5 py-1 font-mono text-xs uppercase aria-pressed:bg-ink aria-pressed:text-cream"
+              >
+                {c}
+              </button>
+            ))
+          }
+        </div>
+      </div>
+    </div>
+
+    <ol class="grid md:grid-cols-3">
+      {
+        pricing.stages.map((stage, index) => (
+          <li
+            class:list={[
+              "relative flex flex-col gap-3.5 border-t border-hairline px-6 pt-11 pb-9 md:border-b md:px-8",
+              index > 0 && "md:border-l",
+              index === pricing.stages.length - 1 && "max-md:border-b",
+            ]}
+          >
+            <span
+              aria-hidden="true"
+              class:list={[
+                "absolute -top-1.5 left-6 size-3 md:left-8",
+                index === pricing.stages.length - 1
+                  ? "bg-brand-red"
+                  : "border-2 border-peach bg-cream",
+              ]}
+            />
+            <div class="flex items-baseline justify-between gap-4">
+              <h3 class="text-[32px] leading-tight font-medium">
+                {stage.title}
+              </h3>
+              {stage.duration && (
+                <span class="font-mono text-xs text-mute">
+                  {stage.duration}
+                </span>
+              )}
+            </div>
+            {stage.price && (
+              <p class="flex flex-wrap items-baseline gap-2">
+                <span class="text-[clamp(2.75rem,4vw,3.5rem)] leading-none font-bold tracking-[-0.03em]">
+                  {stage.from ? "from " : ""}
+                  <span data-money={money(stage.price)}>
+                    {formatMoney(stage.price.gbp, "gbp")}
+                  </span>
+                </span>
+                {stage.unit && (
+                  <span class="text-base text-mute">{stage.unit}</span>
+                )}
+              </p>
+            )}
+            {stage.body && (
+              <p class="text-base leading-relaxed">{stage.body}</p>
+            )}
+          </li>
+        ))
+      }
+    </ol>
+
+    <div class="overflow-x-auto">
+      <table class="w-full min-w-[560px] border-collapse text-left">
+        <caption class="sr-only">Typical project prices by size</caption>
+        <thead>
+          <tr class="border-b border-ink">
+            <th scope="col" class="w-[32%] py-3 text-sm font-medium"
+              >Typical projects</th
+            >
+            {
+              (["small", "medium", "large"] as const).map((key) => (
+                <th scope="col" class="py-3 text-sm font-medium text-mute">
+                  {SIZE_LABELS[key]}
+                </th>
+              ))
+            }
+          </tr>
+        </thead>
+        <tbody>
+          {
+            pricing.projectTypes.map((type) => (
+              <tr class="border-b border-hairline">
+                <th scope="row" class="py-4 text-[22px] font-medium">
+                  {type.label}
+                </th>
+                {type.sizes.map((size) => (
+                  <td class="py-4 font-mono text-[15px]">
+                    <span
+                      data-range={range(size.min, size.max, size.openEnded)}
+                    >
+                      {formatRange(
+                        size.min.gbp,
+                        size.max.gbp,
+                        "gbp",
+                        size.openEnded
+                      )}
+                    </span>
+                  </td>
+                ))}
+              </tr>
+            ))
+          }
+        </tbody>
+      </table>
+      {
+        pricing.tableNote && (
+          <p class="mt-3 text-sm leading-normal text-mute">
+            {noteBefore}
+            {pricing.dayRate && noteAfter !== undefined && (
+              <>
+                <span data-money={money(pricing.dayRate)}>
+                  {formatMoney(pricing.dayRate.gbp, "gbp")}
+                </span>
+                {noteAfter}
+              </>
+            )}
+          </p>
+        )
+      }
+    </div>
+
+    {
+      pricing.smallPrint?.length ? (
+        <ul class="grid md:grid-cols-3">
+          {pricing.smallPrint.map((item, index) => (
+            <li
+              class:list={[
+                "flex flex-col gap-2 border-t border-hairline py-6 md:pr-8",
+                index > 0 && "md:border-l md:pl-8",
+              ]}
+            >
+              <h3 class="text-xl font-medium">{item.label}</h3>
+              <p class="text-[15px] leading-normal">{item.text}</p>
+            </li>
+          ))}
+        </ul>
+      ) : null
+    }
+  </div>
+</section>

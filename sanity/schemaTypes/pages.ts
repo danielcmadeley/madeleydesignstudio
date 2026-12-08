@@ -193,6 +193,91 @@ export const enquiryPage = defineType({
       of: [{ type: "labelledText" }],
       validation: (Rule) => Rule.required().min(1),
     }),
+    defineField({
+      name: "flow",
+      title: "Enquiry conversation",
+      description:
+        "One question per screen. Kinds of project, sizes and extras come from Pricing below.",
+      type: "object",
+      options: { collapsible: true, collapsed: true },
+      fields: [
+        ...(
+          [
+            ["hello", "1. Hello (start a project / question / call)"],
+            ["name", "2. Name"],
+            ["company", "3. Company and where they're based"],
+            ["type", "4. What are we building?"],
+            ["size", "5. How big is it?"],
+            ["extras", "6. Anything else?"],
+            ["budget", "7. Budget"],
+            ["timing", "8. Timing"],
+            ["brief", "9. The brief"],
+            ["email", "10. Email"],
+            ["question", "Just a question: the message"],
+            ["sent", "After sending"],
+          ] as const
+        ).map(([name, title]) =>
+          defineField({ name, title, type: "flowStep" })
+        ),
+        defineField({
+          name: "briefTips",
+          title: "What makes a good brief? (points)",
+          type: "array",
+          of: [{ type: "string" }],
+        }),
+      ],
+    }),
+    defineField({
+      name: "pricing",
+      title: "Pricing",
+      type: "object",
+      options: { collapsible: true, collapsed: true },
+      fields: [
+        defineField({ name: "heading", type: "string" }),
+        defineField({ name: "body", type: "text", rows: 2 }),
+        defineField({
+          name: "stages",
+          title: "Shape, Build, Support",
+          type: "array",
+          of: [{ type: "pricingStage" }],
+        }),
+        defineField({
+          name: "projectTypes",
+          title: "Kinds of project",
+          type: "array",
+          of: [{ type: "projectType" }],
+        }),
+        defineField({
+          name: "extras",
+          type: "array",
+          of: [{ type: "pricingExtra" }],
+        }),
+        defineField({
+          name: "dayRate",
+          title: "Day rate (outside a fixed scope)",
+          description: "Fills {dayRate} in the table note.",
+          type: "money",
+        }),
+        defineField({
+          name: "tableNote",
+          title: "Note under the price table",
+          type: "text",
+          rows: 2,
+        }),
+        defineField({
+          name: "smallPrint",
+          title: "Small print",
+          type: "array",
+          of: [{ type: "labelledText" }],
+        }),
+        defineField({
+          name: "estimateNote",
+          title: "Note under the estimate",
+          description: "e.g. “A range, not a quote. No VAT is added.”",
+          type: "string",
+        }),
+      ],
+    }),
   ],
   preview: { prepare: () => ({ title: "Get your software page" }) },
 })
