@@ -6,8 +6,8 @@
       {
         "_key": "client",
         "_type": "labelledText",
-        "label": "Client",
-        "text": "Struxure"
+        "label": "Project",
+        "text": "Forge project · in development"
       },
       {
         "_key": "sector",

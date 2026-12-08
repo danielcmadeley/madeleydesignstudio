@@ -64,6 +64,13 @@ const words = [
   .split(/\s+/).length
 const minutes = Math.max(1, Math.round(words / 220))
 const shortTitle = (title: string) => title.replace(/[.:].*$/, "")
+// Share card: the hero, else the cover still the /work card uses, so each
+// study previews as itself rather than as the site default.
+const shareImage =
+  study.heroImage ??
+  study.media?.find((item) => item.cover && item.image)?.image ??
+  study.media?.find((item) => item.kind === "image" && item.image)?.image
+
 // A tool inside a larger product links up to it; the whole lists its tools.
 const parts = studies.filter((entry) => entry.partOf === study.slug)
 const position = studies.findIndex((entry) => entry.slug === study.slug)
@@ -84,7 +91,7 @@ const stateBadge = {
   siteSettings={siteSettings}
   title={`${study.title.replace(/[.:].*$/, "")} case study`}
   description={study.summary}
-  ogImage={ogImageUrl(study.heroImage)}
+  ogImage={ogImageUrl(shareImage)}
   ogType="article"
   noindex={study.previewOnly}
   ctaBand
