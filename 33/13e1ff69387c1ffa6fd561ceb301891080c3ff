@@ -1,0 +1,78 @@
+src/lib/sanity/types.ts
+  s_7b3af1b8a8f5c8::t_7ad66fc015b153 318-323,333-336,362-366,369
+  s_7b3af1b8a8f5c8::t_69b74e9ffc77c9 324-328
+  s_7b3af1b8a8f5c8::t_cfec39276f433a 329-330,337-339,341-352,367-368
+  s_7b3af1b8a8f5c8::t_e7f184d237b0ed 310-317
+  s_7b3af1b8a8f5c8::t_9194a9eb82bc53 358-359,384-385
+  s_7b3af1b8a8f5c8::t_41515aeefa08fb 331-332,340
+scripts/seed-sanity.ts
+  s_7b3af1b8a8f5c8::t_1ef4cb93a07c87 371-377
+src/pages/work/index.astro
+  s_7b3af1b8a8f5c8::t_ef400cdd99063f 204-206,208-215
+  s_7b3af1b8a8f5c8::t_ea35bf71e0aaf8 73-88
+  s_7b3af1b8a8f5c8::t_c41ece9f8629ba 169,186-192
+  s_7b3af1b8a8f5c8::t_cd0f720a4498f5 1-72,89-160,165-167,174,176-178,180-185,193-203,216-226,228-230,232-233,235-251
+  s_7b3af1b8a8f5c8::t_b089bbccd59b7e 227,231
+  s_7b3af1b8a8f5c8::t_e373b176727728 161-164,168,170-173,175,179,207,234
+sanity/schemaTypes/caseStudy.ts
+  s_7b3af1b8a8f5c8::t_7ad66fc015b153 71-81,89-91,97-139
+  s_7b3af1b8a8f5c8::t_e7f184d237b0ed 82-84,86-88
+  s_7b3af1b8a8f5c8::t_9194a9eb82bc53 38-39
+  s_7b3af1b8a8f5c8::t_fa53b3e5c7b621 85,140-142
+src/lib/sanity/content.ts
+  s_7b3af1b8a8f5c8::t_0f7da8831a7bdb 1,118-119,127-128,132-138,165-168
+  s_7b3af1b8a8f5c8::t_6994ef955da2ca 26
+  s_7b3af1b8a8f5c8::t_cfec39276f433a 9,139-141,143-156,158-161
+  s_7b3af1b8a8f5c8::t_f404f05aec7702 120-126
+  s_7b3af1b8a8f5c8::t_5ee1b636fc50a2 142,157
+src/lib/sanity/queries.ts
+  s_7b3af1b8a8f5c8::t_cfec39276f433a 215-224
+  s_7b3af1b8a8f5c8::t_7ad66fc015b153 203-204
+astro.config.mjs
+  s_7b3af1b8a8f5c8::t_9194a9eb82bc53 60-66
+  s_7b3af1b8a8f5c8::t_69b74e9ffc77c9 11,26-33,37-39,82
+  s_7b3af1b8a8f5c8::t_a91b9ebc81c6d3 34-35
+  s_7b3af1b8a8f5c8::t_6dfe93250d2462 13,15-16,24-25,88
+  s_7b3af1b8a8f5c8::t_36effb7f093e99 14,17-23
+  s_7b3af1b8a8f5c8::t_4b3e4656cdc814 10,12,36
+src/components/work/illustrations/index.astro
+  s_7b3af1b8a8f5c8::t_7dad842ecb31a9 1-3,11-12,14-15,20-21
+  s_7b3af1b8a8f5c8::t_5e2f76de0763dd 13,22
+  s_7b3af1b8a8f5c8::t_a2412648d5a5e4 4-10,19
+  s_7b3af1b8a8f5c8::t_3af95199262016 16-17
+  s_7b3af1b8a8f5c8::t_c477d4cbb26609 18
+src/components/work/illustrations/case-figure.astro
+  s_7b3af1b8a8f5c8::t_5e2f76de0763dd 12-13,16,19,29-40
+  s_7b3af1b8a8f5c8::t_7dad842ecb31a9 1-11,14-15,17-18,20-28,41
+src/components/work/case-shot.astro
+  s_7b3af1b8a8f5c8::t_5e2f76de0763dd 1-97
+src/layouts/main.astro
+  s_7b3af1b8a8f5c8::t_cd0f720a4498f5 56,61
+.gitignore
+  s_7b3af1b8a8f5c8::t_b92fb39e06ee89 28-38
+src/components/universal/header.astro
+  s_7b3af1b8a8f5c8::t_05704ffd5df5bc 21
+src/pages/studio.astro
+  s_7b3af1b8a8f5c8::t_05704ffd5df5bc 182-203
+src/pages/work/[slug].astro
+  s_7b3af1b8a8f5c8::t_7ad66fc015b153 5,298-299,306
+  s_7b3af1b8a8f5c8::t_2dde7262b39348 87,90-114,116,118,121-122,124-126,128-131
+  s_7b3af1b8a8f5c8::t_2771d39cda22b5 6,8,26,29,33-60,62-73,117,119-120,127,134-136,138-141,143-174,176,178-179,181-186,189-212,214-245,247,250,254,256-288,290-294,300-303,307-312,314-389,391-392,395-414,563-585,587-589,591-606
+  s_7b3af1b8a8f5c8::t_e0084e22a1e80c 61,175,177,180,188,246,248-249,251-253,255,289,295-297,304-305,586,590
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "3313e1ff69387c1ffa6fd561ceb301891080c3ff",
+  "prompts": {},
+  "sessions": {
+    "s_7b3af1b8a8f5c8": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "aa878e73-6aad-4aa3-ad08-41730f0642a1",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "danielcmadeley <daniel@madeleydesignstudio.org>"
+    }
+  }
+}
