@@ -1,0 +1,49 @@
+src/pages/work/index.astro
+  s_7b3af1b8a8f5c8::t_6ae4100be1ac98 43-45,47-48,53
+src/components/work/illustrations/total-per-m2.astro
+  s_7b3af1b8a8f5c8::t_7dad842ecb31a9 1-25,27-67,70-72
+  s_7b3af1b8a8f5c8::t_5e2f76de0763dd 26
+  s_7b3af1b8a8f5c8::t_7ad66fc015b153 68-69
+src/components/work/illustrations/load-chain.astro
+  s_7b3af1b8a8f5c8::t_e7f184d237b0ed 1-76
+src/components/work/illustrations/frame-loop.astro
+  s_7b3af1b8a8f5c8::t_e7f184d237b0ed 1-69
+src/components/work/illustrations/index.astro
+  s_7b3af1b8a8f5c8::t_9a2ed6bb8254a6 8-9
+.gitignore
+  s_7b3af1b8a8f5c8::t_46548979775ded 29-31
+src/components/work/illustrations/workflow.astro
+  s_7b3af1b8a8f5c8::t_7ad66fc015b153 23-25,30-34,38-40,44-46,50-56,59-61,70-73,80-82
+  s_7b3af1b8a8f5c8::t_5e2f76de0763dd 14
+  s_7b3af1b8a8f5c8::t_7dad842ecb31a9 1-13,15-22,26-29,35-37,41-43,47-49,57-58,62-69,74-79,83-95
+src/components/work/illustrations/toolkit-map.astro
+  s_7b3af1b8a8f5c8::t_e7f184d237b0ed 1-57
+sanity/schemaTypes/caseStudy.ts
+  s_7b3af1b8a8f5c8::t_6ae4100be1ac98 136-150
+src/lib/sanity/types.ts
+  s_7b3af1b8a8f5c8::t_6ae4100be1ac98 329,331,349-350
+src/components/work/illustrations/working-shown.astro
+  s_7b3af1b8a8f5c8::t_e7f184d237b0ed 1-79
+src/components/work/illustrations/compare.astro
+  s_7b3af1b8a8f5c8::t_7ad66fc015b153 46-49
+  s_7b3af1b8a8f5c8::t_5e2f76de0763dd 40
+  s_7b3af1b8a8f5c8::t_7dad842ecb31a9 1-39,41-45,50-94
+src/lib/sanity/queries.ts
+  s_7b3af1b8a8f5c8::t_6ae4100be1ac98 204,222-226
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "ae7c6029564f74f913e55617297f8af977ec9144",
+  "prompts": {},
+  "sessions": {
+    "s_7b3af1b8a8f5c8": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "aa878e73-6aad-4aa3-ad08-41730f0642a1",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "danielcmadeley <daniel@madeleydesignstudio.org>"
+    }
+  }
+}
