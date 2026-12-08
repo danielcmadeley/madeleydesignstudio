@@ -389,10 +389,16 @@ async function main() {
           _key: "forge",
           _type: "footerColumn",
           title: "Forge",
-          links: products.map((product) => ({
-            _key: product.id,
-            ...link(product.name, `/forge/${product.id}`),
-          })),
+          links: [
+            ...products.map((product) => ({
+              _key: product.id,
+              ...link(product.name, `/forge/${product.id}`),
+            })),
+            {
+              _key: "madeleydesignsui",
+              ...link("madeleydesignsUI", "https://ui.madeleydesignstudio.com"),
+            },
+          ],
         },
         {
           _key: "company",
