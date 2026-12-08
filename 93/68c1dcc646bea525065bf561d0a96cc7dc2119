@@ -1,0 +1,36 @@
+src/lib/sanity/content.ts
+  s_7b3af1b8a8f5c8::t_a8b5a843bbfacf 161,275-285
+  s_7b3af1b8a8f5c8::t_ffb13165f62684 286
+src/pages/studio.astro
+  s_7b3af1b8a8f5c8::t_415d6b2f305d1a 50-54,96-97,149-153
+scripts/seed-sanity.ts
+  s_7b3af1b8a8f5c8::t_24d5f6bfc5a0fd 54-55,147,383,394,500,512
+  s_7b3af1b8a8f5c8::t_0a7884ef58b760 69-76,89-92
+scripts/seed-pages.json
+  s_7b3af1b8a8f5c8::t_24d5f6bfc5a0fd 54,450
+package.json
+  s_7b3af1b8a8f5c8::t_0a7884ef58b760 19-20
+scripts/check-links.ts
+  s_7b3af1b8a8f5c8::t_c551998ca5b46e 1-25,30-57
+  s_7b3af1b8a8f5c8::t_0a7884ef58b760 26-29
+src/pages/work/index.astro
+  s_7b3af1b8a8f5c8::t_415d6b2f305d1a 72
+CLAUDE.md
+  s_7b3af1b8a8f5c8::t_28077865e08aa4 20,25
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "9368c1dcc646bea525065bf561d0a96cc7dc2119",
+  "prompts": {},
+  "sessions": {
+    "s_7b3af1b8a8f5c8": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "aa878e73-6aad-4aa3-ad08-41730f0642a1",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "danielcmadeley <daniel@madeleydesignstudio.org>"
+    }
+  }
+}
