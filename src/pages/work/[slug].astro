@@ -64,6 +64,8 @@ const words = [
   .split(/\s+/).length
 const minutes = Math.max(1, Math.round(words / 220))
 const shortTitle = (title: string) => title.replace(/[.:].*$/, "")
+// A tool inside a larger product links up to it; the whole lists its tools.
+const parts = studies.filter((entry) => entry.partOf === study.slug)
 const position = studies.findIndex((entry) => entry.slug === study.slug)
 const previous = position > 0 ? studies[position - 1] : undefined
 const following =
@@ -207,6 +209,29 @@ const stateBadge = {
                 </ul>
               )
             }
+            {
+              study.partOf && (
+                <a
+                  href={`/work/${study.partOf.slug}`}
+                  data-hero-line
+                  class="group mt-5 flex max-w-max items-center gap-3 border border-hairline bg-sand px-3 py-2 text-sm no-underline transition-colors duration-160 hover:border-brand-red"
+                >
+                  <span class="font-mono text-[11px] tracking-[0.08em] text-brand-red uppercase">
+                    Part of
+                  </span>
+                  <span class="font-semibold">
+                    {shortTitle(study.partOf.title)}
+                  </span>
+                  <span class="text-mute">
+                    · read the case study of the whole
+                  </span>
+                  <Icon
+                    name="arrow-right"
+                    class="w-4 text-brand-red transition-transform duration-160 ease-motion-out fine-motion:group-hover:translate-x-1"
+                  />
+                </a>
+              )
+            }
             <h1
               data-hero-title
               class="mt-6 max-w-[22ch] text-[clamp(2.25rem,4.6vw,4rem)] leading-[1.04] font-bold tracking-tight text-balance"
@@ -340,6 +365,45 @@ const stateBadge = {
                   />
                 ))}
               </section>
+            )
+          }
+
+          {
+            parts.length > 0 && (
+              <nav
+                aria-labelledby="parts-heading"
+                class="mt-16 border border-hairline bg-sand p-5 md:mt-20 md:p-8"
+              >
+                <p
+                  id="parts-heading"
+                  class="font-mono text-[11px] tracking-[0.08em] text-brand-red uppercase"
+                >
+                  {`Inside ${shortTitle(study.title)} · ${parts.length} tools, each with its own write-up`}
+                </p>
+                <ul class="m-0 mt-4 grid list-none gap-px border border-hairline bg-hairline p-0 sm:grid-cols-2">
+                  {parts.map((part) => (
+                    <li class="min-w-0">
+                      <a
+                        href={`/work/${part.slug}`}
+                        class="group flex h-full flex-col gap-1 bg-cream p-4 no-underline transition-colors duration-160 hover:bg-[#FFFAF0]"
+                      >
+                        <span class="flex items-center gap-2 text-lg font-bold tracking-tight">
+                          {shortTitle(part.title)}
+                          <Icon
+                            name="arrow-right"
+                            class="w-4 text-brand-red transition-transform duration-160 ease-motion-out fine-motion:group-hover:translate-x-1"
+                          />
+                        </span>
+                        <span class="text-sm leading-snug text-mute">
+                          {part.title
+                            .replace(/^[^:]+:\s*/, "")
+                            .replace(/^./, (c) => c.toUpperCase())}
+                        </span>
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </nav>
             )
           }
 

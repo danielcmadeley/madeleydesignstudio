@@ -7,6 +7,7 @@ import Chip from "@/components/universal/chip.astro"
 import PageHero from "@/components/universal/page-hero.astro"
 import PixelEdge from "@/components/universal/pixel-edge.astro"
 import SectionIntro from "@/components/universal/section-intro.astro"
+import RelatedWork from "@/components/work/related-work.astro"
 import {
   imageDimensions,
   imageSrcSet,
@@ -321,4 +322,10 @@ const c = dark
       </div>
     </div>
   </section>
+
+  {
+    !product && copy.relatedWork && copy.relatedWork.length > 0 && (
+      <RelatedWork slugs={copy.relatedWork} />
+    )
+  }
 </Layout>

@@ -1,8 +1,8 @@
 ---
 import Icon from "@/components/universal/icon.astro"
 import Layout from "@/layouts/main.astro"
+import CaseCard from "@/components/work/case-card.astro"
 import { getCaseStudies, getSiteSettings } from "@/lib/sanity/content"
-import { imageSrcSet, imageUrl } from "@/lib/sanity/image"
 import type { CaseStudyCard } from "@/lib/sanity/types"
 
 // The case-study index. Studio commissions and the founder's prior work are
@@ -33,24 +33,15 @@ const groups = [
   },
 ].filter((group) => group.items.length > 0)
 
-// "Frame 2D: seeing how a frame carries its load." → name and strapline.
-const split = (title: string) => {
-  const match = title.match(/^([^:]+):\s*(.+)$/)
-  return match
-    ? { name: match[1], strap: match[2].replace(/^./, (c) => c.toUpperCase()) }
-    : { name: title.replace(/\.$/, ""), strap: undefined }
-}
-const thumb = (study: CaseStudyCard) => {
-  const image = study.heroImage ?? study.coverImage
-  return image
-    ? {
-        src: imageUrl(image, 900),
-        srcset: imageSrcSet(image, [480, 900, 1400]),
-      }
-    : study.thumbSrc
-      ? { src: study.thumbSrc, srcset: undefined }
-      : undefined
-}
+// A tool inside a larger product is listed under it, not as a study of its
+// own, so a toolkit never reads as several separate commissions.
+const topLevel = (items: CaseStudyCard[]) =>
+  items.filter(
+    (study) => !study.partOf || !items.some((s) => s.slug === study.partOf)
+  )
+const partsOf = (slug: string) =>
+  studies.filter((study) => study.partOf === slug)
+const shortName = (title: string) => title.replace(/[:.].*$/, "")
 let count = 0
 ---
 
@@ -128,7 +119,7 @@ let count = 0
             >
               {group.heading}{" "}
               <span class="align-super font-mono text-sm font-medium text-mute">
-                {group.items.length}
+                {topLevel(group.items).length}
               </span>
             </h2>
           </div>
@@ -152,96 +143,48 @@ let count = 0
               data-reveal-group
               class="m-0 grid list-none gap-6 p-0 md:grid-cols-2 2xl:grid-cols-3"
             >
-              {group.items.map((study) => {
-                const { name, strap } = split(study.title)
-                const image = thumb(study)
-                const wide = group.items.length === 1
+              {topLevel(group.items).map((study, _, list) => {
                 count += 1
+                const parts = partsOf(study.slug)
+                const wide = list.length === 1
                 return (
-                  <li
-                    data-reveal-item
-                    class:list={[
-                      "min-w-0",
-                      wide && "md:col-span-2 2xl:col-span-2",
-                    ]}
-                  >
-                    <a
-                      href={`/work/${study.slug}`}
+                  <>
+                    <li
+                      data-reveal-item
                       class:list={[
-                        "group h-full border border-hairline bg-[#FFFAF0] text-ink no-underline transition-colors duration-160 hover:border-brand-red focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-red",
-                        wide
-                          ? "flex flex-col md:grid md:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] md:grid-rows-[auto_1fr]"
-                          : "flex flex-col",
+                        "min-w-0",
+                        wide && "md:col-span-2 2xl:col-span-2",
                       ]}
                     >
-                      <span class="flex items-center justify-between border-b border-hairline px-4 py-2.5 font-mono text-[11px] tracking-[0.08em] uppercase md:col-span-2">
-                        <span>Study {String(count).padStart(2, "0")}</span>
-                        <span
-                          class:list={[
-                            study.previewOnly ? "text-brand-red" : "text-mute",
-                          ]}
-                        >
-                          {study.previewOnly ? "Draft" : "Published"}
-                        </span>
-                      </span>
-                      {image && (
-                        <span
-                          class:list={[
-                            "block aspect-[16/10] overflow-hidden border-b border-hairline bg-sand",
-                            wide &&
-                              "md:aspect-auto md:min-h-80 md:border-r md:border-b-0",
-                          ]}
-                        >
-                          <img
-                            src={image.src}
-                            srcset={image.srcset}
-                            sizes="(min-width: 1536px) 30vw, (min-width: 768px) 40vw, 100vw"
-                            alt=""
-                            loading="lazy"
-                            decoding="async"
-                            class="size-full object-cover object-left-top transition-transform duration-200 ease-[ease] fine-motion:group-hover:scale-[1.03]"
-                          />
-                        </span>
-                      )}
-                      <span
-                        class:list={[
-                          "flex flex-1 flex-col p-5",
-                          wide && "md:p-8",
-                        ]}
-                      >
-                        <span
-                          class:list={[
-                            "flex items-center gap-2 leading-tight font-bold tracking-tight",
-                            wide ? "text-3xl md:text-4xl" : "text-2xl",
-                          ]}
-                        >
-                          {name}
-                          <Icon
-                            name="arrow-right"
-                            class="w-5 shrink-0 text-brand-red transition-transform duration-160 ease-motion-out fine-motion:group-hover:translate-x-1"
-                          />
-                        </span>
-                        {strap && (
-                          <span class="mt-1 leading-snug font-medium text-mute">
-                            {strap}
+                      <CaseCard
+                        study={study}
+                        kicker={`Study ${String(count).padStart(2, "0")}`}
+                        wide={wide}
+                      />
+                    </li>
+                    {parts.length > 0 && (
+                      <li class="min-w-0 md:col-span-2 2xl:col-span-3">
+                        <p class="mt-4 flex items-baseline gap-3 border-t border-hairline pt-6 font-mono text-[11px] tracking-[0.08em] uppercase">
+                          <span class="text-brand-red">
+                            Inside {shortName(study.title)}
                           </span>
-                        )}
-                        <span class="mt-4 mb-5 leading-relaxed text-pretty">
-                          {study.summary}
-                        </span>
-                        {study.facts && study.facts.length > 0 && (
-                          <span class="mt-auto flex flex-wrap gap-x-5 gap-y-1 border-t border-dashed border-hairline pt-4 font-mono text-[11px] tracking-[0.04em] text-mute uppercase">
-                            {study.facts.slice(0, 2).map((fact) => (
-                              <span>
-                                {fact.label}:{" "}
-                                <span class="text-ink">{fact.text}</span>
-                              </span>
-                            ))}
+                          <span class="text-mute">
+                            {parts.length} tools, each with its own write-up
                           </span>
-                        )}
-                      </span>
-                    </a>
-                  </li>
+                        </p>
+                        <ul class="m-0 mt-4 grid list-none gap-6 p-0 md:grid-cols-2 2xl:grid-cols-4">
+                          {parts.map((part, index) => (
+                            <li data-reveal-item class="min-w-0">
+                              <CaseCard
+                                study={part}
+                                kicker={`${shortName(study.title)} · Tool ${String(index + 1).padStart(2, "0")}`}
+                              />
+                            </li>
+                          ))}
+                        </ul>
+                      </li>
+                    )}
+                  </>
                 )
               })}
             </ul>

@@ -33,6 +33,14 @@ export const caseStudy = defineType({
       of: [{ type: "string" }],
     }),
     defineField({
+      name: "partOf",
+      title: "Part of",
+      description:
+        "For one tool inside a larger product: the case study of the whole. It is listed under that study on /work, and each page links to the other.",
+      type: "reference",
+      to: [{ type: "caseStudy" }],
+    }),
+    defineField({
       name: "heroImage",
       title: "Hero image",
       description:

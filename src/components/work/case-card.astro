@@ -1,0 +1,106 @@
+---
+import Icon from "@/components/universal/icon.astro"
+import { imageSrcSet, imageUrl } from "@/lib/sanity/image"
+import type { CaseStudyCard } from "@/lib/sanity/types"
+
+// A case study as a card: used on /work and on the service pages that point
+// to their work. `wide` lays the image beside the words for a lone card.
+interface Props {
+  study: CaseStudyCard
+  kicker: string
+  wide?: boolean
+  compact?: boolean
+}
+
+const { study, kicker, wide = false, compact = false } = Astro.props
+
+// "Frame 2D: seeing how a frame carries its load." → name and strapline.
+const match = study.title.match(/^([^:]+):\s*(.+)$/)
+const name = match ? match[1] : study.title.replace(/\.$/, "")
+const strap = match?.[2].replace(/^./, (c) => c.toUpperCase())
+const source = study.heroImage ?? study.coverImage
+const image = source
+  ? {
+      src: imageUrl(source, 900),
+      srcset: imageSrcSet(source, [480, 900, 1400]),
+    }
+  : study.thumbSrc
+    ? { src: study.thumbSrc, srcset: undefined }
+    : undefined
+---
+
+<a
+  href={`/work/${study.slug}`}
+  class:list={[
+    "group h-full border border-hairline bg-[#FFFAF0] text-ink no-underline transition-colors duration-160 hover:border-brand-red focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-red",
+    wide
+      ? "flex flex-col md:grid md:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] md:grid-rows-[auto_1fr]"
+      : "flex flex-col",
+  ]}
+>
+  <span
+    class="flex items-center justify-between gap-4 border-b border-hairline px-4 py-2.5 font-mono text-[11px] tracking-[0.08em] uppercase md:col-span-2"
+  >
+    <span>{kicker}</span>
+    <span class:list={[study.previewOnly ? "text-brand-red" : "text-mute"]}>
+      {study.previewOnly ? "Draft" : "Published"}
+    </span>
+  </span>
+  {
+    image && !compact && (
+      <span
+        class:list={[
+          "block aspect-[16/10] overflow-hidden border-b border-hairline bg-sand",
+          wide && "md:aspect-auto md:min-h-80 md:border-r md:border-b-0",
+        ]}
+      >
+        <img
+          src={image.src}
+          srcset={image.srcset}
+          sizes="(min-width: 1536px) 30vw, (min-width: 768px) 40vw, 100vw"
+          alt=""
+          loading="lazy"
+          decoding="async"
+          class="size-full object-cover object-left-top transition-transform duration-200 ease-[ease] fine-motion:group-hover:scale-[1.03]"
+        />
+      </span>
+    )
+  }
+  <span class:list={["flex flex-1 flex-col p-5", wide && "md:p-8"]}>
+    <span
+      class:list={[
+        "flex items-center gap-2 leading-tight font-bold tracking-tight",
+        wide ? "text-3xl md:text-4xl" : compact ? "text-xl" : "text-2xl",
+      ]}
+    >
+      {name}
+      <Icon
+        name="arrow-right"
+        class="w-5 shrink-0 text-brand-red transition-transform duration-160 ease-motion-out fine-motion:group-hover:translate-x-1"
+      />
+    </span>
+    {
+      strap && (
+        <span class="mt-1 leading-snug font-medium text-mute">{strap}</span>
+      )
+    }
+    {
+      !compact && (
+        <span class="mt-4 mb-5 leading-relaxed text-pretty">
+          {study.summary}
+        </span>
+      )
+    }
+    {
+      !compact && study.facts && study.facts.length > 0 && (
+        <span class="mt-auto flex flex-wrap gap-x-5 gap-y-1 border-t border-dashed border-hairline pt-4 font-mono text-[11px] tracking-[0.04em] text-mute uppercase">
+          {study.facts.slice(0, 2).map((fact) => (
+            <span>
+              {fact.label}: <span class="text-ink">{fact.text}</span>
+            </span>
+          ))}
+        </span>
+      )
+    }
+  </span>
+</a>

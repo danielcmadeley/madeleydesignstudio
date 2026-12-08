@@ -87,6 +87,9 @@ export type DetailContent = {
   caption?: string
   limitations?: string
   related?: CtaLink
+  /** Case study slugs to show as "Work in this area". A tool listed under
+   *  its parent study needs only the parent's slug. */
+  relatedWork?: string[]
 }
 
 export type ProofContent = {
@@ -346,6 +349,8 @@ export type CaseStudyCard = Pick<
   | "facts"
   | "previewOnly"
 > & {
+  /** Slug of the case study this one is part of. */
+  partOf?: string
   /** The cover still, or else the first still, for a study with no hero. */
   coverImage?: SanityImageSource
   /** Local preview fixtures only: a still from /preview-media for the card. */
@@ -357,6 +362,8 @@ export type CaseStudyContent = {
   slug: string
   summary: string
   tags?: string[]
+  /** For one tool inside a larger product: the case study of the whole. */
+  partOf?: { title: string; slug: string }
   /** Optional: without it the page opens text-first on the title. */
   heroImage?: SanityImageSource
   heroImageAlt?: string

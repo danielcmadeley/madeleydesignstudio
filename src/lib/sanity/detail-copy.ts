@@ -151,6 +151,7 @@ export const studioDetails: Record<string, DetailContent> = {
       },
     ],
     related: { label: "Explore Struxure", url: "/forge/struxure" },
+    relatedWork: ["struxure", "structural-toolkit"],
   },
   "ai-tools": {
     audience:
