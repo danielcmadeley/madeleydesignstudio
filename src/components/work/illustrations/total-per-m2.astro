@@ -1,0 +1,72 @@
+---
+import CaseFigure from "./case-figure.astro"
+
+// The text example from the case study, drawn. Invented figures.
+const charts = [
+  {
+    title: "Total",
+    unit: "tCO₂e",
+    rows: [
+      { name: "A", value: 1200, label: "1,200" },
+      { name: "B", value: 1300, label: "1,300" },
+    ],
+  },
+  {
+    title: "Per m² of floor area",
+    unit: "kgCO₂e/m²",
+    rows: [
+      { name: "A", value: 300, label: "300" },
+      { name: "B", value: 271, label: "271" },
+    ],
+  },
+]
+---
+
+<CaseFigure
+  number={Astro.props.number}
+  base="#E45151"
+  seed={45}
+  description="Two charts using the invented example. On total carbon Option A is lower, 1,200 against 1,300 tonnes. Per square metre Option B is lower, 271 against 300 kilograms, because it has 4,800 m² of floor area against 4,000."
+  caption="Same two options, two measures. Invented figures, drawn by the studio."
+>
+  <div class="grid w-full max-w-[860px] gap-4 md:grid-cols-2">
+    {
+      charts.map((chart) => {
+        const max = Math.max(...chart.rows.map((row) => row.value))
+        const low = Math.min(...chart.rows.map((row) => row.value))
+        return (
+          <div class="rounded-md bg-cream p-5 shadow-[0_8px_24px_rgba(0,0,0,0.18)]">
+            <p class="text-[15px] font-bold">{chart.title}</p>
+            <p class="text-[10px] text-mute">{chart.unit} · lower is better</p>
+            <div class="mt-4 flex flex-col gap-3">
+              {chart.rows.map((row) => (
+                <div class="grid grid-cols-[52px_1fr_auto] items-center gap-3 text-[11px]">
+                  <span class="font-semibold">Option {row.name}</span>
+                  <span class="h-4 bg-sand">
+                    <span
+                      class:list={[
+                        "block h-full",
+                        row.value === low ? "bg-brand-red" : "bg-peach",
+                      ]}
+                      style={`width: ${(row.value / max) * 100}%`}
+                    />
+                  </span>
+                  <span class="w-[72px] text-right">
+                    {row.label}
+                    {row.value === low && (
+                      <b class="ml-1 text-brand-red">lower</b>
+                    )}
+                  </span>
+                </div>
+              ))}
+            </div>
+          </div>
+        )
+      })
+    }
+    <p class="rounded-md bg-ink px-4 py-3 text-[12px] text-cream md:col-span-2">
+      Floor area · A <b>4,000 m²</b> · B <b>4,800 m²</b>. A is lower in total; B
+      is lower per m².
+    </p>
+  </div>
+</CaseFigure>

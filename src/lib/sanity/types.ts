@@ -326,9 +326,9 @@ export type CaseStudyMedia = {
   posterSrc?: string
   width?: number
   height?: number
-  /** Local preview fixtures only: the heading of the section it illustrates. */
+  /** Heading of the narrative section this figure illustrates. */
   section?: string
-  /** Local preview fixtures only: use this still as the /work card image. */
+  /** Use this still as the /work card image. */
   cover?: boolean
   alt?: string
   caption?: string
@@ -346,6 +346,8 @@ export type CaseStudyCard = Pick<
   | "facts"
   | "previewOnly"
 > & {
+  /** The cover still, or else the first still, for a study with no hero. */
+  coverImage?: SanityImageSource
   /** Local preview fixtures only: a still from /preview-media for the card. */
   thumbSrc?: string
 }

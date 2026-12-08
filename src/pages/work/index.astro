@@ -40,15 +40,17 @@ const split = (title: string) => {
     ? { name: match[1], strap: match[2].replace(/^./, (c) => c.toUpperCase()) }
     : { name: title.replace(/\.$/, ""), strap: undefined }
 }
-const thumb = (study: CaseStudyCard) =>
-  study.heroImage
+const thumb = (study: CaseStudyCard) => {
+  const image = study.heroImage ?? study.coverImage
+  return image
     ? {
-        src: imageUrl(study.heroImage, 900),
-        srcset: imageSrcSet(study.heroImage, [480, 900, 1400]),
+        src: imageUrl(image, 900),
+        srcset: imageSrcSet(image, [480, 900, 1400]),
       }
     : study.thumbSrc
       ? { src: study.thumbSrc, srcset: undefined }
       : undefined
+}
 let count = 0
 ---
 

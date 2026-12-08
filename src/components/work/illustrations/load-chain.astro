@@ -1,0 +1,76 @@
+---
+import CaseFigure from "./case-figure.astro"
+
+// The problem in load takedown, drawn: one column's load collected floor by
+// floor and handed to a pad, with the links where a chain usually breaks.
+// Original drawing; invented loads.
+const card = "flex flex-col rounded-md bg-cream p-5 shadow-[0_8px_24px_rgba(0,0,0,0.18)]"
+const levels = [
+  { name: "Roof", add: 120, total: 120 },
+  { name: "Level 2", add: 260, total: 380 },
+  { name: "Level 1", add: 260, total: 640 },
+]
+const checks = [
+  "Every load case reaches the bases",
+  "Each factor is applied once",
+  "Every column sits under a slab",
+  "Every floor has a slab",
+]
+---
+
+<CaseFigure
+  number={Astro.props.number}
+  base="#E45151"
+  seed={71}
+  description="A three-storey column. The roof adds 120 kN, level 2 adds 260 kN and level 1 adds 260 kN, so 640 kN arrives at the base and is handed to a 2.2 metre square pad. Beside it, the links where the chain usually breaks: a load case left out, a factor applied twice, a column under no slab and a floor with no slab."
+  caption="Following one column's load to the ground, drawn by the studio with invented loads. Not the original interface."
+>
+  <div class="grid w-full max-w-[900px] gap-4 md:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)]">
+    <div class={card}>
+      <span class="font-mono text-[11px] text-brand-red">COLUMN C3 · TAKEDOWN</span>
+      <span class="mt-1 text-[15px] font-bold">Add it up, floor by floor</span>
+      <svg viewBox="0 0 380 250" class="mt-3 w-full" role="presentation">
+        <rect x="0" y="232" width="380" height="18" fill="#FDE9C1" />
+        <g stroke="#E2BE9C" stroke-dasharray="3 3">
+          <line x1="0" y1="232" x2="380" y2="232" />
+        </g>
+        {
+          levels.map((level, i) => {
+            const y = 30 + i * 62
+            return (
+              <g>
+                <rect x="70" y={y} width="150" height="8" fill="#353535" />
+                <text x="10" y={y + 7} font-size="10" fill="#6E5F52">{level.name}</text>
+                <path d={`M145 ${y - 22} v18 m-5 -6 l5 6 l5 -6`} stroke="#e45151" stroke-width="2" fill="none" />
+                <text x="155" y={y - 10} font-size="10" fill="#BA0000">+{level.add} kN</text>
+                <text x="250" y={y + 30} font-size="11" fill="#353535">Σ {level.total} kN</text>
+                <line x1="228" y1={y + 26} x2="244" y2={y + 26} stroke="#E2BE9C" />
+              </g>
+            )
+          })
+        }
+        <rect x="139" y="38" width="12" height="172" fill="#BA0000" fill-opacity="0.85" />
+        <rect x="107" y="210" width="76" height="22" fill="#FDE9C1" stroke="#BA0000" stroke-width="2" />
+        <text x="250" y="224" font-size="11" font-weight="700" fill="#BA0000">640 kN → pad</text>
+        <text x="250" y="240" font-size="10" fill="#6E5F52">2.2 m square · preliminary</text>
+      </svg>
+    </div>
+    <div class={card}>
+      <span class="font-mono text-[11px] text-brand-red">BEFORE IT CALCULATES</span>
+      <span class="mt-1 text-[15px] font-bold">Where a chain breaks</span>
+      <ul class="mt-4 flex flex-col gap-2 text-[12px]">
+        {
+          checks.map((check) => (
+            <li class="flex items-start gap-2 border-b border-peach pb-2">
+              <span class="mt-px grid size-4 shrink-0 place-items-center bg-brand-red text-[10px] text-cream">✓</span>
+              {check}
+            </li>
+          ))
+        }
+      </ul>
+      <p class="mt-auto pt-3 text-[11px] text-mute">
+        Until each is fixed, the tool lists it and will not calculate.
+      </p>
+    </div>
+  </div>
+</CaseFigure>

@@ -201,7 +201,7 @@ export const caseStudyQuery = `*[_type == "caseStudy" && slug.current == $slug][
   heroImageAlt,
   facts[]${labelledText},
   sections[]{ heading, paragraphs, illustration },
-  media[]{ kind, image, "videoUrl": video.asset->url, poster, alt, caption },
+  media[]{ kind, image, "videoUrl": video.asset->url, poster, alt, caption, section, cover },
   galleryImage,
   galleryImageAlt,
   galleryCaption,
@@ -219,7 +219,11 @@ export const caseStudiesQuery = `*[_type == "caseStudy" && defined(slug.current)
   tags,
   heroImage,
   heroImageAlt,
-  facts[]${labelledText}
+  facts[]${labelledText},
+  "coverImage": coalesce(
+    media[cover == true && defined(image)][0].image,
+    media[kind == "image" && defined(image)][0].image
+  )
 }`
 
 export const caseStudySlugsQuery = `*[_type == "caseStudy" && defined(slug.current)].slug.current`

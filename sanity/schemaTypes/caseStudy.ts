@@ -133,6 +133,21 @@ export const caseStudy = defineType({
             }),
             defineField({ name: "alt", title: "Alt text", type: "string" }),
             defineField({ name: "caption", title: "Caption", type: "string" }),
+            defineField({
+              name: "section",
+              title: "Section",
+              description:
+                "Heading of the narrative section this figure illustrates, exactly as written. Leave empty to show it after the narrative.",
+              type: "string",
+            }),
+            defineField({
+              name: "cover",
+              title: "Use as the card image",
+              description:
+                "Shown on /work when the case study has no hero image.",
+              type: "boolean",
+              hidden: ({ parent }) => parent?.kind === "video",
+            }),
           ],
           preview: {
             select: { title: "caption", subtitle: "kind", media: "image" },

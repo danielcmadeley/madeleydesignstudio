@@ -1,0 +1,69 @@
+---
+import CaseFigure from "./case-figure.astro"
+
+// The problem in Frame 2D, drawn: the usual model-run-read loop against one
+// screen where the diagram redraws. Original drawing; invented values.
+const card = "flex flex-col rounded-md bg-cream p-5 shadow-[0_8px_24px_rgba(0,0,0,0.18)]"
+const steps = ["Build the model", "Run the analysis", "Read the tables"]
+---
+
+<CaseFigure
+  number={Astro.props.number}
+  base="#9E0000"
+  seed={58}
+  description="Left: the usual loop of building a model, running the analysis and reading tables, then going back to change the model. Right: one screen, where a portal frame and its bending moment diagram redraw as soon as a load or support changes."
+  caption="Two ways to answer “what does this frame do?”, drawn by the studio with invented values. Not the original interface."
+>
+  <div class="grid w-full max-w-[900px] gap-4 md:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)]">
+    <div class={card}>
+      <span class="font-mono text-[11px] text-brand-red">USUAL</span>
+      <span class="mt-1 text-[15px] font-bold">Model, run, read, repeat</span>
+      <ol class="mt-4 flex flex-1 flex-col justify-center gap-2 text-[12px]">
+        {
+          steps.map((step, index) => (
+            <li class="flex items-center gap-3 border border-peach bg-sand px-3 py-2">
+              <span class="font-mono text-[10px] text-mute">0{index + 1}</span>
+              {step}
+            </li>
+          ))
+        }
+      </ol>
+      <p class="mt-3 flex items-center gap-2 text-[11px] text-mute">
+        <svg viewBox="0 0 24 24" class="size-4 text-brand-red" fill="none">
+          <path d="M20 12a8 8 0 1 1-3-6.2M20 4v5h-5" stroke="currentColor" stroke-width="2" />
+        </svg>
+        Change one support, go round again.
+      </p>
+    </div>
+    <div class={card}>
+      <span class="font-mono text-[11px] text-brand-red">ONE SCREEN</span>
+      <span class="mt-1 text-[15px] font-bold">Change it, see it redraw</span>
+      <svg viewBox="0 0 360 200" class="mt-3 w-full" role="presentation">
+        <g stroke="#E2BE9C" stroke-width="0.6">
+          {Array.from({ length: 19 }, (_, i) => <line x1={i * 20} y1="0" x2={i * 20} y2="200" />)}
+          {Array.from({ length: 11 }, (_, i) => <line x1="0" y1={i * 20} x2="360" y2={i * 20} />)}
+        </g>
+        <polygon points="80,60 80,105 46,60" fill="#BA0000" fill-opacity="0.18" stroke="#BA0000" />
+        <polygon points="280,60 280,105 314,60" fill="#BA0000" fill-opacity="0.18" stroke="#BA0000" />
+        <polygon points="80,60 80,28 126,60" fill="#BA0000" fill-opacity="0.18" stroke="#BA0000" />
+        <polygon points="280,60 280,28 234,60" fill="#BA0000" fill-opacity="0.18" stroke="#BA0000" />
+        <path d="M126 60 Q180 130 234 60 Z" fill="#BA0000" fill-opacity="0.18" stroke="#BA0000" />
+        <path d="M80 160 V60 H280 V160" fill="none" stroke="#353535" stroke-width="3" />
+        <path d="M70 168 h20 l-10 -8 z M270 168 h20 l-10 -8 z" fill="#353535" />
+        <path d="M180 18 v28 m-5 -7 l5 7 l5 -7" stroke="#e45151" stroke-width="2" fill="none" />
+        <text x="188" y="24" font-size="10" fill="#353535">40 kN</text>
+        <text x="160" y="112" font-size="10" fill="#BA0000">68 kNm</text>
+        <text x="20" y="54" font-size="10" fill="#BA0000">−54</text>
+        <text x="318" y="54" font-size="10" fill="#BA0000">−54</text>
+      </svg>
+      <div class="mt-3 flex flex-wrap gap-1.5 text-[10px]">
+        {["N", "V", "M", "δ"].map((key) => (
+          <span class:list={["border px-2 py-0.5", key === "M" ? "border-brand-red bg-brand-red text-cream" : "border-peach"]}>
+            {key}
+          </span>
+        ))}
+        <span class="ml-auto self-center text-mute">Not verified · preview</span>
+      </div>
+    </div>
+  </div>
+</CaseFigure>

@@ -5,9 +5,8 @@ import type { CaseStudyIllustration } from "@/lib/sanity/types"
 // options of the narrativeSection `illustration` field in Sanity, and each
 // one is the file of the same name in this folder.
 //
-// The drawings for unapproved case studies are local-only (git-ignored), so
-// they are looked up rather than imported: a clean checkout has none, and a
-// section that names a missing drawing renders nothing.
+// Drawings are looked up rather than imported, so adding one is just adding
+// its file. A section that names a missing drawing renders nothing.
 interface Props {
   name: CaseStudyIllustration
   number?: number

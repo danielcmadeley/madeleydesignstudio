@@ -1,0 +1,94 @@
+---
+import UiWindow from "@/components/universal/ui-window.astro"
+import CaseFigure from "./case-figure.astro"
+
+// Original drawing of two schemes side by side. All figures are invented.
+const options = [
+  {
+    name: "Option A",
+    scheme: "Steel frame",
+    area: "4,000 m²",
+    total: "1,200",
+    perM2: "300",
+    cost: "£1,520",
+    parts: [
+      { label: "Floors", t: 480 },
+      { label: "Frame", t: 420 },
+      { label: "Foundations", t: 180 },
+      { label: "Cores", t: 120 },
+    ],
+  },
+  {
+    name: "Option B",
+    scheme: "Concrete frame",
+    area: "4,800 m²",
+    total: "1,300",
+    perM2: "271",
+    cost: "£1,460",
+    parts: [
+      { label: "Floors", t: 560 },
+      { label: "Frame", t: 380 },
+      { label: "Foundations", t: 220 },
+      { label: "Cores", t: 140 },
+    ],
+  },
+]
+const max = 560
+---
+
+<CaseFigure
+  number={Astro.props.number}
+  base="#BA0000"
+  seed={33}
+  description="Two invented options side by side. Option A: 4,000 m², 1,200 tonnes CO2e, 300 kg per m². Option B: 4,800 m², 1,300 tonnes, 271 kg per m². Each shows a breakdown by floors, frame, foundations and cores."
+  caption="Two options compared, drawn by the studio with invented figures. Not the original interface."
+>
+  <UiWindow
+    title="Scheme comparison · illustrative"
+    class="w-[760px] max-w-full"
+  >
+    <div class="grid gap-px bg-hairline sm:grid-cols-2">
+      {
+        options.map((option) => (
+          <div class="bg-cream p-4">
+            <p class="text-[15px] font-bold">{option.name}</p>
+            <p class="text-[10px] text-mute">
+              {option.scheme} · {option.area}
+            </p>
+            <dl class="mt-3 grid grid-cols-3 gap-2 border-y border-peach py-2 text-[10px]">
+              <div>
+                <dt class="text-mute">tCO₂e</dt>
+                <dd class="text-[15px] font-bold">{option.total}</dd>
+              </div>
+              <div>
+                <dt class="text-mute">kgCO₂e/m²</dt>
+                <dd class="text-[15px] font-bold">{option.perM2}</dd>
+              </div>
+              <div>
+                <dt class="text-mute">Cost /m²</dt>
+                <dd class="text-[15px] font-bold">{option.cost}</dd>
+              </div>
+            </dl>
+            <div class="mt-3 flex flex-col gap-1.5">
+              {option.parts.map((part) => (
+                <div class="grid grid-cols-[68px_1fr_28px] items-center gap-2 text-[10px]">
+                  <span>{part.label}</span>
+                  <span class="h-2 rounded-full border border-peach bg-sand">
+                    <span
+                      class="block h-full rounded-full bg-brand-red"
+                      style={`width: ${(part.t / max) * 100}%`}
+                    />
+                  </span>
+                  <span class="text-right">{part.t}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+        ))
+      }
+    </div>
+    <p class="border-t border-peach px-4 py-2 text-[9px] text-mute">
+      Concept-stage estimates · invented figures for illustration
+    </p>
+  </UiWindow>
+</CaseFigure>

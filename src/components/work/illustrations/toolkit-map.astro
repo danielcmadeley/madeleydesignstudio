@@ -1,0 +1,57 @@
+---
+import CaseFigure from "./case-figure.astro"
+
+// The toolkit, drawn: one project at the centre and six tools around it, each
+// piece of work carrying its own review status. Original drawing; the
+// project and statuses are invented.
+const tools = [
+  { name: "Scheme carbon", item: "Two schemes", status: "Draft" },
+  { name: "Standards", item: "Reference", status: "Reference" },
+  { name: "Calculations", item: "3 sheets", status: "Awaiting check" },
+  { name: "Frame 2D", item: "Portal frame", status: "Draft" },
+  { name: "Load takedown", item: "Office block", status: "Awaiting check" },
+  { name: "Pad foundations", item: "Column pads", status: "Checked" },
+]
+const tone: Record<string, string> = {
+  Draft: "border-peach text-mute",
+  "Awaiting check": "border-brand-red text-brand-red",
+  Checked: "border-ink bg-ink text-cream",
+  Reference: "border-peach text-mute",
+}
+---
+
+<CaseFigure
+  number={Astro.props.number}
+  base="#9E0000"
+  seed={83}
+  description="An invented project, a distribution park, at the centre. Around it, six tools: scheme carbon, standards, calculations, Frame 2D, load takedown and pad foundations. Each piece of work shows its status: draft, awaiting check or checked."
+  caption="One project, six tools, every piece of work with its review status. An invented project, drawn by the studio. Not the original interface."
+>
+  <div class="relative grid w-full max-w-[900px] grid-cols-2 gap-3 md:grid-cols-3 md:gap-4">
+    {
+      tools.slice(0, 3).map((tool) => (
+        <div class="flex flex-col gap-1 rounded-md bg-cream p-4 shadow-[0_8px_24px_rgba(0,0,0,0.18)]">
+          <span class="text-[13px] font-bold">{tool.name}</span>
+          <span class="text-[11px] text-mute">{tool.item}</span>
+          <span class:list={["mt-2 self-start border px-1.5 py-0.5 text-[10px]", tone[tool.status]]}>{tool.status}</span>
+        </div>
+      ))
+    }
+    <div class="col-span-2 flex flex-col items-center justify-center gap-1 rounded-md bg-ink px-4 py-5 text-center text-cream shadow-[0_8px_24px_rgba(0,0,0,0.18)] md:col-span-3">
+      <span class="font-mono text-[10px] tracking-[0.08em] text-peach uppercase">Project</span>
+      <span class="text-[18px] font-bold">Demo distribution park</span>
+      <span class="text-[11px] text-cream/75">
+        2 drafts · 2 awaiting check · 1 checked
+      </span>
+    </div>
+    {
+      tools.slice(3).map((tool) => (
+        <div class="flex flex-col gap-1 rounded-md bg-cream p-4 shadow-[0_8px_24px_rgba(0,0,0,0.18)]">
+          <span class="text-[13px] font-bold">{tool.name}</span>
+          <span class="text-[11px] text-mute">{tool.item}</span>
+          <span class:list={["mt-2 self-start border px-1.5 py-0.5 text-[10px]", tone[tool.status]]}>{tool.status}</span>
+        </div>
+      ))
+    }
+  </div>
+</CaseFigure>
