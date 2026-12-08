@@ -51,8 +51,8 @@ const verticals = [
     kineticEnding: "design buildings.",
     pillarBody:
       "Tailored systems for the AEC industry — calculation tools, design automation and the data pipelines between them.",
-    pillarPrimaryCta: link("Explore AEC software", "/studio"),
-    pillarSecondaryCta: link("See Struxure", "/forge"),
+    pillarPrimaryCta: link("Explore AEC software", "/studio/aec-software"),
+    pillarSecondaryCta: link("See Struxure", "/forge/struxure"),
   },
   {
     id: "marketing",
@@ -66,8 +66,14 @@ const verticals = [
     pillarHeading: "Websites for people who make things, not websites.",
     pillarBody:
       "Marketing sites for brands that need to stand out — fast, accessible, and shipped with a CMS your team can edit.",
-    pillarPrimaryCta: link("Explore marketing sites", "/studio"),
-    pillarSecondaryCta: link("How we build sites", "/studio"),
+    pillarPrimaryCta: link(
+      "Explore marketing sites",
+      "/studio/marketing-sites"
+    ),
+    pillarSecondaryCta: link(
+      "How we build sites",
+      "/studio/marketing-sites#process"
+    ),
   },
   {
     id: "software",
@@ -80,7 +86,10 @@ const verticals = [
     kineticEnding: "are tired of workarounds.",
     pillarBody:
       "Custom software for teams the off-the-shelf tools have failed — shaped to how you actually work.",
-    pillarPrimaryCta: link("Explore custom software", "/studio"),
+    pillarPrimaryCta: link(
+      "Explore custom software",
+      "/studio/software-development"
+    ),
     pillarSecondaryCta: link("Get your software", "/get-your-software"),
   },
 ] as const
@@ -135,7 +144,7 @@ const services = [
       "Practical AI grounded in your own documents and data, with guardrails, citations and a human in the loop.",
     deliverables: ["Document retrieval", "Agents & tools", "Evaluation"],
     ctaLabel: "Explore AI tools",
-    secondaryCta: link("See AI-Structures", "/forge"),
+    secondaryCta: link("See AI-Structures", "/forge/ai-structures"),
     panelColor: "#CFB4EC",
     visual: "chat",
   },
@@ -371,7 +380,7 @@ async function main() {
           links: [
             ...services.map((service) => ({
               _key: service.id,
-              ...link(service.title, "/studio"),
+              ...link(service.title, `/studio/${service.id}`),
             })),
             { _key: "work", ...link("Work", "/work") },
           ],
@@ -382,7 +391,7 @@ async function main() {
           title: "Forge",
           links: products.map((product) => ({
             _key: product.id,
-            ...link(product.name, product.url),
+            ...link(product.name, `/forge/${product.id}`),
           })),
         },
         {
@@ -488,7 +497,7 @@ async function main() {
       eyebrow: "What we build",
       heading: "Five disciplines. One team.",
       body: "Most projects use two or three of them — and every one is shipped by the people you talk to on the first call.",
-      cta: link("How a project runs", "/studio"),
+      cta: link("How a project runs", "/studio#process"),
     },
     services: services.map((service) => ({
       _type: "service",
@@ -500,7 +509,7 @@ async function main() {
       deliverables: [...service.deliverables],
       cta: link(
         "ctaLabel" in service ? service.ctaLabel : "Explore",
-        "/studio"
+        `/studio/${service.id}`
       ),
       secondaryCta:
         "secondaryCta" in service ? service.secondaryCta : undefined,

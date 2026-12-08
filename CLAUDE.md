@@ -17,11 +17,12 @@ bun run preview      # preview the build
 bun run lint         # eslint
 bun run format       # prettier (ts, tsx, astro)
 bun run typecheck    # astro check
+bun run check:links  # after build: every internal link and #fragment resolves
 bun run seed:sanity  # seed Sanity content (needs SANITY_API_WRITE_TOKEN in .env)
 bunx wrangler deploy # deploy to Cloudflare Workers
 ```
 
-There are no tests.
+There are no tests. Links should name where they go: a CTA labelled with a service or product points at its detail page (`/studio/<service>`, `/forge/<product>`), not the `/studio` or `/forge` index.
 
 ## Architecture
 

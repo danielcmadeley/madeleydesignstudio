@@ -16,7 +16,8 @@
     "seed:sanity": "bun run scripts/seed-sanity.ts",
     "typecheck": "astro check",
     "trailer": "remotion studio",
-    "trailer:render": "remotion render LaunchTrailer out/launch-trailer.mp4"
+    "trailer:render": "remotion render LaunchTrailer out/launch-trailer.mp4",
+    "check:links": "bun scripts/check-links.ts"
   },
   "dependencies": {
     "@astrojs/cloudflare": "13",

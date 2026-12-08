@@ -158,7 +158,7 @@ export async function getCaseStudies(): Promise<CaseStudyCard[]> {
         media?.find((item) => item.kind === "image" && item.src)?.src ??
         media?.find((item) => item.posterSrc)?.posterSrc,
     }))
-  return [...published, ...preview]
+  return readingOrder([...published, ...preview])
 }
 
 export async function getCaseStudySlugs(): Promise<string[]> {
@@ -271,4 +271,16 @@ export function toProductViews(products: ProductContent[]): ProductView[] {
       imageAlt: product.imageAlt ?? "",
     }
   })
+}
+
+// The order of /work and of a study's Previous and Next: each study, then
+// the tools that are part of it, so a toolkit reads as one run of pages.
+function readingOrder(studies: CaseStudyCard[]): CaseStudyCard[] {
+  const slugs = new Set(studies.map((study) => study.slug))
+  return studies
+    .filter((study) => !study.partOf || !slugs.has(study.partOf))
+    .flatMap((study) => [
+      study,
+      ...studies.filter((part) => part.partOf === study.slug),
+    ])
 }

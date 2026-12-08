@@ -47,7 +47,11 @@ const processExamples: Record<string, { key: string; label: string }> = {
   <PageHero hero={page.hero} />
   <PixelEdge />
 
-  <section class="bg-cream py-20 md:py-28" aria-labelledby="services-heading">
+  <section
+    id="services"
+    class="scroll-mt-header bg-cream py-20 md:py-28"
+    aria-labelledby="services-heading"
+  >
     <div class="mx-auto max-w-[1716px] px-6 md:px-[60px]">
       <SectionIntro intro={page.servicesIntro} id="services-heading" />
       <ol class="mt-14 border-t border-hairline md:mt-20">
@@ -89,7 +93,8 @@ const processExamples: Record<string, { key: string; label: string }> = {
   </section>
 
   <section
-    class="bg-charcoal py-20 text-cream md:py-28"
+    id="process"
+    class="scroll-mt-header bg-charcoal py-20 text-cream md:py-28"
     aria-labelledby="process-heading"
   >
     <div class="mx-auto max-w-[1716px] px-6 md:px-[60px]">
@@ -141,7 +146,11 @@ const processExamples: Record<string, { key: string; label: string }> = {
     </div>
   </section>
 
-  <section class="bg-cream py-20 md:py-28" aria-labelledby="work-heading">
+  <section
+    id="work"
+    class="scroll-mt-header bg-cream py-20 md:py-28"
+    aria-labelledby="work-heading"
+  >
     <div class="mx-auto max-w-[1716px] px-6 md:px-[60px]">
       <SectionIntro intro={page.workIntro} id="work-heading" />
       <div class="mt-14 grid gap-10 md:grid-cols-2 md:gap-8">
