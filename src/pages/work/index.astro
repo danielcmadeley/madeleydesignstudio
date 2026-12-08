@@ -1,0 +1,251 @@
+---
+import Icon from "@/components/universal/icon.astro"
+import Layout from "@/layouts/main.astro"
+import { getCaseStudies, getSiteSettings } from "@/lib/sanity/content"
+import { imageSrcSet, imageUrl } from "@/lib/sanity/image"
+import type { CaseStudyCard } from "@/lib/sanity/types"
+
+// The case-study index. Studio commissions and the founder's prior work are
+// listed apart, so the credit on each is never ambiguous. Preview fixtures
+// only appear in a PREVIEW_FIXTURES build, which is noindex.
+const [siteSettings, studies] = await Promise.all([
+  getSiteSettings(),
+  getCaseStudies(),
+])
+const PRIOR = "Founder’s prior work"
+const studio = studies.filter((study) => !study.tags?.includes(PRIOR))
+const prior = studies.filter((study) => study.tags?.includes(PRIOR))
+const hasPreview = studies.some((study) => study.previewOnly)
+const groups = [
+  {
+    id: "studio-work",
+    kicker: "Project index",
+    heading: "Studio work",
+    note: undefined,
+    items: studio,
+  },
+  {
+    id: "prior-work",
+    kicker: "Before the studio",
+    heading: "Founder’s prior work",
+    note: "Tools our founder designed and built, solo, while employed at an engineering consultancy. They are internal tools: each page says plainly how far its method has been checked.",
+    items: prior,
+  },
+].filter((group) => group.items.length > 0)
+
+// "Frame 2D: seeing how a frame carries its load." → name and strapline.
+const split = (title: string) => {
+  const match = title.match(/^([^:]+):\s*(.+)$/)
+  return match
+    ? { name: match[1], strap: match[2].replace(/^./, (c) => c.toUpperCase()) }
+    : { name: title.replace(/\.$/, ""), strap: undefined }
+}
+const thumb = (study: CaseStudyCard) =>
+  study.heroImage
+    ? {
+        src: imageUrl(study.heroImage, 900),
+        srcset: imageSrcSet(study.heroImage, [480, 900, 1400]),
+      }
+    : study.thumbSrc
+      ? { src: study.thumbSrc, srcset: undefined }
+      : undefined
+let count = 0
+---
+
+<Layout
+  siteSettings={siteSettings}
+  title="Work"
+  description="Case studies of software we have designed and built: what each tool does, how it is used and who did what."
+  noindex={hasPreview}
+  ctaBand
+>
+  <section class="mt-header bg-cream pt-16 pb-14 md:pt-24 md:pb-20">
+    <div class="mx-auto max-w-[1716px] px-6 md:px-[60px]">
+      <div
+        class="grid items-end gap-8 md:grid-cols-[minmax(0,1fr)_minmax(0,440px)]"
+      >
+        <h1
+          data-hero-title
+          class="text-[clamp(4rem,10vw,8.5rem)] leading-[0.9] font-bold tracking-tight"
+        >
+          Work.
+        </h1>
+        <div data-hero-line class="pb-3">
+          <p class="text-lg leading-relaxed text-pretty">
+            Case studies of software we have designed and built: what each tool
+            does, how it is used, and who did what.
+          </p>
+          <a
+            href="/studio"
+            class="group mt-4 inline-flex min-h-11 items-center gap-2 font-medium text-brand-red no-underline hover:underline"
+          >
+            How a project runs, in the studio
+            <Icon
+              name="arrow-right"
+              class="w-5 transition-transform duration-160 ease-motion-out fine-motion:group-hover:translate-x-1"
+            />
+          </a>
+        </div>
+      </div>
+      {
+        groups.length > 1 && (
+          <nav
+            aria-label="Work sections"
+            data-hero-line
+            class="mt-10 flex flex-wrap gap-2"
+          >
+            {groups.map((group) => (
+              <a
+                href={`#${group.id}`}
+                class="inline-flex min-h-11 items-center gap-2 border border-ink px-4 font-mono text-[11px] tracking-[0.08em] uppercase no-underline transition-colors duration-160 hover:bg-ink hover:text-cream"
+              >
+                {group.heading} <span aria-hidden="true">↓</span>
+              </a>
+            ))}
+          </nav>
+        )
+      }
+    </div>
+  </section>
+
+  {
+    groups.map((group) => (
+      <section
+        id={group.id}
+        aria-labelledby={`${group.id}-heading`}
+        class="scroll-mt-header border-t border-hairline bg-cream py-14 md:py-20"
+      >
+        <div class="mx-auto grid max-w-[1716px] gap-8 px-6 md:px-[60px] lg:grid-cols-[15rem_minmax(0,1fr)] lg:gap-16 xl:gap-24">
+          <div>
+            <p class="font-mono text-[11px] tracking-[0.08em] text-brand-red uppercase">
+              {group.kicker}
+            </p>
+            <h2
+              id={`${group.id}-heading`}
+              class="mt-3 text-[clamp(1.75rem,2.6vw,2.375rem)] leading-tight font-bold tracking-tight"
+            >
+              {group.heading}{" "}
+              <span class="align-super font-mono text-sm font-medium text-mute">
+                {group.items.length}
+              </span>
+            </h2>
+          </div>
+          <div class="min-w-0">
+            {group.note && (
+              <p class="mb-6 max-w-[68ch] border-l-2 border-brand-red pl-4 leading-relaxed">
+                {group.note}
+              </p>
+            )}
+            {hasPreview && group.items.some((study) => study.previewOnly) && (
+              <p
+                role="note"
+                class="mb-6 border border-brand-red px-4 py-3 text-sm text-brand-red"
+              >
+                <strong>Local preview.</strong> Draft case studies, awaiting
+                founder and employer review. Nothing here implies a client
+                endorsement or a verified outcome.
+              </p>
+            )}
+            <ul
+              data-reveal-group
+              class="m-0 grid list-none gap-6 p-0 md:grid-cols-2 2xl:grid-cols-3"
+            >
+              {group.items.map((study) => {
+                const { name, strap } = split(study.title)
+                const image = thumb(study)
+                const wide = group.items.length === 1
+                count += 1
+                return (
+                  <li
+                    data-reveal-item
+                    class:list={[
+                      "min-w-0",
+                      wide && "md:col-span-2 2xl:col-span-2",
+                    ]}
+                  >
+                    <a
+                      href={`/work/${study.slug}`}
+                      class:list={[
+                        "group h-full border border-hairline bg-[#FFFAF0] text-ink no-underline transition-colors duration-160 hover:border-brand-red focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-red",
+                        wide
+                          ? "flex flex-col md:grid md:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] md:grid-rows-[auto_1fr]"
+                          : "flex flex-col",
+                      ]}
+                    >
+                      <span class="flex items-center justify-between border-b border-hairline px-4 py-2.5 font-mono text-[11px] tracking-[0.08em] uppercase md:col-span-2">
+                        <span>Study {String(count).padStart(2, "0")}</span>
+                        <span
+                          class:list={[
+                            study.previewOnly ? "text-brand-red" : "text-mute",
+                          ]}
+                        >
+                          {study.previewOnly ? "Draft" : "Published"}
+                        </span>
+                      </span>
+                      {image && (
+                        <span
+                          class:list={[
+                            "block aspect-[16/10] overflow-hidden border-b border-hairline bg-sand",
+                            wide &&
+                              "md:aspect-auto md:min-h-80 md:border-r md:border-b-0",
+                          ]}
+                        >
+                          <img
+                            src={image.src}
+                            srcset={image.srcset}
+                            sizes="(min-width: 1536px) 30vw, (min-width: 768px) 40vw, 100vw"
+                            alt=""
+                            loading="lazy"
+                            decoding="async"
+                            class="size-full object-cover object-left-top transition-transform duration-200 ease-[ease] fine-motion:group-hover:scale-[1.03]"
+                          />
+                        </span>
+                      )}
+                      <span
+                        class:list={[
+                          "flex flex-1 flex-col p-5",
+                          wide && "md:p-8",
+                        ]}
+                      >
+                        <span
+                          class:list={[
+                            "flex items-center gap-2 leading-tight font-bold tracking-tight",
+                            wide ? "text-3xl md:text-4xl" : "text-2xl",
+                          ]}
+                        >
+                          {name}
+                          <Icon
+                            name="arrow-right"
+                            class="w-5 shrink-0 text-brand-red transition-transform duration-160 ease-motion-out fine-motion:group-hover:translate-x-1"
+                          />
+                        </span>
+                        {strap && (
+                          <span class="mt-1 leading-snug font-medium text-mute">
+                            {strap}
+                          </span>
+                        )}
+                        <span class="mt-4 mb-5 leading-relaxed text-pretty">
+                          {study.summary}
+                        </span>
+                        {study.facts && study.facts.length > 0 && (
+                          <span class="mt-auto flex flex-wrap gap-x-5 gap-y-1 border-t border-dashed border-hairline pt-4 font-mono text-[11px] tracking-[0.04em] text-mute uppercase">
+                            {study.facts.slice(0, 2).map((fact) => (
+                              <span>
+                                {fact.label}:{" "}
+                                <span class="text-ink">{fact.text}</span>
+                              </span>
+                            ))}
+                          </span>
+                        )}
+                      </span>
+                    </a>
+                  </li>
+                )
+              })}
+            </ul>
+          </div>
+        </div>
+      </section>
+    ))
+  }
+</Layout>

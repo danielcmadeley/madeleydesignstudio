@@ -368,10 +368,13 @@ async function main() {
           _key: "studio",
           _type: "footerColumn",
           title: "Studio",
-          links: services.map((service) => ({
-            _key: service.id,
-            ...link(service.title, "/studio"),
-          })),
+          links: [
+            ...services.map((service) => ({
+              _key: service.id,
+              ...link(service.title, "/studio"),
+            })),
+            { _key: "work", ...link("Work", "/work") },
+          ],
         },
         {
           _key: "forge",

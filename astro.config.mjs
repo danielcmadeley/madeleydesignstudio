@@ -7,6 +7,36 @@ import cloudflare from "@astrojs/cloudflare"
 
 import sanity from "@sanity/astro"
 import sitemap from "@astrojs/sitemap"
+import { existsSync } from "node:fs"
+import { cp } from "node:fs/promises"
+
+// Preview-only case studies never go in the sitemap, even in a review build.
+// Their fixtures are local-only (git-ignored), so a clean checkout has none.
+const previewPaths =
+  process.env.PREVIEW_FIXTURES === "true"
+    ? (
+        await import("./src/lib/sanity/preview-fixtures.ts").catch(() => ({
+          previewCaseStudies: [],
+        }))
+      ).previewCaseStudies.map(
+        (/** @type {{ slug: string }} */ study) => `/work/${study.slug}`
+      )
+    : []
+
+// Captures for the preview case studies live in preview-media/, outside
+// public/, so a normal build can never ship them. A review build copies them
+// into the output; a deploy build leaves them out.
+/** @returns {import("astro").AstroIntegration} */
+const previewMedia = () => ({
+  name: "preview-media",
+  hooks: {
+    "astro:build:done": async ({ dir }) => {
+      const source = new URL("./preview-media/", import.meta.url)
+      if (process.env.PREVIEW_FIXTURES !== "true" || !existsSync(source)) return
+      await cp(source, new URL("preview-media/", dir), { recursive: true })
+    },
+  },
+})
 
 // https://astro.build/config
 export default defineConfig({
@@ -27,6 +57,13 @@ export default defineConfig({
         access: "secret",
         optional: true,
       }),
+      // Local review only: adds unpublished case studies from
+      // src/lib/sanity/preview-fixtures.ts. Never set it for a deploy build.
+      PREVIEW_FIXTURES: envField.boolean({
+        context: "server",
+        access: "public",
+        default: false,
+      }),
     },
   },
   vite: {
@@ -42,11 +79,13 @@ export default defineConfig({
     ssr: { optimizeDeps: { include: ["@sanity/client", "@sanity/image-url"] } },
   },
   integrations: [
+    previewMedia(),
     react(),
     sitemap({
       filter: (page) =>
         !page.includes("/admin") &&
         !page.includes("/get-your-software/sent") &&
+        !previewPaths.some((path) => page.endsWith(path)) &&
         !/\/404\/?$/.test(page),
     }),
     sanity({

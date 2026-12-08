@@ -25,3 +25,14 @@ out/
 
 # Cloudflare Wrangler local state
 .wrangler/
+
+# Portfolio material awaiting founder and employer approval. This repo is
+# public, so the draft copy, captures, drawings and plans stay local until
+# cleared; the code that renders them works without them.
+src/lib/sanity/preview-fixtures.ts
+preview-media/
+src/components/work/illustrations/*
+!src/components/work/illustrations/index.astro
+!src/components/work/illustrations/case-figure.astro
+plans/portfolio-evidence.md
+plans/stage-2-carbon-handover.md

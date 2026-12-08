@@ -53,11 +53,12 @@ const socialImage =
 const logoUrl = new URL("/logo.png", Astro.site).href
 
 // Breadcrumbs for nested pages. Only sections with an index page are listed,
-// so every crumb resolves (there is no /work index).
+// so every crumb resolves.
 const sectionLabels: Record<string, string> = {
   studio: "Studio",
   forge: "The Forge",
   journal: "Journal",
+  work: "Work",
 }
 const segments = canonicalPath.split("/").filter(Boolean)
 const breadcrumb =

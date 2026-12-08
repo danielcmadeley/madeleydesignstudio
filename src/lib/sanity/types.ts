@@ -307,15 +307,66 @@ export type PostContent = PostCard & {
   body: PortableBlock[]
 }
 
+export type CaseStudyIllustration =
+  | "workflow"
+  | "compare"
+  | "total-per-m2"
+  | "frame-loop"
+  | "working-shown"
+  | "load-chain"
+  | "toolkit-map"
+
+export type CaseStudyMedia = {
+  kind: "image" | "video"
+  image?: SanityImageSource
+  videoUrl?: string
+  poster?: SanityImageSource
+  /** Local preview fixtures only: a static file served from /preview-media. */
+  src?: string
+  posterSrc?: string
+  width?: number
+  height?: number
+  /** Local preview fixtures only: the heading of the section it illustrates. */
+  section?: string
+  /** Local preview fixtures only: use this still as the /work card image. */
+  cover?: boolean
+  alt?: string
+  caption?: string
+}
+
+/** A case study as listed on /work. */
+export type CaseStudyCard = Pick<
+  CaseStudyContent,
+  | "title"
+  | "slug"
+  | "summary"
+  | "tags"
+  | "heroImage"
+  | "heroImageAlt"
+  | "facts"
+  | "previewOnly"
+> & {
+  /** Local preview fixtures only: a still from /preview-media for the card. */
+  thumbSrc?: string
+}
+
 export type CaseStudyContent = {
   title: string
   slug: string
   summary: string
   tags?: string[]
-  heroImage: SanityImageSource
+  /** Optional: without it the page opens text-first on the title. */
+  heroImage?: SanityImageSource
   heroImageAlt?: string
   facts?: LabelledText[]
-  sections?: { heading: string; paragraphs: string[] }[]
+  sections?: {
+    heading: string
+    paragraphs: string[]
+    illustration?: CaseStudyIllustration
+  }[]
+  /** Screenshots and recordings of the tool. Placed in their section when
+   *  `section` matches a heading; the rest follow the narrative. */
+  media?: CaseStudyMedia[]
   galleryImage?: SanityImageSource
   galleryImageAlt?: string
   galleryCaption?: string
@@ -330,6 +381,8 @@ export type CaseStudyContent = {
   quoteAttribution?: string
   quoteImage?: SanityImageSource
   next?: { title: string; url: string; image?: SanityImageSource }
+  /** Set only on local preview fixtures: noindex plus a review banner. */
+  previewOnly?: boolean
 }
 
 export type PrivacyPageContent = {

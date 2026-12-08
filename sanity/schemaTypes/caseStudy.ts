@@ -35,9 +35,10 @@ export const caseStudy = defineType({
     defineField({
       name: "heroImage",
       title: "Hero image",
+      description:
+        "Optional. Without one the page opens on the title, for text-first cases.",
       type: "image",
       options: { hotspot: true },
-      validation: (Rule) => Rule.required(),
     }),
     defineField({
       name: "heroImageAlt",
@@ -67,8 +68,75 @@ export const caseStudy = defineType({
               type: "array",
               of: [{ type: "text", rows: 4 }],
             }),
+            defineField({
+              name: "illustration",
+              title: "Illustration",
+              description:
+                "Optional original diagram shown under the section (src/components/work/illustrations).",
+              type: "string",
+              options: {
+                list: [
+                  { title: "Workflow steps", value: "workflow" },
+                  { title: "Options compared", value: "compare" },
+                  { title: "Total vs per m²", value: "total-per-m2" },
+                  { title: "Frame: loop vs one screen", value: "frame-loop" },
+                  {
+                    title: "Calculation: working shown",
+                    value: "working-shown",
+                  },
+                  { title: "Load chain to the ground", value: "load-chain" },
+                  { title: "Toolkit: project and tools", value: "toolkit-map" },
+                ],
+              },
+            }),
           ],
           preview: { select: { title: "heading" } },
+        },
+      ],
+    }),
+    defineField({
+      name: "media",
+      title: "On screen",
+      description:
+        "Screenshots and screen recordings of the tool. Add only cleared captures.",
+      type: "array",
+      of: [
+        {
+          type: "object",
+          name: "caseMedia",
+          fields: [
+            defineField({
+              name: "kind",
+              title: "Kind",
+              type: "string",
+              options: { list: ["image", "video"] },
+              initialValue: "image",
+            }),
+            defineField({
+              name: "image",
+              title: "Screenshot",
+              type: "image",
+              hidden: ({ parent }) => parent?.kind === "video",
+            }),
+            defineField({
+              name: "video",
+              title: "Screen recording",
+              type: "file",
+              options: { accept: "video/mp4,video/webm" },
+              hidden: ({ parent }) => parent?.kind !== "video",
+            }),
+            defineField({
+              name: "poster",
+              title: "Video poster",
+              type: "image",
+              hidden: ({ parent }) => parent?.kind !== "video",
+            }),
+            defineField({ name: "alt", title: "Alt text", type: "string" }),
+            defineField({ name: "caption", title: "Caption", type: "string" }),
+          ],
+          preview: {
+            select: { title: "caption", subtitle: "kind", media: "image" },
+          },
         },
       ],
     }),

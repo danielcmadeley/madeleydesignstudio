@@ -2,7 +2,10 @@
 import Icon from "@/components/universal/icon.astro"
 import Layout from "@/layouts/main.astro"
 import PixelEdge from "@/components/universal/pixel-edge.astro"
+import CaseIllustration from "@/components/work/illustrations/index.astro"
+import CaseShot from "@/components/work/case-shot.astro"
 import {
+  getCaseStudies,
   getCaseStudy,
   getCaseStudySlugs,
   getSiteSettings,
@@ -20,11 +23,53 @@ export async function getStaticPaths() {
 }
 
 const { slug } = Astro.params
-const [siteSettings, study] = await Promise.all([
+const [siteSettings, study, studies] = await Promise.all([
   getSiteSettings(),
   getCaseStudy(slug!),
+  getCaseStudies(),
 ])
 if (!study) throw new Error(`Case study "${slug}" not found in Sanity.`)
+
+// The page reads like a chapter: numbered sections in a contents rail, and
+// every illustration and capture numbered as a figure inside the section it
+// explains. Media without a matching section follow the narrative.
+const anchor = (text: string) =>
+  text
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "")
+const media = study.media ?? []
+const headings = new Set(study.sections?.map((section) => section.heading))
+let figure = 0
+const sections = (study.sections ?? []).map((section) => ({
+  ...section,
+  id: anchor(section.heading),
+  illustrationNumber: section.illustration ? ++figure : undefined,
+  shots: media
+    .filter((item) => item.section === section.heading)
+    .map((item) => ({ item, number: ++figure })),
+}))
+const looseShots = media
+  .filter((item) => !item.section || !headings.has(item.section))
+  .map((item) => ({ item, number: ++figure }))
+const contents = [
+  ...sections.map(({ id, heading }) => ({ id, heading })),
+  ...(looseShots.length ? [{ id: "on-screen", heading: "On screen" }] : []),
+]
+const words = [
+  study.summary,
+  ...(study.sections ?? []).flatMap((s) => s.paragraphs),
+]
+  .join(" ")
+  .split(/\s+/).length
+const minutes = Math.max(1, Math.round(words / 220))
+const shortTitle = (title: string) => title.replace(/[.:].*$/, "")
+const position = studies.findIndex((entry) => entry.slug === study.slug)
+const previous = position > 0 ? studies[position - 1] : undefined
+const following =
+  position >= 0 && position < studies.length - 1
+    ? studies[position + 1]
+    : undefined
 
 const heroDims = imageDimensions(study.heroImage)
 const stateBadge = {
@@ -39,85 +84,333 @@ const stateBadge = {
   description={study.summary}
   ogImage={ogImageUrl(study.heroImage)}
   ogType="article"
+  noindex={study.previewOnly}
   ctaBand
 >
-  <section class="relative mt-header overflow-hidden bg-cream" data-page-hero>
-    <div data-hero-image class="relative max-h-[78svh] overflow-hidden">
-      <img
-        src={imageUrl(study.heroImage, 1600)}
-        srcset={imageSrcSet(study.heroImage, [800, 1200, 1600, 2000])}
-        sizes="100vw"
-        width={heroDims?.width}
-        height={heroDims?.height}
-        alt={study.heroImageAlt ?? ""}
-        fetchpriority="high"
-        data-parallax="-8"
-        class="block h-auto w-full scale-[1.08]"
-      />
-    </div>
-  </section>
-  <PixelEdge />
+  {
+    study.heroImage && (
+      <>
+        <section
+          class="relative mt-header overflow-hidden bg-cream"
+          data-page-hero
+        >
+          <div data-hero-image class="relative max-h-[78svh] overflow-hidden">
+            <img
+              src={imageUrl(study.heroImage, 1600)}
+              srcset={imageSrcSet(study.heroImage, [800, 1200, 1600, 2000])}
+              sizes="100vw"
+              width={heroDims?.width}
+              height={heroDims?.height}
+              alt={study.heroImageAlt ?? ""}
+              fetchpriority="high"
+              data-parallax="-8"
+              class="block h-auto w-full scale-[1.08]"
+            />
+          </div>
+        </section>
+        <PixelEdge />
+      </>
+    )
+  }
 
-  <article class="bg-cream">
-    <header class="mx-auto max-w-[1716px] px-6 pt-14 md:px-[60px] md:pt-20">
+  <article class:list={["bg-cream", !study.heroImage && "mt-header"]}>
+    <div
+      class:list={[
+        "mx-auto max-w-[1716px] px-6 pb-20 md:px-[60px] md:pb-28",
+        study.heroImage ? "pt-12 md:pt-16" : "pt-12 md:pt-20",
+      ]}
+    >
       {
-        study.tags && (
-          <ul data-hero-line class="flex flex-wrap gap-2">
-            {study.tags.map((tag) => (
-              <li class="border border-brand-red px-2 py-0.5 text-[11px] text-brand-red">
-                {tag}
-              </li>
-            ))}
-          </ul>
-        )
-      }
-      <h1
-        data-hero-title
-        class="mt-6 max-w-[1150px] text-[clamp(2.25rem,5vw,4.5rem)] leading-[1.02] font-bold tracking-tight"
-      >
-        {study.title}
-      </h1>
-      {
-        study.facts && (
-          <dl
-            data-reveal
-            class="mt-10 grid grid-cols-2 gap-6 border-y border-hairline py-6 md:grid-cols-4"
+        study.previewOnly && (
+          <p
+            role="note"
+            class="mb-10 border border-brand-red px-4 py-3 text-sm text-brand-red"
           >
-            {study.facts.map((fact) => (
-              <div>
-                <dt class="text-[11px] font-semibold tracking-[0.1em] text-brand-red uppercase">
-                  {fact.label}
-                </dt>
-                <dd class="mt-1 text-lg">{fact.text}</dd>
-              </div>
-            ))}
-          </dl>
+            <strong>Local preview.</strong> Not approved for publication: this
+            copy is awaiting founder and employer review.
+          </p>
         )
       }
-    </header>
 
-    {
-      study.sections && (
-        <div class="mx-auto max-w-[1716px] px-6 py-16 md:px-[60px] md:py-24">
-          {study.sections.map((section) => (
-            <section
-              data-reveal
-              class="grid gap-6 border-b border-hairline py-10 md:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]"
+      <div
+        class="lg:grid lg:grid-cols-[13rem_minmax(0,1fr)] lg:gap-16 xl:grid-cols-[15rem_minmax(0,1fr)] xl:gap-24"
+      >
+        <aside class="hidden lg:block" aria-label="Case study contents">
+          <nav
+            data-case-contents
+            class="sticky top-[calc(var(--spacing-header)+2rem)] border-r border-hairline pr-6"
+          >
+            <a
+              href="/work"
+              class="flex min-h-11 items-center gap-2 border-b border-dashed border-hairline pb-3 font-mono text-[11px] tracking-[0.08em] text-brand-red uppercase no-underline hover:underline"
             >
-              <h2 class="text-3xl font-bold tracking-tight">
-                {section.heading}
-              </h2>
-              <div class="space-y-5 text-lg leading-relaxed">
-                {section.paragraphs.map((paragraph) => (
-                  <p>{paragraph}</p>
+              <Icon name="arrow-left" class="w-4" /> All work
+            </a>
+            <p
+              class="mt-5 font-mono text-[11px] tracking-[0.08em] text-mute uppercase"
+            >
+              Contents
+            </p>
+            <ol class="mt-2 list-none p-0">
+              {
+                contents.map(({ id, heading }, index) => (
+                  <li>
+                    <a
+                      href={`#${id}`}
+                      data-contents-link={id}
+                      class="grid min-h-9 grid-cols-[2.25ch_minmax(0,1fr)] items-baseline gap-3 border-l-2 border-transparent py-1.5 pl-3 text-[15px] leading-snug text-ink no-underline transition-colors duration-160 hover:text-brand-red aria-[current=true]:border-brand-red aria-[current=true]:font-semibold"
+                    >
+                      <span class="font-mono text-[11px] text-mute">
+                        {String(index + 1).padStart(2, "0")}
+                      </span>
+                      {heading}
+                    </a>
+                  </li>
+                ))
+              }
+            </ol>
+            <p
+              class="mt-6 border-t border-hairline pt-4 font-mono text-[11px] leading-relaxed tracking-[0.06em] text-mute uppercase"
+            >
+              {`${minutes} min read`}
+              {
+                figure > 0 && (
+                  <>
+                    <br />
+                    {`${figure} ${figure === 1 ? "figure" : "figures"}`}
+                  </>
+                )
+              }
+            </p>
+          </nav>
+        </aside>
+
+        <div class="max-w-[1040px] min-w-0">
+          <header>
+            <a
+              href="/work"
+              class="inline-flex min-h-11 items-center gap-2 font-mono text-[11px] tracking-[0.08em] text-brand-red uppercase no-underline hover:underline lg:hidden"
+            >
+              <Icon name="arrow-left" class="w-4" /> All work
+            </a>
+            {
+              study.tags && (
+                <ul
+                  data-hero-line
+                  class="mt-2 flex list-none flex-wrap gap-2 p-0 lg:mt-0"
+                >
+                  {study.tags.map((tag) => (
+                    <li class="border border-brand-red px-2 py-0.5 text-[11px] text-brand-red">
+                      {tag}
+                    </li>
+                  ))}
+                </ul>
+              )
+            }
+            <h1
+              data-hero-title
+              class="mt-6 max-w-[22ch] text-[clamp(2.25rem,4.6vw,4rem)] leading-[1.04] font-bold tracking-tight text-balance"
+            >
+              {study.title}
+            </h1>
+            <p
+              data-hero-line
+              class="mt-6 max-w-[60ch] text-[clamp(1.125rem,1.5vw,1.3125rem)] leading-relaxed text-pretty"
+            >
+              {study.summary}
+            </p>
+            {
+              study.facts && (
+                <dl
+                  data-reveal
+                  class="mt-10 grid grid-cols-2 gap-x-6 gap-y-5 border-y border-hairline py-6 md:grid-cols-4"
+                >
+                  {study.facts.map((fact) => (
+                    <div>
+                      <dt class="font-mono text-[11px] tracking-[0.08em] text-brand-red uppercase">
+                        {fact.label}
+                      </dt>
+                      <dd class="mt-1.5 leading-snug">{fact.text}</dd>
+                    </div>
+                  ))}
+                </dl>
+              )
+            }
+          </header>
+
+          {
+            contents.length > 1 && (
+              <details class="group mt-8 border border-hairline lg:hidden">
+                <summary class="flex min-h-12 cursor-pointer list-none items-center justify-between px-4 font-mono text-[11px] tracking-[0.08em] uppercase [&::-webkit-details-marker]:hidden">
+                  <span>
+                    {`Contents · ${contents.length} sections · ${minutes} min read`}
+                  </span>
+                  <span aria-hidden="true" class="text-base group-open:hidden">
+                    +
+                  </span>
+                  <span
+                    aria-hidden="true"
+                    class="hidden text-base group-open:inline"
+                  >
+                    −
+                  </span>
+                </summary>
+                <ol class="m-0 list-none border-t border-hairline px-4 py-2">
+                  {contents.map(({ id, heading }, index) => (
+                    <li>
+                      <a
+                        href={`#${id}`}
+                        class="grid min-h-11 grid-cols-[2.25ch_minmax(0,1fr)] items-center gap-3 no-underline"
+                      >
+                        <span class="font-mono text-[11px] text-mute">
+                          {String(index + 1).padStart(2, "0")}
+                        </span>
+                        {heading}
+                      </a>
+                    </li>
+                  ))}
+                </ol>
+              </details>
+            )
+          }
+
+          {
+            sections.map((section, index) => (
+              <section
+                id={section.id}
+                data-case-section
+                aria-labelledby={`${section.id}-heading`}
+                class="scroll-mt-[calc(var(--spacing-header)+1.5rem)] pt-14 md:pt-20"
+              >
+                <h2
+                  id={`${section.id}-heading`}
+                  class="flex items-baseline gap-4 text-[clamp(1.75rem,2.6vw,2.375rem)] leading-tight font-bold tracking-tight"
+                >
+                  <span class="font-mono text-sm font-medium text-brand-red">
+                    {String(index + 1).padStart(2, "0")}
+                  </span>
+                  {section.heading}
+                </h2>
+                <div class="mt-5 max-w-[68ch] space-y-5 text-[1.125rem] leading-[1.7] text-pretty">
+                  {section.paragraphs.map((paragraph) => (
+                    <p>{paragraph}</p>
+                  ))}
+                </div>
+                {section.illustration && (
+                  <div class="min-w-0">
+                    <CaseIllustration
+                      name={section.illustration}
+                      number={section.illustrationNumber}
+                    />
+                  </div>
+                )}
+                {section.shots.map(({ item, number }) => (
+                  <CaseShot
+                    item={item}
+                    number={number}
+                    preview={study.previewOnly}
+                  />
                 ))}
-              </div>
-            </section>
-          ))}
+              </section>
+            ))
+          }
+
+          {
+            looseShots.length > 0 && (
+              <section
+                id="on-screen"
+                data-case-section
+                aria-labelledby="on-screen-heading"
+                class="scroll-mt-[calc(var(--spacing-header)+1.5rem)] pt-14 md:pt-20"
+              >
+                <h2
+                  id="on-screen-heading"
+                  class="flex items-baseline gap-4 text-[clamp(1.75rem,2.6vw,2.375rem)] leading-tight font-bold tracking-tight"
+                >
+                  <span class="font-mono text-sm font-medium text-brand-red">
+                    {String(contents.length).padStart(2, "0")}
+                  </span>
+                  On screen
+                </h2>
+                {looseShots.map(({ item, number }) => (
+                  <CaseShot
+                    item={item}
+                    number={number}
+                    preview={study.previewOnly}
+                  />
+                ))}
+              </section>
+            )
+          }
+
+          <p
+            aria-hidden="true"
+            class="mt-16 flex items-center gap-4 font-mono text-[11px] tracking-[0.1em] text-mute uppercase before:h-px before:flex-1 before:border-t before:border-dashed before:border-hairline after:h-px after:flex-1 after:border-t after:border-dashed after:border-hairline md:mt-20"
+          >
+            End of case study
+          </p>
+
+          {
+            !study.next && (previous || following) && (
+              <nav
+                aria-label="More case studies"
+                class="mt-10 grid gap-px border border-hairline bg-hairline sm:grid-cols-2"
+              >
+                {previous ? (
+                  <a
+                    href={`/work/${previous.slug}`}
+                    class="group flex min-h-28 flex-col justify-between gap-4 bg-cream p-5 no-underline transition-colors duration-160 hover:bg-sand"
+                  >
+                    <span class="inline-flex items-center gap-2 font-mono text-[11px] tracking-[0.08em] text-brand-red uppercase">
+                      <Icon name="arrow-left" class="w-4" /> Previous
+                    </span>
+                    <span class="text-xl leading-snug font-bold tracking-tight">
+                      {shortTitle(previous.title)}
+                    </span>
+                  </a>
+                ) : (
+                  <span class="hidden bg-cream sm:block" />
+                )}
+                {following && (
+                  <a
+                    href={`/work/${following.slug}`}
+                    class="group flex min-h-28 flex-col justify-between gap-4 bg-cream p-5 text-right no-underline transition-colors duration-160 hover:bg-sand"
+                  >
+                    <span class="inline-flex items-center justify-end gap-2 font-mono text-[11px] tracking-[0.08em] text-brand-red uppercase">
+                      Next <Icon name="arrow-right" class="w-4" />
+                    </span>
+                    <span class="text-xl leading-snug font-bold tracking-tight">
+                      {shortTitle(following.title)}
+                    </span>
+                  </a>
+                )}
+              </nav>
+            )
+          }
         </div>
-      )
-    }
+      </div>
+    </div>
   </article>
+
+  <dialog
+    id="case-lightbox"
+    aria-label="Enlarged figure"
+    class="m-auto max-h-none max-w-none bg-transparent p-0 backdrop:bg-ink/90"
+  >
+    <form method="dialog" class="fixed top-4 right-4 z-10">
+      <button
+        class="min-h-11 bg-cream px-4 font-mono text-[11px] tracking-[0.08em] uppercase"
+        autofocus
+      >
+        Close ✕
+      </button>
+    </form>
+    <img
+      data-lightbox-image
+      alt=""
+      class="block h-auto max-h-[92svh] w-auto max-w-[96vw] border border-hairline"
+    />
+  </dialog>
 
   {
     (study.galleryImage || study.report) && (
@@ -267,4 +560,48 @@ const stateBadge = {
       </a>
     )
   }
+
+  <script>
+    // Enlarge a still in the lightbox, and mark the section being read.
+    const dialog = document.querySelector<HTMLDialogElement>("#case-lightbox")
+    const image = dialog?.querySelector<HTMLImageElement>(
+      "[data-lightbox-image]"
+    )
+    document
+      .querySelectorAll<HTMLButtonElement>("[data-enlarge]")
+      .forEach((button) => {
+        button.addEventListener("click", () => {
+          if (!dialog || !image) return
+          image.src = button.dataset.enlarge ?? ""
+          image.alt = button.dataset.enlargeAlt ?? ""
+          dialog.showModal()
+        })
+      })
+    dialog?.addEventListener("click", (event) => {
+      if (event.target === dialog) dialog.close()
+    })
+
+    const links = new Map(
+      [
+        ...document.querySelectorAll<HTMLAnchorElement>("[data-contents-link]"),
+      ].map((link) => [link.dataset.contentsLink, link])
+    )
+    const sections = [
+      ...document.querySelectorAll<HTMLElement>("[data-case-section]"),
+    ]
+    if (links.size && sections.length) {
+      const mark = () => {
+        const line = window.innerHeight * 0.3
+        let current = sections[0]
+        for (const section of sections) {
+          if (section.getBoundingClientRect().top <= line) current = section
+        }
+        links.forEach((link, id) =>
+          link.setAttribute("aria-current", String(id === current.id))
+        )
+      }
+      mark()
+      addEventListener("scroll", mark, { passive: true })
+    }
+  </script>
 </Layout>

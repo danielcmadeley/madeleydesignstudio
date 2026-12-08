@@ -1,0 +1,22 @@
+---
+import type { CaseStudyIllustration } from "@/lib/sanity/types"
+
+// Named, original diagrams a case-study section can show. The names are the
+// options of the narrativeSection `illustration` field in Sanity, and each
+// one is the file of the same name in this folder.
+//
+// The drawings for unapproved case studies are local-only (git-ignored), so
+// they are looked up rather than imported: a clean checkout has none, and a
+// section that names a missing drawing renders nothing.
+interface Props {
+  name: CaseStudyIllustration
+  number?: number
+}
+
+const drawings = import.meta.glob<{
+  default: (props: { number?: number }) => unknown
+}>(["./*.astro", "!./index.astro", "!./case-figure.astro"], { eager: true })
+const Illustration = drawings[`./${Astro.props.name}.astro`]?.default
+---
+
+{Illustration && <Illustration number={Astro.props.number} />}

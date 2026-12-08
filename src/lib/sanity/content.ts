@@ -1,3 +1,4 @@
+import { PREVIEW_FIXTURES } from "astro:env/server"
 import { sanityClient } from "sanity:client"
 import { forgeEntries } from "@/lib/sanity/details"
 import { replacementHeroArt } from "@/lib/sanity/hero-art"
@@ -5,6 +6,7 @@ import { defaultHeroTagline } from "@/lib/sanity/hero-taglines"
 import { imageDimensions, imageSrcSet, imageUrl } from "@/lib/sanity/image"
 import {
   caseStudyQuery,
+  caseStudiesQuery,
   caseStudySlugsQuery,
   companyPageQuery,
   enquiryPageQuery,
@@ -21,6 +23,7 @@ import {
   studioPageQuery,
 } from "@/lib/sanity/queries"
 import type {
+  CaseStudyCard,
   CaseStudyContent,
   CompanyPageContent,
   EnquiryPageContent,
@@ -112,14 +115,57 @@ export async function getPostSlugs(): Promise<string[]> {
   return (await sanityClient.fetch<string[]>(postSlugsQuery)) ?? []
 }
 
+// Unpublished fixtures join the published case studies only when the
+// PREVIEW_FIXTURES flag is set for a local review build. Sanity wins on a clash.
+// The fixtures file is local-only (git-ignored): unapproved copy never enters
+// the public repo, and a clean checkout simply has none.
+const fixtureModules = import.meta.glob<{
+  previewCaseStudies: CaseStudyContent[]
+}>("./preview-fixtures.ts", { eager: true })
+const previewCaseStudies =
+  Object.values(fixtureModules)[0]?.previewCaseStudies ?? []
+const previewFixtures = () => (PREVIEW_FIXTURES ? previewCaseStudies : [])
+
 export async function getCaseStudy(
   slug: string
 ): Promise<CaseStudyContent | null> {
-  return sanityClient.fetch<CaseStudyContent | null>(caseStudyQuery, { slug })
+  const published = await sanityClient.fetch<CaseStudyContent | null>(
+    caseStudyQuery,
+    { slug }
+  )
+  return (
+    published ?? previewFixtures().find((study) => study.slug === slug) ?? null
+  )
+}
+
+// Published studies first, then preview fixtures in their file order. A
+// fixture's card uses its cover still, or else its first still.
+export async function getCaseStudies(): Promise<CaseStudyCard[]> {
+  const published =
+    (await sanityClient.fetch<CaseStudyCard[]>(caseStudiesQuery)) ?? []
+  const taken = new Set(published.map((study) => study.slug))
+  const preview = previewFixtures()
+    .filter((study) => !taken.has(study.slug))
+    .map(({ title, slug, summary, tags, facts, previewOnly, media }) => ({
+      title,
+      slug,
+      summary,
+      tags,
+      facts,
+      previewOnly,
+      thumbSrc:
+        media?.find((item) => item.cover && item.src)?.src ??
+        media?.find((item) => item.kind === "image" && item.src)?.src ??
+        media?.find((item) => item.posterSrc)?.posterSrc,
+    }))
+  return [...published, ...preview]
 }
 
 export async function getCaseStudySlugs(): Promise<string[]> {
-  return (await sanityClient.fetch<string[]>(caseStudySlugsQuery)) ?? []
+  const published =
+    (await sanityClient.fetch<string[]>(caseStudySlugsQuery)) ?? []
+  const preview = previewFixtures().map((study) => study.slug)
+  return [...new Set([...published, ...preview])]
 }
 
 export async function getProducts(): Promise<ProductContent[]> {

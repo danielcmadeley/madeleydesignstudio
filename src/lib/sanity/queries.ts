@@ -200,7 +200,8 @@ export const caseStudyQuery = `*[_type == "caseStudy" && slug.current == $slug][
   heroImage,
   heroImageAlt,
   facts[]${labelledText},
-  sections[]{ heading, paragraphs },
+  sections[]{ heading, paragraphs, illustration },
+  media[]{ kind, image, "videoUrl": video.asset->url, poster, alt, caption },
   galleryImage,
   galleryImageAlt,
   galleryCaption,
@@ -209,6 +210,16 @@ export const caseStudyQuery = `*[_type == "caseStudy" && slug.current == $slug][
   quoteAttribution,
   quoteImage,
   next{ title, url, image }
+}`
+
+export const caseStudiesQuery = `*[_type == "caseStudy" && defined(slug.current)] | order(_createdAt asc){
+  title,
+  "slug": slug.current,
+  summary,
+  tags,
+  heroImage,
+  heroImageAlt,
+  facts[]${labelledText}
 }`
 
 export const caseStudySlugsQuery = `*[_type == "caseStudy" && defined(slug.current)].slug.current`

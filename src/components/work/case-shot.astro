@@ -1,0 +1,97 @@
+---
+import type { CaseStudyMedia } from "@/lib/sanity/types"
+import { imageDimensions, imageSrcSet, imageUrl } from "@/lib/sanity/image"
+
+// One numbered screenshot or screen recording of the real tool. A still can be
+// opened full size (see the lightbox in the case-study route), because a
+// screenshot shrunk to the reading column is hard to read. An item without a
+// file renders a labelled placeholder on preview pages and nothing otherwise.
+interface Props {
+  item: CaseStudyMedia
+  number: number
+  preview?: boolean
+}
+
+const { item, number, preview = false } = Astro.props
+const label = `Fig. ${String(number).padStart(2, "0")}`
+const still =
+  item.kind === "image"
+    ? (item.src ?? (item.image ? imageUrl(item.image, 2400) : undefined))
+    : undefined
+const ready = item.image || item.videoUrl || item.src || preview
+const frame = "block h-auto w-full border border-hairline bg-sand"
+---
+
+{
+  ready && (
+    <figure data-reveal class="mt-10 md:mt-12">
+      {item.kind === "video" && (item.videoUrl || item.src) ? (
+        <video
+          src={item.videoUrl ?? item.src}
+          poster={item.poster ? imageUrl(item.poster, 1600) : item.posterSrc}
+          controls
+          playsinline
+          preload="metadata"
+          aria-label={item.alt}
+          class:list={[frame, "aspect-video bg-ink"]}
+        />
+      ) : still ? (
+        <button
+          type="button"
+          data-enlarge={still}
+          data-enlarge-alt={item.alt ?? ""}
+          aria-label={`Enlarge ${label}`}
+          class="group relative block w-full cursor-zoom-in text-left"
+        >
+          {item.src ? (
+            <img
+              src={item.src}
+              width={item.width}
+              height={item.height}
+              alt={item.alt ?? ""}
+              loading="lazy"
+              decoding="async"
+              class={frame}
+            />
+          ) : (
+            <img
+              src={imageUrl(item.image!, 1600)}
+              srcset={imageSrcSet(item.image!, [800, 1200, 1600, 2000])}
+              sizes="(min-width: 1024px) 1040px, 100vw"
+              {...imageDimensions(item.image!)}
+              alt={item.alt ?? ""}
+              loading="lazy"
+              decoding="async"
+              class={frame}
+            />
+          )}
+          <span
+            aria-hidden="true"
+            class="absolute right-3 bottom-3 bg-ink/85 px-2 py-1 font-mono text-[11px] tracking-[0.08em] text-cream uppercase opacity-0 transition-opacity duration-160 group-hover:opacity-100 group-focus-visible:opacity-100"
+          >
+            Enlarge ↗
+          </span>
+        </button>
+      ) : (
+        <div class="flex aspect-video w-full flex-col items-center justify-center gap-2 border-2 border-dashed border-brand-red bg-cream p-6 text-center text-brand-red">
+          <span class="font-mono text-[11px] tracking-[0.1em] uppercase">
+            {item.kind === "video" ? "Screen recording" : "Screenshot"} ·
+            placeholder
+          </span>
+          <span class="max-w-[420px] text-sm">
+            Awaiting a capture of the tool, cleared in writing by the employer.
+          </span>
+        </div>
+      )}
+      <figcaption class="mt-3 flex max-w-[68ch] gap-4 text-sm leading-relaxed text-mute">
+        <span class="shrink-0 pt-px font-mono text-[11px] tracking-[0.08em] text-brand-red uppercase">
+          {label}
+        </span>
+        <span>
+          {item.caption}
+          {item.kind === "video" && " Screen recording."}
+        </span>
+      </figcaption>
+    </figure>
+  )
+}
