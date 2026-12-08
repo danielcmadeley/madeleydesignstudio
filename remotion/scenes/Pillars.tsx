@@ -19,6 +19,7 @@ const pillars = [
     label: "Sites",
     body: "Marketing sites your team can edit",
     icon: "pixel/mac.png",
+    iconWidth: 280,
     base: colors.coral,
     shades: ["#E45151", "#E86060", "#DD4545", "#EA6B6B", "#E05050"],
   },
@@ -87,7 +88,7 @@ export const Pillars = () => {
                   position: "absolute",
                   top: "18%",
                   left: "50%",
-                  width: 210,
+                  width: "iconWidth" in pillar ? pillar.iconWidth : 210,
                   translate: "-50% 0",
                   rotate: `${Math.sin((frame + i * 20) / 18) * 3}deg`,
                 }}

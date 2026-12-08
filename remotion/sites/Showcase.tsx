@@ -80,10 +80,17 @@ export const Showcase = () => {
             left: 0,
             top: 0,
             width: 1020,
+            // Scroll to "What we build", hold so it can be read, then run
+            // down to the footer wordmark.
             translate: interpolate(
               frame,
-              [12, durationInFrames - 10],
-              ["0px 0px", `0px ${-(shownHeight - 800)}px`],
+              [10, 34, 64, durationInFrames - 18],
+              [
+                "0px 0px",
+                "0px -960px",
+                "0px -960px",
+                `0px ${-(shownHeight - 800)}px`,
+              ],
               {
                 extrapolateLeft: "clamp",
                 extrapolateRight: "clamp",

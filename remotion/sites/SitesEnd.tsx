@@ -4,7 +4,7 @@ import {
   useCurrentFrame,
   useVideoConfig,
 } from "remotion"
-import { Chip, easeOut, FadeUp, PixelEdge, RiseWords } from "../components"
+import { Chip, Cursor, easeOut, FadeUp, PixelEdge, RiseWords } from "../components"
 import { colors, sans } from "../theme"
 
 // 6 · Call to action.
@@ -45,7 +45,17 @@ export const SitesEnd = () => {
           alignItems: "center",
         }}
       >
-        <Chip tone="solid">get your software ⟶</Chip>
+        <Chip
+          tone="solid"
+          style={{
+            scale: interpolate(frame, [73, 76, 81], [1, 0.94, 1], {
+              extrapolateLeft: "clamp",
+              extrapolateRight: "clamp",
+            }),
+          }}
+        >
+          get your software ⟶
+        </Chip>
         <div style={{ fontFamily: sans, fontSize: 40, color: colors.ink }}>
           madeleydesign<span style={{ color: colors.red }}>studio.</span>com
         </div>
@@ -63,6 +73,13 @@ export const SitesEnd = () => {
       >
         <PixelEdge delay={Math.round(0.6 * fps)} height={150} />
       </div>
+      <Cursor
+        points={[
+          [52, 1240, 1000],
+          [72, 760, 625],
+        ]}
+        clickAt={76}
+      />
     </AbsoluteFill>
   )
 }

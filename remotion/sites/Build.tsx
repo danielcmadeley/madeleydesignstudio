@@ -1,5 +1,6 @@
 import {
   AbsoluteFill,
+  Easing,
   Img,
   interpolate,
   staticFile,
@@ -101,15 +102,24 @@ export const Build = () => {
             }}
           />
         ))}
+        {/* Full-width capture (no side crop), drifting down once resolved. */}
         <Img
-          src={staticFile("sites/site-studio.jpg")}
+          src={staticFile("sites/site-studio-full.jpg")}
           style={{
             position: "absolute",
-            inset: 0,
+            left: 0,
+            top: 0,
             width: "100%",
-            height: "100%",
-            objectFit: "cover",
-            objectPosition: "top",
+            translate: interpolate(
+              frame,
+              [resolveAt + 20, resolveAt + 90],
+              ["0px 0px", "0px -70px"],
+              {
+                extrapolateLeft: "clamp",
+                extrapolateRight: "clamp",
+                easing: Easing.inOut(Easing.cubic),
+              }
+            ),
             clipPath: `inset(0 0 ${interpolate(
               frame,
               [resolveAt, resolveAt + 24],

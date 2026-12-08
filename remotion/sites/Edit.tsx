@@ -4,7 +4,7 @@ import {
   useCurrentFrame,
   useVideoConfig,
 } from "remotion"
-import { easeOut, FadeUp, RiseWords } from "../components"
+import { Cursor, easeOut, FadeUp, RiseWords } from "../components"
 import { colors, mono, sans } from "../theme"
 import { Browser } from "./Browser"
 
@@ -233,6 +233,13 @@ export const Edit = () => {
           </div>
         </Browser>
       </div>
+      <Cursor
+        points={[
+          [publishAt - 26, 640, 980],
+          [publishAt - 5, 205, 722],
+        ]}
+        clickAt={publishAt}
+      />
     </AbsoluteFill>
   )
 }

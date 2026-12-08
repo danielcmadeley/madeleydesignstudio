@@ -19,6 +19,7 @@ export function RiseWords({
   stagger = 3,
   style,
   colorFrom,
+  highlight,
 }: {
   text: string
   delay?: number
@@ -26,9 +27,24 @@ export function RiseWords({
   style?: CSSProperties
   /** Index of the first word to colour brand red (e.g. "studio."). */
   colorFrom?: number
+  /** Words `from`–`to` get a text-selection highlight swept across them
+   * between frames `start` and `end`. */
+  highlight?: { from: number; to: number; start: number; end: number }
 }) {
   const frame = useCurrentFrame()
   const words = text.split(" ")
+  const swept = highlight
+    ? interpolate(
+        frame,
+        [highlight.start, highlight.end],
+        [0, highlight.to - highlight.from + 1],
+        clamp
+      )
+    : 0
+  const fillOf = (i: number) =>
+    highlight && i >= highlight.from && i <= highlight.to
+      ? Math.min(1, Math.max(0, swept - (i - highlight.from)))
+      : 0
   return (
     <div
       style={{
@@ -51,9 +67,14 @@ export function RiseWords({
             style={{
               display: "inline-block",
               color:
-                colorFrom !== undefined && i >= colorFrom
-                  ? colors.red
-                  : undefined,
+                fillOf(i) > 0.5
+                  ? colors.cream
+                  : colorFrom !== undefined && i >= colorFrom
+                    ? colors.red
+                    : undefined,
+              backgroundImage: `linear-gradient(${colors.red}, ${colors.red})`,
+              backgroundRepeat: "no-repeat",
+              backgroundSize: `${fillOf(i) * 100}% 100%`,
               translate: interpolate(
                 frame,
                 [delay + i * stagger, delay + i * stagger + 18],
@@ -108,6 +129,47 @@ export function Pixel({ src, style }: { src: string; style?: CSSProperties }) {
     <Img
       src={staticFile(src)}
       style={{ imageRendering: "pixelated", display: "block", ...style }}
+    />
+  )
+}
+
+/**
+ * The pixel cursor, moving through `points` ([frame, x, y] of its tip, in
+ * frame pixels) and dipping as it clicks at `clickAt`.
+ */
+export function Cursor({
+  points,
+  clickAt,
+  width = 90,
+}: {
+  points: [number, number, number][]
+  clickAt?: number
+  width?: number
+}) {
+  const frame = useCurrentFrame()
+  const frames = points.map((p) => p[0])
+  const move = { ...clamp, easing: Easing.inOut(Easing.cubic) }
+  const press =
+    clickAt === undefined
+      ? 1
+      : interpolate(
+          frame,
+          [clickAt - 3, clickAt, clickAt + 5],
+          [1, 0.82, 1],
+          clamp
+        )
+  return (
+    <Pixel
+      src="pixel/cursor.png"
+      style={{
+        position: "absolute",
+        left: interpolate(frame, frames, points.map((p) => p[1]), move),
+        top: interpolate(frame, frames, points.map((p) => p[2]), move),
+        width,
+        opacity: interpolate(frame, [frames[0], frames[0] + 6], [0, 1], clamp),
+        scale: press,
+        transformOrigin: "0 0",
+      }}
     />
   )
 }
