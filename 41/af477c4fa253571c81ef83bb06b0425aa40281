@@ -1,0 +1,43 @@
+remotion/sites/Build.tsx
+  s_bf3e77a91474bd::t_b71b5fe31b4d09 116
+  s_bf3e77a91474bd::t_7b2f2621ea097c 3
+  s_bf3e77a91474bd::t_eab5336e5fa33f 105,107,110-111,113-115,117-122
+remotion/sites/Deliverables.tsx
+  s_bf3e77a91474bd::t_41d1cd691c88df 16,25,95
+remotion/components.tsx
+  s_bf3e77a91474bd::t_dba0a97aba10de 70-77
+  s_bf3e77a91474bd::t_46e7ba4935fcb3 30-32,36-47
+  s_bf3e77a91474bd::t_748fc0e664e9df 22
+  s_bf3e77a91474bd::t_f94f7e0ae26d5a 137-176
+  s_bf3e77a91474bd::t_8701375b451f3c 136
+remotion/sites/Hook.tsx
+  s_bf3e77a91474bd::t_a4e033fde7fd0b 1-2,5-22,24-31,33-43
+remotion/sites/Edit.tsx
+  s_bf3e77a91474bd::t_52cb7d7ffa8e15 236-238,240-242
+  s_bf3e77a91474bd::t_b71b5fe31b4d09 239
+  s_bf3e77a91474bd::t_40483c25ee2420 7
+remotion/scenes/Pillars.tsx
+  s_bf3e77a91474bd::t_41d1cd691c88df 22,91
+remotion/sites/SitesEnd.tsx
+  s_bf3e77a91474bd::t_0add230e9a4a2e 48-58
+  s_bf3e77a91474bd::t_c3260ce7689242 7
+  s_bf3e77a91474bd::t_d736a80c1a38d2 76-82
+remotion/sites/Showcase.tsx
+  s_bf3e77a91474bd::t_26f4bae30744d7 83-84,87-93
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "41af477c4fa253571c81ef83bb06b0425aa40281",
+  "prompts": {},
+  "sessions": {
+    "s_bf3e77a91474bd": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "7bf63e7a-56c2-44b0-956c-483d220f7f13",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "danielcmadeley <daniel@madeleydesignstudio.org>"
+    }
+  }
+}
