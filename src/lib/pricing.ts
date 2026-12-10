@@ -57,6 +57,53 @@ export type Pricing = {
   estimateNote?: string
 }
 
+/**
+ * Launch offer on the list prices stored in Sanity. Those amounts stay the
+ * crossed-out price. Set this to 1 to charge list prices again.
+ */
+export const OFFER_RATE = 0.5
+export const offerActive = OFFER_RATE > 0 && OFFER_RATE < 1
+export const offerPercent = Math.round((1 - OFFER_RATE) * 100)
+
+export function offerAmount(value: number): number {
+  if (!offerActive) return value
+  return Math.round(value * OFFER_RATE)
+}
+
+export function offerMoney(amount: Money): Money {
+  return {
+    gbp: offerAmount(amount.gbp),
+    usd: offerAmount(amount.usd),
+    eur: offerAmount(amount.eur),
+  }
+}
+
+/** The prices a visitor is actually quoted. Budget bands are left alone. */
+export function applyOffer(pricing: Pricing): Pricing {
+  if (!offerActive) return pricing
+  return {
+    ...pricing,
+    dayRate: pricing.dayRate ? offerMoney(pricing.dayRate) : undefined,
+    stages: pricing.stages.map((stage) => ({
+      ...stage,
+      price: stage.price ? offerMoney(stage.price) : undefined,
+    })),
+    projectTypes: pricing.projectTypes.map((type) => ({
+      ...type,
+      sizes: type.sizes.map((size) => ({
+        ...size,
+        min: offerMoney(size.min),
+        max: offerMoney(size.max),
+      })),
+    })),
+    extras: pricing.extras.map((extra) => ({
+      ...extra,
+      min: offerMoney(extra.min),
+      max: offerMoney(extra.max),
+    })),
+  }
+}
+
 export const SIZE_LABELS: Record<SizeKey, string> = {
   small: "Small",
   medium: "Medium",

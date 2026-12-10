@@ -51,6 +51,26 @@ const socialImage =
   ogImageUrl(siteSettings.ogImage) ??
   new URL("/og-image.png", Astro.site).href
 const logoUrl = new URL("/logo.png", Astro.site).href
+const officeParts = (siteSettings.footer.legal?.registeredOffice ?? "")
+  .split(",")
+  .map((part) => part.trim())
+  .filter(Boolean)
+const postalAddress =
+  officeParts.length >= 3
+    ? {
+        "@type": "PostalAddress",
+        streetAddress: officeParts.slice(0, -2).join(", "),
+        addressLocality: officeParts.at(-2),
+        postalCode: officeParts.at(-1),
+        addressCountry: "GB",
+      }
+    : officeParts.length
+      ? {
+          "@type": "PostalAddress",
+          streetAddress: officeParts.join(", "),
+          addressCountry: "GB",
+        }
+      : undefined
 
 // Breadcrumbs for nested pages. Only sections with an index page are listed,
 // so every crumb resolves.
@@ -90,6 +110,12 @@ const structuredData = {
       url: Astro.site?.href,
       logo: logoUrl,
       email: "hello@madeleydesignstudio.com",
+      ...(postalAddress ? { address: postalAddress } : {}),
+      founder: {
+        "@type": "Person",
+        name: "Daniel Madeley",
+        jobTitle: "Founder and structural engineer",
+      },
     },
     {
       "@type": "WebSite",

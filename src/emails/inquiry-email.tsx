@@ -1,4 +1,5 @@
 import { Link, Section } from "@react-email/components"
+import { offerActive, offerPercent } from "@/lib/pricing"
 import { colors } from "./brand"
 import {
   DetailCell,
@@ -78,7 +79,13 @@ export default function InquiryEmail({
     { label: "Building", value: needs.join(", ") },
     { label: "Size", value: size },
     { label: "Extras", value: extras },
-    { label: "Their estimate", value: estimate, mono: true },
+    {
+      label: "Their estimate",
+      value: estimate
+        ? `${estimate}${offerActive ? ` (${offerPercent}% off list prices)` : ""}`
+        : "",
+      mono: true,
+    },
     { label: "Budget", value: budget, mono: true },
     { label: "Currency", value: currency, mono: true },
     { label: "When to start", value: timeline },

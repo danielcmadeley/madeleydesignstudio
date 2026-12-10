@@ -126,13 +126,14 @@ function init() {
         min: Money
         max: Money
         openEnded: boolean
+        prefix?: string
       }
-      el.textContent = formatRange(
+      el.textContent = `${r.prefix ?? ""}${formatRange(
         r.min[currency],
         r.max[currency],
         currency,
         r.openEnded
-      )
+      )}`
     }
     for (const extra of pricing.extras) {
       const el = $(`[data-extra-price="${extra._key}"]`, form)

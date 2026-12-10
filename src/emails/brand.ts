@@ -31,7 +31,7 @@ export const company = {
   name: "Madeleydesignstudio Ltd",
   number: "16256592",
   registeredIn: "England and Wales",
-  registeredOffice: "16c Witney Road, Long Hanborough, Witney, OX29 8BJ",
+  registeredOffice: "124 City Road, London, EC1V 2NX",
 }
 
 // Footer stripes, top to bottom, as on the site.

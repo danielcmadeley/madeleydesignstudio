@@ -12,6 +12,26 @@ import { cp } from "node:fs/promises"
 
 // Preview-only case studies never go in the sitemap, even in a review build.
 // Their fixtures are local-only (git-ignored), so a clean checkout has none.
+// An empty journal is noindex. Keep it out of the sitemap until a post exists,
+// without dropping /journal/<slug> once posts are published.
+let journalIsPublic = true
+try {
+  const projectId = process.env.PUBLIC_SANITY_PROJECT_ID ?? "a0grmhhc"
+  const dataset = process.env.PUBLIC_SANITY_DATASET ?? "production"
+  const query = encodeURIComponent(
+    'count(*[_type == "post" && defined(slug.current)])'
+  )
+  const response = await fetch(
+    `https://${projectId}.api.sanity.io/v2026-03-01/data/query/${dataset}?query=${query}`
+  )
+  if (response.ok) {
+    const body = await response.json()
+    journalIsPublic = Number(body.result) > 0
+  }
+} catch {
+  journalIsPublic = true
+}
+
 const previewPaths =
   process.env.PREVIEW_FIXTURES === "true"
     ? (
@@ -86,7 +106,8 @@ export default defineConfig({
         !page.includes("/admin") &&
         !page.includes("/get-your-software/sent") &&
         !previewPaths.some((path) => page.endsWith(path)) &&
-        !/\/404\/?$/.test(page),
+        !/\/404\/?$/.test(page) &&
+        (journalIsPublic || !/\/journal$/.test(page)),
     }),
     sanity({
       projectId: process.env.PUBLIC_SANITY_PROJECT_ID ?? "a0grmhhc",

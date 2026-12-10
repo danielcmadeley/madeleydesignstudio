@@ -343,14 +343,6 @@ async function main() {
           icon: "anvil",
         },
         {
-          _key: "journal",
-          _type: "linkCard",
-          title: "Journal",
-          body: "Notes on engineering, software and the tools in between.",
-          url: "/journal",
-          icon: "blueprint",
-        },
-        {
           _key: "company",
           _type: "linkCard",
           title: "Company",
@@ -404,14 +396,7 @@ async function main() {
           _key: "company",
           _type: "footerColumn",
           title: "Company",
-          links: [
-            { _key: "about", ...link("About", "/company") },
-            { _key: "journal", ...link("Journal", "/journal") },
-            {
-              _key: "join",
-              ...link("Join the team", "/company#careers-heading"),
-            },
-          ],
+          links: [{ _key: "about", ...link("About", "/company") }],
         },
         {
           _key: "contact",
@@ -438,6 +423,14 @@ async function main() {
         },
       ],
       tagline: "Proud designers of the future.",
+      legal: {
+        _type: "object",
+        companyName: "Madeleydesignstudio Ltd",
+        companyNumber: "16256592",
+        registeredIn: "England and Wales",
+        registeredOffice: "124 City Road, London, EC1V 2NX",
+        privacyLink: link("Privacy notice", "/privacy"),
+      },
     },
   })
 
@@ -496,13 +489,13 @@ async function main() {
       _type: "sectionIntro",
       eyebrow: "How it fits together",
       heading: "Structures, Sites and Software sit on two foundations.",
-      body: "The Forge, where we test ideas, and the Studio — the people behind every project.",
+      body: "The Forge, where we test ideas, and the Studio — the person who builds the work.",
     },
     servicesIntro: {
       _type: "sectionIntro",
       eyebrow: "What we build",
-      heading: "Five disciplines. One team.",
-      body: "Most projects use two or three of them — and every one is shipped by the people you talk to on the first call.",
+      heading: "Five disciplines. One studio.",
+      body: "Most projects use two or three of them — and every one is built by the person you talk to on the first call.",
       cta: link("How a project runs", "/studio#process"),
     },
     services: services.map((service) => ({
@@ -526,7 +519,7 @@ async function main() {
       {
         _key: "people",
         _type: "principle",
-        title: "Built by the people you talk to",
+        title: "Built by the person you talk to",
         body: "No account managers, no hand-offs to strangers.",
         icon: "hardhat",
       },
@@ -548,7 +541,7 @@ async function main() {
         _key: "small",
         _type: "principle",
         title: "Small on purpose",
-        body: "A short client list, so each project gets proper attention.",
+        body: "You talk to the person who builds the work.",
         icon: "compass",
       },
     ],

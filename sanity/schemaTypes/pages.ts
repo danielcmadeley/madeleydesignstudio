@@ -140,7 +140,9 @@ export const companyPage = defineType({
     }),
     defineField({
       name: "careers",
-      title: "Join the team",
+      title: "Founder",
+      description:
+        "The closing band on the company page. Name the person who does the work.",
       type: "sectionIntro",
       validation: (Rule) => Rule.required(),
     }),

@@ -153,15 +153,15 @@
     "_type": "companyPage",
     "careers": {
       "_type": "sectionIntro",
-      "body": "We're always keen to hear from engineers, designers and developers who like building things properly. No open roles right now — but introductions are welcome.",
+      "body": "Founder and structural engineer. Daniel scopes, designs and builds the work.",
       "cta": {
         "_type": "ctaLink",
-        "label": "Introduce yourself",
-        "openInNewTab": false,
-        "url": "mailto:hello@madeleydesignstudio.com?subject=Introduction"
+        "label": "Book a call",
+        "openInNewTab": true,
+        "url": "https://cal.com/madeleydesignstudio"
       },
-      "eyebrow": "Careers",
-      "heading": "Join the team."
+      "eyebrow": "The studio",
+      "heading": "Daniel Madeley."
     },
     "hero": {
       "_type": "pageHero",
@@ -209,7 +209,7 @@
     },
     "story": [
       "madeleydesignstudio started with its founder, Daniel Madeley, a structural engineer who kept writing software to get around the tools he was given. Calculation spreadsheets turned into scripts, scripts into small apps, and the small apps started getting borrowed by colleagues.",
-      "Today we design and build software for the built environment — and for teams anywhere that are tired of working around the wrong tools. We're small on purpose: the people you talk to are the people who build it.",
+      "Today we design and build software for the built environment — and for teams anywhere that are tired of working around the wrong tools. We're small on purpose: you talk to the person who builds it.",
       "Alongside client work we run the Forge, where we build our own products. It keeps us honest: we live with the same trade-offs we recommend."
     ],
     "storyIntro": {
@@ -370,7 +370,7 @@
     "_type": "studioPage",
     "hero": {
       "_type": "pageHero",
-      "body": "Sites, apps and engineering tools — designed around how your team actually works, built by the people you talk to.",
+      "body": "Sites, apps and engineering tools — designed around how your team actually works, built by the person you talk to.",
       "eyebrow": "Studio",
       "heading": "We design and build software that fits.",
       "image": {
@@ -414,7 +414,7 @@
     ],
     "servicesIntro": {
       "_type": "sectionIntro",
-      "body": "Five disciplines, one team. Most projects use two or three of them.",
+      "body": "Five disciplines, one studio. Most projects use two or three of them.",
       "eyebrow": "Services",
       "heading": "What we build"
     },

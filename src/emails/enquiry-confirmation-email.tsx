@@ -1,4 +1,5 @@
 import { Column, Img, Link, Row, Section, Text } from "@react-email/components"
+import { offerActive, offerPercent } from "@/lib/pricing"
 import { colors, pipelineTones, SITE_URL } from "./brand"
 import {
   DetailCell,
@@ -103,8 +104,7 @@ export default function EnquiryConfirmationEmail({
               color: colors.mute,
             }}
           >
-            The estimate is a range, not a quote. No VAT is added. A short Shape
-            sprint turns it into a fixed price.
+            {`The estimate is a range, not a quote.${offerActive ? ` It includes ${offerPercent}% off list prices.` : ""} No VAT is added. A short Shape sprint turns it into a fixed price.`}
           </Text>
         ) : null}
       </DetailCell>

@@ -1,6 +1,13 @@
 ---
 import type { Money, Pricing } from "@/lib/pricing"
-import { formatMoney, formatRange, SIZE_LABELS } from "@/lib/pricing"
+import {
+  formatMoney,
+  formatRange,
+  offerActive,
+  offerMoney,
+  offerPercent,
+  SIZE_LABELS,
+} from "@/lib/pricing"
 
 // "What it costs." Static prices in pounds; the enquiry script swaps every
 // [data-money] for the visitor's currency.
@@ -12,6 +19,7 @@ const { pricing } = Astro.props
 const money = (m: Money) => JSON.stringify(m)
 const range = (min: Money, max: Money, openEnded?: boolean) =>
   JSON.stringify({ min, max, openEnded: Boolean(openEnded) })
+const offered = (amount: Money) => (offerActive ? offerMoney(amount) : amount)
 const [noteBefore, noteAfter] = (pricing.tableNote ?? "").split("{dayRate}")
 ---
 
@@ -23,12 +31,22 @@ const [noteBefore, noteAfter] = (pricing.tableNote ?? "").split("{dayRate}")
     class="mx-auto flex max-w-[1716px] flex-col gap-14 px-6 md:gap-16 md:px-[60px]"
   >
     <div class="flex flex-col justify-between gap-6 md:flex-row md:items-end">
-      <h2
-        id="pricing-title"
-        class="text-[clamp(2rem,3.5vw,3rem)] leading-[1.1] font-bold tracking-[-0.025em]"
-      >
-        {pricing.heading ?? "What it costs."}
-      </h2>
+      <div>
+        <h2
+          id="pricing-title"
+          class="text-[clamp(2rem,3.5vw,3rem)] leading-[1.1] font-bold tracking-[-0.025em]"
+        >
+          {pricing.heading ?? "What it costs."}
+        </h2>
+        {
+          offerActive && (
+            <p class="mt-4 max-w-[36rem] text-lg leading-relaxed">
+              {offerPercent}% off list prices, for work commissioned now. The
+              crossed-out figure is the list price.
+            </p>
+          )
+        }
+      </div>
       <div class="flex max-w-[560px] flex-col gap-4 md:items-end">
         {pricing.body && <p class="text-lg leading-relaxed">{pricing.body}</p>}
         <div
@@ -83,13 +101,32 @@ const [noteBefore, noteAfter] = (pricing.tableNote ?? "").split("{dayRate}")
               )}
             </div>
             {stage.price && (
-              <p class="flex flex-wrap items-baseline gap-2">
+              <p class="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+                {offerActive && (
+                  <>
+                    <span class="sr-only">List price</span>
+                    <span class="text-[clamp(1.35rem,2vw,1.75rem)] leading-none font-medium text-mute line-through">
+                      {stage.from ? "from " : ""}
+                      <span data-money={money(stage.price)}>
+                        {formatMoney(stage.price.gbp, "gbp")}
+                      </span>
+                    </span>
+                    <span class="sr-only">
+                      Current price, {offerPercent}% off
+                    </span>
+                  </>
+                )}
                 <span class="text-[clamp(2.75rem,4vw,3.5rem)] leading-none font-bold tracking-[-0.03em]">
                   {stage.from ? "from " : ""}
-                  <span data-money={money(stage.price)}>
-                    {formatMoney(stage.price.gbp, "gbp")}
+                  <span data-money={money(offered(stage.price))}>
+                    {formatMoney(offered(stage.price).gbp, "gbp")}
                   </span>
                 </span>
+                {offerActive && (
+                  <span class="font-mono text-xs text-brand-red">
+                    {offerPercent}% off
+                  </span>
+                )}
                 {stage.unit && (
                   <span class="text-base text-mute">{stage.unit}</span>
                 )}
@@ -129,12 +166,31 @@ const [noteBefore, noteAfter] = (pricing.tableNote ?? "").split("{dayRate}")
                 </th>
                 {type.sizes.map((size) => (
                   <td class="py-4 font-mono text-[15px]">
+                    {offerActive && (
+                      <span class="mb-1 block text-[12px] text-mute line-through">
+                        <span class="sr-only">List price </span>
+                        <span
+                          data-range={range(size.min, size.max, size.openEnded)}
+                        >
+                          {formatRange(
+                            size.min.gbp,
+                            size.max.gbp,
+                            "gbp",
+                            size.openEnded
+                          )}
+                        </span>
+                      </span>
+                    )}
                     <span
-                      data-range={range(size.min, size.max, size.openEnded)}
+                      data-range={range(
+                        offered(size.min),
+                        offered(size.max),
+                        size.openEnded
+                      )}
                     >
                       {formatRange(
-                        size.min.gbp,
-                        size.max.gbp,
+                        offered(size.min).gbp,
+                        offered(size.max).gbp,
                         "gbp",
                         size.openEnded
                       )}
@@ -152,8 +208,17 @@ const [noteBefore, noteAfter] = (pricing.tableNote ?? "").split("{dayRate}")
             {noteBefore}
             {pricing.dayRate && noteAfter !== undefined && (
               <>
-                <span data-money={money(pricing.dayRate)}>
-                  {formatMoney(pricing.dayRate.gbp, "gbp")}
+                {offerActive && (
+                  <>
+                    <span class="line-through">
+                      <span data-money={money(pricing.dayRate)}>
+                        {formatMoney(pricing.dayRate.gbp, "gbp")}
+                      </span>
+                    </span>{" "}
+                  </>
+                )}
+                <span data-money={money(offered(pricing.dayRate))}>
+                  {formatMoney(offered(pricing.dayRate).gbp, "gbp")}
                 </span>
                 {noteAfter}
               </>
