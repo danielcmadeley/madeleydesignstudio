@@ -1,0 +1,36 @@
+astro.config.mjs
+  h_c71e0cdb2092d3 15-34,109-110
+sanity/schemaTypes/pages.ts
+  h_c71e0cdb2092d3 143-145
+scripts/seed-pages.json
+  h_c71e0cdb2092d3 156,159-161,163-164,212,373,417
+scripts/seed-sanity.ts
+  h_c71e0cdb2092d3 399,426-433,492,497-498,522,544
+src/components/enquiry/pricing-band.astro
+  h_c71e0cdb2092d3 3-10,22,34-49,104-118,121-122,125-129,169-183,185-189,192-193,211-221
+src/emails/brand.ts
+  h_c71e0cdb2092d3 34
+src/emails/enquiry-confirmation-email.tsx
+  h_c71e0cdb2092d3 2,107
+src/emails/inquiry-email.tsx
+  h_c71e0cdb2092d3 2,82-88
+src/layouts/main.astro
+  h_c71e0cdb2092d3 54-73,113-118
+src/lib/pricing.ts
+  h_c71e0cdb2092d3 60-106
+src/pages/get-your-software.astro
+  h_c71e0cdb2092d3 7-14,21-24,372-409,790-792,808,829-831,844
+src/scripts/enquiry.ts
+  h_c71e0cdb2092d3 129,131,136
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "55fae817596578e8ffb7ade259ba48b7e7fa3d6c",
+  "prompts": {},
+  "humans": {
+    "h_c71e0cdb2092d3": {
+      "author": "danielcmadeley <daniel@madeleydesignstudio.org>"
+    }
+  }
+}
