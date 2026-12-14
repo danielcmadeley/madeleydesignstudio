@@ -53,7 +53,9 @@ const shortName = (title: string) => title.replace(/[:.].*$/, "")
                 kicker={
                   study.tags?.includes("Founder’s prior work")
                     ? "Founder’s prior work"
-                    : "Studio work"
+                    : study.tags?.includes("Demonstration")
+                      ? "Demonstration"
+                      : "Studio work"
                 }
               />
               {parts.length > 0 && (

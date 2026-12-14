@@ -140,6 +140,18 @@ const stateBadge = {
           </p>
         )
       }
+      {
+        study.tags?.includes("Demonstration") && (
+          <p
+            role="note"
+            class="mb-10 max-w-[68ch] border-l-2 border-brand-red pl-4 leading-relaxed"
+          >
+            <strong>Demonstration.</strong> A worked example of the kind of
+            project the studio takes on. It was not commissioned, and it does
+            not name a client. Any figures are illustrative.
+          </p>
+        )
+      }
 
       <div
         class="lg:grid lg:grid-cols-[13rem_minmax(0,1fr)] lg:gap-16 xl:grid-cols-[15rem_minmax(0,1fr)] xl:gap-24"
@@ -487,7 +499,13 @@ const stateBadge = {
     (study.galleryImage || study.report) && (
       <section class="bg-sand py-16 md:py-24" aria-label="Gallery">
         <div class="mx-auto max-w-[1716px] px-6 md:px-[60px]">
-          <div class="grid gap-6 md:grid-cols-2 md:gap-8">
+          <div
+            class:list={[
+              "grid gap-6 md:gap-8",
+              study.galleryImage && study.report && "md:grid-cols-2",
+              !study.galleryImage && "max-w-3xl",
+            ]}
+          >
             {study.galleryImage && (
               <figure
                 data-reveal

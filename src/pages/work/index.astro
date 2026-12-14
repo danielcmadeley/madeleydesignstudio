@@ -5,16 +5,22 @@ import CaseCard from "@/components/work/case-card.astro"
 import { getCaseStudies, getSiteSettings } from "@/lib/sanity/content"
 import type { CaseStudyCard } from "@/lib/sanity/types"
 
-// The case-study index. Studio commissions and the founder's prior work are
-// listed apart, so the credit on each is never ambiguous. Preview fixtures
-// only appear in a PREVIEW_FIXTURES build, which is noindex.
+// The case-study index. Commissions, demonstrations and the founder's prior
+// work are listed apart, so a worked example never reads as a client. Preview
+// fixtures only appear in a PREVIEW_FIXTURES build, which is noindex.
 const [siteSettings, studies] = await Promise.all([
   getSiteSettings(),
   getCaseStudies(),
 ])
 const PRIOR = "Founder’s prior work"
-const studio = studies.filter((study) => !study.tags?.includes(PRIOR))
+const DEMO = "Demonstration"
 const prior = studies.filter((study) => study.tags?.includes(PRIOR))
+const demonstrations = studies.filter(
+  (study) => study.tags?.includes(DEMO) && !study.tags?.includes(PRIOR)
+)
+const studio = studies.filter(
+  (study) => !study.tags?.includes(PRIOR) && !study.tags?.includes(DEMO)
+)
 const hasPreview = studies.some((study) => study.previewOnly)
 const groups = [
   {
@@ -23,6 +29,13 @@ const groups = [
     heading: "Studio work",
     note: undefined,
     items: studio,
+  },
+  {
+    id: "demonstrations",
+    kicker: "Worked examples",
+    heading: "Demonstrations",
+    note: "Worked examples of the kind of site and engineering software the studio builds. None of these was commissioned, and none names a client. Any figures are illustrative.",
+    items: demonstrations,
   },
   {
     id: "prior-work",
@@ -48,7 +61,7 @@ let count = 0
 <Layout
   siteSettings={siteSettings}
   title="Work"
-  description="Case studies of software we have designed and built: what each tool does, how it is used and who did what."
+  description="Case studies and worked examples: studio projects, demonstrations of the kind of work we take on, and the founder’s prior work. Each page says whether it was a commission."
   noindex={hasPreview}
   ctaBand
 >
@@ -65,8 +78,9 @@ let count = 0
         </h1>
         <div data-hero-line class="pb-3">
           <p class="text-lg leading-relaxed text-pretty">
-            Case studies of software we have designed and built: what each tool
-            does, how it is used, and who did what.
+            Case studies and worked examples: studio projects, demonstrations of
+            the kind of work we take on, and the founder’s prior work. Each page
+            says whether it was a commission.
           </p>
           <a
             href="/studio#process"

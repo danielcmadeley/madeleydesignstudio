@@ -39,6 +39,7 @@ export const studioDetails: Record<string, DetailContent> = {
         text: "Hand over an editing walkthrough, access and release instructions. Agree who owns future changes.",
       },
     ],
+    relatedWork: ["practice-site", "product-catalogue", "launch-site"],
   },
   "software-development": {
     audience:
@@ -151,7 +152,12 @@ export const studioDetails: Record<string, DetailContent> = {
       },
     ],
     related: { label: "Explore Struxure", url: "/forge/struxure" },
-    relatedWork: ["struxure", "structural-toolkit"],
+    relatedWork: [
+      "struxure",
+      "structural-toolkit",
+      "timber-beam-check",
+      "pad-schedule",
+    ],
   },
   "ai-tools": {
     audience:
